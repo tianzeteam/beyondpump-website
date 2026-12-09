@@ -1,0 +1,129 @@
+<!--meta {
+  "title": "参数模板（ParamScheme）指南：字段、绑定与校验",
+  "description": "BeyondPump 参数模板 ParamScheme 的完整字段表、Redis 存储键与 Web API 接口、钱包绑定与默认模板、SOL 与 USDC 分 quote 金额配置、校验规则，以及模板如何覆盖全局配置，附 JSON 示例。",
+  "keywords": [
+    "参数模板",
+    "ParamScheme",
+    "跟单参数配置",
+    "quote_amounts",
+    "Redis 参数方案",
+    "Solana 跟单配置"
+  ],
+  "date": "2026-11-04"
+} -->
+<article class="post-body">
+  <h1>参数模板（ParamScheme）指南：字段、绑定与校验</h1>
+  <p class="post-meta"><time datetime="2026-11-04">2026-11-04</time> · BeyondPump</p>
+
+  <p>「跟谁」由监控钱包列表决定，「怎么跟」由参数模板决定。一个参数模板（<code>ParamScheme</code>）是一组可复用的交易参数：买入金额、触发区间、池子区间、代币年龄窗口、滑点、优先费、小费、延迟卖出时间。模板存在 Redis 里，通过 Web API 增删改查，可以绑定到任意监控钱包，也可以设为默认模板给所有未绑定的钱包兜底。</p>
+
+  <h2>模板里有哪些字段</h2>
+  <p>下面是运行时结构体的完整字段表（JSON 键名与 Web API 一致）。</p>
+  <div class="table-scroll">
+    <table class="spec">
+      <caption>ParamScheme 字段</caption>
+      <thead>
+        <tr><th scope="col">字段</th><th scope="col">类型</th><th scope="col">含义</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row"><code>id</code></th><td>string</td><td>模板 ID</td></tr>
+        <tr><th scope="row"><code>name</code></th><td>string</td><td>模板名称</td></tr>
+        <tr><th scope="row"><code>description</code></th><td>string</td><td>模板描述</td></tr>
+        <tr><th scope="row"><code>is_default</code></th><td>bool</td><td>是否为默认模板</td></tr>
+        <tr><th scope="row"><code>created_at</code> / <code>updated_at</code></th><td>time</td><td>创建与更新时间，由服务端写入</td></tr>
+        <tr><th scope="row"><code>sell_delay_time</code></th><td>int</td><td>延迟卖出等待时间（毫秒）</td></tr>
+        <tr><th scope="row"><code>min_follow_trigger_amount</code></th><td>float</td><td>最小触发买入数量（quote 资产单位）</td></tr>
+        <tr><th scope="row"><code>max_follow_trigger_amount</code></th><td>float</td><td>最大触发买入数量（quote 资产单位）</td></tr>
+        <tr><th scope="row"><code>min_pool_size</code></th><td>float</td><td>最小池子大小（quote 资产单位）</td></tr>
+        <tr><th scope="row"><code>max_pool_size</code></th><td>float</td><td>最大池子大小（quote 资产单位）</td></tr>
+        <tr><th scope="row"><code>token_age_min_minutes</code></th><td>int</td><td>代币最小创建时间</td></tr>
+        <tr><th scope="row"><code>token_age_max_minutes</code></th><td>int</td><td>代币最大创建时间，0 表示不限制上限</td></tr>
+        <tr><th scope="row"><code>buy_sol_amount</code></th><td>float</td><td>买入金额（SOL 或 USDC，按 quote 资产单位）</td></tr>
+        <tr><th scope="row"><code>quote_amounts</code></th><td>map</td><td>按 quote mint 独立的金额与风控配置，见下文</td></tr>
+        <tr><th scope="row"><code>buy_slippage</code> / <code>sell_slippage</code></th><td>float</td><td>买入与卖出滑点（%）</td></tr>
+        <tr><th scope="row"><code>buy_priority_fee</code> / <code>sell_priority_fee</code></th><td>float</td><td>买入与卖出优先费</td></tr>
+        <tr><th scope="row"><code>buy_tip_fee</code> / <code>sell_tip_fee</code></th><td>float</td><td>买入与卖出小费</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Web 层的请求结构里还留着 <code>max_buy_amount</code>、<code>min_buy_amount</code>、<code>sell_percentage</code>、<code>stop_loss_percentage</code>、<code>take_profit_percentage</code> 这几个字段，但运行时结构体里对应行是注释掉的，<strong>它们不会生效</strong>。止盈与止损属于每个监控钱包自己的设置（<code>take_profit_pct</code>、<code>stop_loss_pct</code>、<code>exit_time_sec</code>），不在模板里。</p>
+
+  <h2>存储与接口</h2>
+  <p>模板存在 Redis，键名由 <code>redis_key_prefix</code> 决定：单个模板是 <code>{prefix}:param_scheme:{id}</code>，模板 ID 集合是 <code>{prefix}:param_schemes</code>，默认模板 ID 是 <code>{prefix}:default_param_scheme</code>。写入时不设过期时间。Redis 地址固定为 <code>localhost:6379</code>，只有 DB 序号与键前缀可配置。</p>
+  <p>全部接口都在 JWT 鉴权中间件之后：</p>
+  <ul>
+    <li><code>GET /api/param-schemes</code> — 列出全部模板</li>
+    <li><code>POST /api/param-schemes</code> — 新建</li>
+    <li><code>GET /api/param-schemes/:id</code> — 读取单个</li>
+    <li><code>PUT /api/param-schemes/:id</code> — 更新</li>
+    <li><code>DELETE /api/param-schemes/:id</code> — 删除</li>
+    <li><code>GET /api/param-schemes/default</code> — 读取默认模板</li>
+    <li><code>POST /api/param-schemes/default/:id</code> — 设为默认模板</li>
+  </ul>
+  <p>机器人每 30 秒从 Redis 刷新一次钱包列表、模板列表与黑名单，所以后台改动最迟约半分钟后生效。</p>
+
+  <h2>绑定到钱包与默认模板</h2>
+  <p>每个监控钱包有一个 <code>param_scheme_id</code> 字段，可以在后台的钱包接口里设置。解析顺序是：</p>
+  <ol class="steps">
+    <li>先看该钱包地址的缓存里有没有已解析的模板，有就直接用。</li>
+    <li>没有则读取钱包的 <code>param_scheme_id</code>，按 ID 取模板并写入缓存。</li>
+    <li>钱包没有绑定模板时，使用默认模板。</li>
+    <li>既没绑定也没有默认模板时，返回错误，这笔跟单被跳过。</li>
+  </ol>
+  <p>代码里有一段「从全局配置生成默认模板」的逻辑：ID 为 <code>default</code>，名称「默认方案」，把全局的延迟卖出时间、触发金额区间、池子区间、买入金额、滑点、优先费、小费复制进去，代币年龄上下限设为 0（不限制）。但仓库里<strong>没有找到调用它的地方</strong>，所以不要假设启动时会自动建好默认模板：如果 Redis 里没有默认模板，未绑定模板的钱包会因取不到参数而跳过跟单。请在后台手动创建模板并用 <code>POST /api/param-schemes/default/:id</code> 设为默认。模板一旦创建，之后修改全局配置不会同步到它。</p>
+
+  <h2>按 quote mint 分别配置金额</h2>
+  <p>SOL 与 USDC 交易对的金额与风控可以分开配置，字段是 <code>quote_amounts</code>，键推荐写 <code>SOL</code> 或 <code>USDC</code>，也兼容完整的 quote mint 公钥：</p>
+  <pre><code>{
+  "id": "scalp-sol",
+  "name": "SOL 高频小额",
+  "is_default": false,
+  "sell_delay_time": 0,
+  "buy_sol_amount": 0.05,
+  "buy_slippage": 1.0,
+  "sell_slippage": 1.0,
+  "buy_priority_fee": 0.0005,
+  "buy_tip_fee": 0.002,
+  "sell_priority_fee": 0.0005,
+  "sell_tip_fee": 0.002,
+  "token_age_min_minutes": 0,
+  "token_age_max_minutes": 0,
+  "quote_amounts": {
+    "SOL": {
+      "buy_amount": 0.05,
+      "min_follow_trigger_amount": 0.1,
+      "max_follow_trigger_amount": 5,
+      "min_pool_size": 10,
+      "max_pool_size": 200
+    },
+    "USDC": {
+      "buy_amount": 10,
+      "min_follow_trigger_amount": 20,
+      "max_follow_trigger_amount": 1000,
+      "min_pool_size": 2000,
+      "max_pool_size": 50000
+    }
+  }
+}</code></pre>
+  <p>解析规则：<code>quote_amounts</code> 为空时，整笔交易都用顶层的 <code>buy_sol_amount</code> 与四个区间字段；不为空时，按 quote mint 归类（SOL 类归到 <code>SOL</code>，稳定币归到 <code>USDC</code>），键名比较不区分大小写，也接受完整 mint 地址；都没命中则回退到顶层字段。金额与池子大小都按对应 quote 的最小单位换算后再比较。</p>
+
+  <h2>校验规则</h2>
+  <p>保存模板时 Web 层会校验 quote 金额配置，机器人每次刷新模板缓存时（启动时以及之后每 30 秒）也会全量校验，规则如下：</p>
+  <ul>
+    <li>五个金额字段中出现 NaN 或 Inf 即非法。</li>
+    <li>SOL 的 <code>buy_amount</code> 必须大于 0，且换算成最小单位后不能小于 1。</li>
+    <li><code>min_follow_trigger_amount</code> 不能为负；<code>max_follow_trigger_amount</code> 必须大于 0（为 0 会过滤掉所有信号）；最小值不能大于最大值。</li>
+    <li><code>min_pool_size</code> 不能为负；<code>max_pool_size</code> 必须大于 0（为 0 会过滤掉所有池子）；最小值不能大于最大值。</li>
+    <li>未配置 <code>quote_amounts["USDC"]</code> 只算警告，运行时回退到 <code>buy_sol_amount</code>；SOL 配了多个键也是警告，运行时优先使用 <code>SOL</code>。</li>
+  </ul>
+  <p>严格程度取决于交易开关：Web 层保存模板时，SOL 的错误只在 <code>pump_trade_enable</code> 打开时拒绝保存，USDC 的错误只在 <code>pump_amm_trade_enable</code> 打开时拒绝保存；对应开关关闭时错误降级为警告，允许保存。机器人的全量校验同样是对应开关打开才视为致命错误——那种情况下进程会直接退出。</p>
+
+  <h2>模板如何覆盖全局配置</h2>
+  <p>交易路径读的是模板，不是全局配置：买入与卖出的滑点、优先费、小费都取自该钱包绑定的模板，延迟卖出时间也取自模板。配置文件里的 <code>buy_slippage</code>、<code>buy_priority_fee</code>、<code>buy_tip_fee</code>、<code>min_follow_trigger_amount</code> 等字段主要作用是生成默认模板，以及在模板缺项时兜底。</p>
+  <p>两处例外要知道。全局的 <code>buy_sol_amount</code> 会被解析并传给交易监控器，但每个钱包的买入金额实际来自模板，示例配置里它是 0。卖出路径在找不到任何模板时不会用全局值，而是用一组硬编码兜底：滑点 0.5、优先费 0.0005、小费 0.002。</p>
+  <div class="note note-warn">
+    <span class="note-title">代币年龄字段的单位</span>
+    <p>字段名是 <code>token_age_min_minutes</code> 与 <code>token_age_max_minutes</code>，注释写的是分钟，但 Pump 路径的代码是拿它们与「代币创建至今的秒数」比较的。设 60 实际等于 60 秒，不是 60 分钟。最大值为 0 时不限制上限；最小值为 0 时不产生过滤。</p>
+  </div>
+  <p>模板与卖出策略的配合见<a href="/blog/multi-level-sell-strategies/">多档位卖出策略</a>，跟单链路中过滤阶段的位置见<a href="/blog/solana-copy-trading-guide/">Solana 跟单交易指南</a>，后台鉴权与部署前置条件见<a href="/security/">安全说明</a>。</p>
+</article>

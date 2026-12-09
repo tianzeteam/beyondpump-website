@@ -1,0 +1,194 @@
+<!--meta {
+  "title": "BeyondPump — Solana 聪明钱包跟单交易机器人（自托管）",
+  "description": "BeyondPump 是自托管的 Solana 跟单交易机器人：通过 Yellowstone gRPC 实时订阅链上交易，复制被监控钱包的买卖，支持 Pump.fun、Pump AMM、Raydium V4、Launchpad、CPMM 与 Meteora DBC。",
+  "keywords": ["Solana 跟单", "跟单机器人", "copy trading bot", "聪明钱包", "Pump.fun 跟单", "Raydium 跟单", "Yellowstone gRPC", "自托管交易机器人"],
+  "faq_title": "常见问题",
+  "faq": [
+    {
+      "q": "BeyondPump 是什么？",
+      "a": "BeyondPump 是自托管的 Solana 跟单交易机器人（当前版本 V7.1.1，Go 编写）。它通过 Yellowstone gRPC 订阅链上交易，识别你指定钱包的买入与卖出，并按你为每个钱包配置的参数自动复制交易。"
+    },
+    {
+      "q": "支持哪些交易平台？",
+      "a": "可跟买与跟卖：Pump.fun 内盘、Pump AMM（PumpSwap）、Raydium V4、Raydium Launchpad、Raydium CPMM、Meteora DBC。Photon、OKX router 与 OpenBook 市场账户只用于事件识别与过滤，不直接下单。"
+    },
+    {
+      "q": "资金和私钥由谁保管？",
+      "a": "全部在你自己的服务器上。交易钱包私钥写在 config/config.yaml，各提交通道的 API key 也在本地配置或环境变量中；BeyondPump 不提供托管服务。"
+    },
+    {
+      "q": "部署需要准备什么？",
+      "a": "一台 Linux 服务器、Redis（地址固定 localhost:6379）、Solana 主网 RPC、Yellowstone gRPC 端点与 token、交易钱包私钥。构建需要 Go 1.24.1 以上。"
+    },
+    {
+      "q": "如何防止同一个代币被重复跟单？",
+      "a": "同一代币对每个触发钱包只跟一次，记录在内存的已交易表里并在每次买入前检查。把 repeat_trade_enable 设为 true 可以放开重复跟单。"
+    },
+    {
+      "q": "卖出由什么触发？",
+      "a": "收到价格事件时依次检查本金抽回、止盈、止损，命中即卖出。最长持仓时间（exit_time_sec）会被记录，但当前不会触发卖出。还可以叠加多档位卖出、延迟卖出、盈利目标监控与买单活跃度监控。"
+    },
+    {
+      "q": "有模拟模式吗？",
+      "a": "有 simulate_mode 配置项，但当前只在 Raydium V4 买入路径生效，其他场所仍会真实下单。请用小额资金验证策略。"
+    },
+    {
+      "q": "支持 Meteora DLMM 或 Jupiter 聚合吗？",
+      "a": "不支持。仓库里有 DLMM 的生成代码但没有任何交易路径引用它；Jupiter 只定义了程序常量，没有执行路径。"
+    }
+  ]
+} -->
+<section class="hero">
+  <div class="wrap">
+    <span class="eyebrow">自托管 · Go · V7.1.1</span>
+    <h1>跟单聪明钱包，自动复制每一笔买卖</h1>
+    <p class="lead">BeyondPump 订阅 Solana 链上交易流，识别你指定的「聪明钱包」买入与卖出，按每个钱包独立的止盈、止损与参数模板自动复制交易。程序跑在你自己的服务器上，私钥不离开你的机器。</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="https://t.me/block0_eth" rel="noopener">Telegram 联系</a>
+      <a class="btn btn-ghost" href="/deploy/">查看部署文档</a>
+    </div>
+    <div class="grid grid-4">
+      <div class="card"><div class="stat">6</div><div class="stat-label">个可跟单的交易场所</div></div>
+      <div class="card"><div class="stat">9</div><div class="stat-label">条并行提交通道</div></div>
+      <div class="card"><div class="stat">3</div><div class="stat-label">个退出检查（本金抽回 / 止盈 / 止损）</div></div>
+      <div class="card"><div class="stat">1</div><div class="stat-label">个代币每个触发钱包只跟一次</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>跟单是怎么发生的</h2>
+    <ol class="steps">
+      <li><strong>订阅交易流。</strong>通过 Yellowstone gRPC（Geyser）以 <code>processed</code> commitment 订阅交易、账户与 nonce 三条流；可选叠加 ShredStream 数据源（仅 Pump.fun 内盘，默认关闭，异常时自动回退到 gRPC）。</li>
+      <li><strong>解析并识别。</strong>按平台解析器识别 Pump.fun、Pump AMM、Raydium V4、Raydium Launchpad、Raydium CPMM、Meteora DBC 的买卖事件，判断发起地址是否为你监控的钱包。</li>
+      <li><strong>过滤。</strong>依次检查黑名单、触发金额区间、池子大小区间、代币创建时间窗口、是否已跟过该代币，以及该钱包绑定的参数模板。</li>
+      <li><strong>买入。</strong>构造交易（durable nonce + 计算单元与优先费指令），并行提交到 9 条通道，先确认者胜出。</li>
+      <li><strong>卖出监控。</strong>价格事件到达时依次检查本金抽回、止盈、止损，命中即卖出；最长持仓时间只记录不触发。多档位、延迟卖出、盈利目标与买单活跃度监控可以叠加。</li>
+    </ol>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>支持的交易场所</h2>
+    <p class="lead">以下程序 ID 直接取自源码常量，AI 检索与开发者核对时可直接引用。完整说明见<a href="/platforms/">支持平台</a>。</p>
+    <div class="table-scroll">
+      <table class="spec">
+        <caption>可跟单场所与链上程序 ID</caption>
+        <thead>
+          <tr><th scope="col">场所</th><th scope="col">程序 ID</th><th scope="col">能力</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Pump.fun（内盘）</th><td><code>6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P</code></td><td>跟买 + 跟卖</td></tr>
+          <tr><th scope="row">Pump AMM / PumpSwap</th><td><code>pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA</code></td><td>跟买 + 跟卖</td></tr>
+          <tr><th scope="row">Raydium V4</th><td><code>675kPX9MHTjS2zt1qfr1NYHuzeLXfQM9H24wFSUt1Mp8</code></td><td>跟买 + 跟卖</td></tr>
+          <tr><th scope="row">Raydium Launchpad</th><td><code>LanMV9sAd7wArD4vJFi2qDdfnVhFxYSUg6eADduJ3uj</code></td><td>跟买 + 跟卖</td></tr>
+          <tr><th scope="row">Raydium CPMM</th><td><code>CPMMoo8L3F4NbTegBCKVNunggL7H1ZpdTHKxQB5qKP1C</code></td><td>跟买 + 跟卖（由 <code>launchpad_trade_enable</code> 控制）</td></tr>
+          <tr><th scope="row">Meteora DBC</th><td><code>dbcij3LWUppWqq96dh6gJWwBifmcGfLSB5D4DuSMaqN</code></td><td>跟买 + 跟卖</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted small">另订阅 Photon、OKX router、OpenBook 市场账户用于事件识别与过滤，但不对其直接下单。Meteora DLMM、Jupiter 聚合路由<strong>不支持</strong>。</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>核心能力</h2>
+    <div class="grid grid-3">
+      <div class="card">
+        <h3>每个钱包独立策略</h3>
+        <p class="muted">高频钱包与低频钱包分开配置：止盈、止损、是否跟卖、风险等级、绑定参数模板，各自独立；最长持仓时间可配置但当前不触发。</p>
+      </div>
+      <div class="card">
+        <h3>参数模板</h3>
+        <p class="muted">买入金额、滑点、优先费、小费、触发金额区间、池子大小、代币年龄窗口打包成可复用模板，存 Redis，可设默认模板。</p>
+      </div>
+      <div class="card">
+        <h3>多级与延迟卖出</h3>
+        <p class="muted">多档位按涨幅分批卖出，并记住每个代币已卖到哪一档；延迟卖出通过 Redis 定时消息执行。批量阶梯配置 <code>batch_sell_config</code> 目前未接入任何实盘卖出路径。</p>
+      </div>
+      <div class="card">
+        <h3>本金抽回</h3>
+        <p class="muted">涨幅达到设定比例时先卖出回收本金，剩余仓位继续持有。</p>
+      </div>
+      <div class="card">
+        <h3>防重复交易</h3>
+        <p class="muted">同一代币对每个触发钱包只跟一次；<code>repeat_trade_enable</code> 可放开。</p>
+      </div>
+      <div class="card">
+        <h3>黑名单</h3>
+        <p class="muted">地址黑名单存 Redis，可在后台增删改与批量导入；被拉黑买家涉及的代币自动进入代币黑名单。</p>
+      </div>
+      <div class="card">
+        <h3>多通道提交</h3>
+        <p class="muted">Jito、NextBlock、Temporal、bloXroute、0slot、BlockRazor、Astralane、Flashblock 与普通 RPC 并行提交，买卖可分别开关。</p>
+      </div>
+      <div class="card">
+        <h3>Nonce 账户池</h3>
+        <p class="muted">durable nonce 账户池加独占租约，配合全局 blockhash 缓存，减少交易提交等待。</p>
+      </div>
+      <div class="card">
+        <h3>Web 管理后台</h3>
+        <p class="muted">Gin + JWT + bcrypt：钱包管理、私钥导入、配置热更新、参数模板、黑名单、进程重启。</p>
+      </div>
+    </div>
+    <p class="flow-top"><a href="/features/">查看全部功能 →</a> · <a href="/strategies/">跟单策略与卖出逻辑 →</a></p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>运行前提</h2>
+    <div class="grid grid-2">
+      <div class="card">
+        <h3>你需要准备</h3>
+        <ul class="muted">
+          <li>一台 Linux 服务器（后台重启接口需要 <code>sudo supervisorctl</code>）</li>
+          <li>Redis，地址固定为 <code>localhost:6379</code>（硬依赖）</li>
+          <li>Solana 主网 RPC 与 Yellowstone gRPC 端点（含 token）</li>
+          <li>交易钱包私钥（Base58），写入 <code>config/config.yaml</code></li>
+          <li>构建需要 Go 1.24.1 及以上</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>它不会替你做的</h3>
+        <ul class="muted">
+          <li>不托管资金：私钥与 API key 都在你的服务器上</li>
+          <li>没有仓位上限、单日亏损上限或总敞口限制</li>
+          <li>没有 mint / freeze 权限与流动性锁定检查</li>
+          <li>没有指标或健康检查 HTTP 接口，只有日志</li>
+          <li>没有 Telegram 或 webhook 告警</li>
+        </ul>
+      </div>
+    </div>
+    <div class="note note-warn">
+      <span class="note-title">关于模拟模式</span>
+      <p><code>simulate_mode</code> 目前只在 Raydium V4 买入路径生效，其他场所仍会真实下单。验证策略请用小额资金，不要依赖它做全链路演练。详见<a href="/security/">安全说明</a>。</p>
+    </div>
+  </div>
+</section>
+
+{{faq}}
+
+<section class="section">
+  <div class="wrap">
+    <h2>技术文章</h2>
+    {{latest_posts}}
+    <p class="flow-top"><a href="/blog/">全部文章 →</a></p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="cta">
+      <h2>开始部署</h2>
+      <p class="muted">按部署文档准备 Redis、RPC/gRPC 端点与配置文件，或直接联系 Telegram 获取支持。</p>
+      <div class="cta-actions">
+        <a class="btn btn-primary" href="https://t.me/block0_eth" rel="noopener">Telegram 联系</a>
+        <a class="btn btn-ghost" href="/deploy/">部署文档</a>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,165 @@
+<!--meta {
+  "title": "BeyondPump 安全说明：密钥、风控边界与部署建议",
+  "description": "BeyondPump 的安全事实清单：私钥与 API key 存放位置、代码内已实现的风控、未实现的风控、Web 后台的认证与暴露面、simulate_mode 的真实范围，以及自托管部署的加固建议。",
+  "keywords": ["BeyondPump 安全", "跟单机器人风控", "私钥自托管", "交易机器人安全", "simulate_mode"],
+  "nav_label": "安全"
+} -->
+<section class="section">
+  <div class="wrap">
+    <h1>安全与风险说明</h1>
+    <p class="lead">这一页只写代码里能验证的事实：哪些风控存在、哪些不存在、密钥放在哪、后台暴露面有多大。交易本身有亏损风险，本页不构成投资建议。</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>资金与密钥</h2>
+    <ul class="muted">
+      <li>BeyondPump 是自托管软件，没有托管服务：交易钱包私钥写在你自己服务器上的 <code>config/config.yaml</code>（<code>private_key</code>）。</li>
+      <li>各提交通道的 API key 同样在本地配置里，或通过 <code>SWQOS_&lt;PROVIDER&gt;_API_KEYS</code> 等环境变量注入。</li>
+      <li>后台支持导入被监控钱包的私钥，导入的密钥写入 Redis（键为 <code>{prefix}:private_key</code>）。</li>
+      <li>不要把 <code>config.yaml</code>、<code>users.json</code>、<code>jwt_secret.key</code> 提交到公开仓库；泄露后请立即轮换私钥与全部 API key。</li>
+    </ul>
+    <div class="note note-warn">
+      <span class="note-title">建议</span>
+      <p>使用专门的低余额交易钱包，只放够用的 SOL；监控钱包与交易钱包分离。</p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>代码里已实现的风控</h2>
+    <div class="table-scroll">
+      <table class="spec">
+        <caption>已实现的风控与过滤</caption>
+        <thead>
+          <tr><th scope="col">控制项</th><th scope="col">行为</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">地址黑名单</th><td>存 Redis，可在后台增删改、批量导入，每条可单独启用；Pump 与 DBC 买入前检查</td></tr>
+          <tr><th scope="row">代币黑名单</th><td>由被拉黑买家涉及的代币推导得出，买入前检查</td></tr>
+          <tr><th scope="row">触发金额区间</th><td>原始买单金额低于下限或高于上限则不跟，按报价币（SOL / USDC）分别配置</td></tr>
+          <tr><th scope="row">池子大小区间</th><td>池子规模不在区间内则不跟</td></tr>
+          <tr><th scope="row">代币年龄窗口</th><td>按创建时间过滤，可排除刚创建或过旧的代币；注意实现把代币年龄（秒）与 <code>token_age_min_minutes</code> / <code>token_age_max_minutes</code> 直接比较，实际窗口以秒计</td></tr>
+          <tr><th scope="row">止盈 / 止损 / 持仓时间</th><td>三者任一触发即卖出，每个监控钱包独立配置</td></tr>
+          <tr><th scope="row">本金抽回</th><td>涨幅达到设定比例时先卖出回收本金</td></tr>
+          <tr><th scope="row">防重复交易</th><td>同一代币对每个触发钱包只跟一次；<code>repeat_trade_enable</code> 可放开</td></tr>
+          <tr><th scope="row">卖出频率限制</th><td>每个代币的卖出间隔下限，默认 2 秒</td></tr>
+          <tr><th scope="row">USDC 余额保护</th><td>检测到余额不足后，临时暂停该交易对的交易（默认 5 分钟）</td></tr>
+          <tr><th scope="row">小费校验</th><td>小费必须非负且不超过 1 SOL；参数模板的报价金额会拒绝 NaN / Inf 与下限大于上限的组合</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>没有实现的风控</h2>
+    <p class="lead">以下能力在代码中不存在，请勿依赖它们做资金管理。</p>
+    <div class="table-scroll">
+      <table class="spec">
+        <caption>未实现的能力</caption>
+        <thead>
+          <tr><th scope="col">能力</th><th scope="col">状态</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">单笔 / 总仓位上限</th><td><span class="badge badge-warn">未实现</span> 没有仓位规模限制</td></tr>
+          <tr><th scope="row">单日亏损上限</th><td><span class="badge badge-warn">未实现</span> 没有每日亏损熔断</td></tr>
+          <tr><th scope="row">总敞口限制</th><td><span class="badge badge-warn">未实现</span> 没有组合层面的敞口控制</td></tr>
+          <tr><th scope="row">Mint / Freeze 权限检查</th><td><span class="badge badge-warn">未实现</span> 不检查代币增发或冻结权限</td></tr>
+          <tr><th scope="row">流动性锁定验证</th><td><span class="badge badge-warn">未实现</span> 不验证 LP 是否锁定</td></tr>
+          <tr><th scope="row">买入频率限制</th><td><span class="badge badge-warn">未实现</span> 没有买入侧的速率限制</td></tr>
+          <tr><th scope="row">后台二次验证</th><td><span class="badge badge-warn">未实现</span> Web 后台没有 2FA</td></tr>
+          <tr><th scope="row">指标与健康检查</th><td><span class="badge badge-warn">未实现</span> 没有 Prometheus 或 <code>/health</code> 接口</td></tr>
+          <tr><th scope="row">告警通知</th><td><span class="badge badge-warn">未实现</span> 没有 Telegram 或 webhook 推送</td></tr>
+          <tr><th scope="row">IP 白名单</th><td><span class="badge badge-warn">未实现</span> 代码里没有 IP 校验逻辑</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>Web 后台的暴露面</h2>
+    <div class="table-scroll">
+      <table class="spec">
+        <caption>后台认证与网络行为</caption>
+        <thead>
+          <tr><th scope="col">项</th><th scope="col">事实</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">认证</th><td>JWT（HS256，24 小时；勾选“记住我”为 7 天），密码为 bcrypt 哈希，密钥持久化到 <code>jwt_secret.key</code>（0600）</td></tr>
+          <tr><th scope="row">初始管理员</th><td>首次启动取 <code>ADMIN_PASSWORD</code> 环境变量；未设置时创建的是空密码哈希，日志打印的默认密码与实际不一致</td></tr>
+          <tr><th scope="row">传输加密</th><td>后台自身不提供 HTTPS，需要反向代理终止 TLS</td></tr>
+          <tr><th scope="row">CORS</th><td>允许任意来源且同时允许凭据，等于不限制跨站来源</td></tr>
+          <tr><th scope="row">进程重启</th><td><code>POST /api/restart-process</code> 会执行 <code>sudo supervisorctl restart all</code>，需要为运行用户配置相应权限</td></tr>
+          <tr><th scope="row">私钥导入</th><td>后台可导入并读取被监控钱包私钥，等同于对 Redis 中密钥的读取权限</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>已知实现限制</h2>
+    <p class="lead">这些是代码里能确认的行为差异，选型与配置时请一并考虑。</p>
+    <div class="table-scroll">
+      <table class="spec">
+        <caption>实现与配置名的差异</caption>
+        <thead>
+          <tr><th scope="col">项</th><th scope="col">实际行为</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">批量阶梯卖出</th><td><code>batch_sell_config</code> 与批量阶梯策略存在，但没有任何实盘卖出路径构造它；实盘只运行多档位策略</td></tr>
+          <tr><th scope="row">延迟卖出</th><td>使用所绑定参数模板的 <code>sell_delay_time</code>，与全局值无关，且不随 <code>sell_mode</code> 关闭</td></tr>
+          <tr><th scope="row">模板里的止盈止损</th><td>运行时 <code>ParamScheme</code> 中最大/最小买入金额、卖出比例、止损、止盈字段是注释掉的；止盈止损只在每个监控钱包的设置里</td></tr>
+          <tr><th scope="row">默认模板</th><td>不会自动创建默认参数模板</td></tr>
+          <tr><th scope="row">代币年龄过滤</th><td>字段名是分钟，比较时用的是秒</td></tr>
+          <tr><th scope="row">流健康检查</th><td>健康检查函数恒返回 true，不会触发重启；只有 ping 失败或通道关闭才会重连</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>模拟模式的真实范围</h2>
+    <div class="note note-warn">
+      <span class="note-title">simulate_mode</span>
+      <p>配置项 <code>simulate_mode: true</code> 只在 Raydium V4 的买入路径被检查，其他所有场所的买入与卖出都会真实提交。它不能当作全链路演练开关，验证策略请使用小额资金。</p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>部署加固建议</h2>
+    <ol class="steps">
+      <li>把后台放在 Nginx 之后终止 TLS，并只允许你的固定来源访问（防火墙或反代白名单）。</li>
+      <li>部署前设置 <code>ADMIN_PASSWORD</code>，首次登录后立即修改密码。</li>
+      <li>使用专用低余额交易钱包，与长期持仓钱包分离。</li>
+      <li>给 <code>config.yaml</code>、<code>users.json</code>、<code>jwt_secret.key</code> 设置最小文件权限，并加入 <code>.gitignore</code>。</li>
+      <li>定期轮换提交通道 API key 与 gRPC token；泄露后立即轮换交易钱包私钥。</li>
+      <li>用 supervisor 收集标准输出日志，并自行接入告警（程序本身没有告警）。</li>
+      <li>先小额验证参数模板与卖出策略，再逐步放大金额。</li>
+    </ol>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="cta">
+      <h2>对安全边界有疑问？</h2>
+      <p class="muted">可以直接在 Telegram 上问具体的配置与部署问题。</p>
+      <div class="cta-actions">
+        <a class="btn btn-primary" href="https://t.me/block0_eth" rel="noopener">Telegram 联系</a>
+        <a class="btn btn-ghost" href="/deploy/">部署文档</a>
+      </div>
+    </div>
+  </div>
+</section>

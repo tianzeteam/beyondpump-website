@@ -1,0 +1,147 @@
+<!--meta {
+  "title": "交易提交与 durable nonce：九条通道、并行策略与 nonce 账户池",
+  "description": "BeyondPump 如何发送交易：普通 RPC 与 Jito、NextBlock、Temporal、bloXroute、0slot、BlockRazor、Astralane、Flashblock 并行提交，先确认者胜出；以及 durable nonce 账户池、独占租约、gRPC nonce 流与启动校验。",
+  "keywords": ["SWQOS", "Jito 提交", "durable nonce", "Solana 交易提交", "nonce 账户池", "并行提交 区块引擎"],
+  "date": "2026-11-25"
+} -->
+<article class="post-body">
+  <h1>交易提交与 durable nonce：九条通道、并行策略与 nonce 账户池</h1>
+  <p class="post-meta"><time datetime="2026-11-25">2026-11-25</time> · BeyondPump</p>
+
+  <p>一笔跟单交易从「构造完成」到「上链」之间有两件事决定体验：一是发给谁，二是用哪个 blockhash。BeyondPump 的做法是：把同一笔交易并行发给九条提交通道，先返回签名的通道胜出；交易本身用 durable nonce 账户池里的 nonce hash 构造，而不是临时的 recent blockhash。本文把这两部分的实现细节与配置字段讲清楚。</p>
+
+  <h2>一、九条提交通道</h2>
+  <p>通道分为普通 RPC 与八家区块引擎，每条通道都有独立的买入开关、卖出开关、买入小费与卖出小费。</p>
+  <div class="table-scroll">
+    <table class="spec">
+      <caption>提交通道、配置块与环境变量前缀</caption>
+      <thead>
+        <tr><th scope="col">通道</th><th scope="col">YAML 配置块</th><th scope="col">环境变量前缀</th><th scope="col">说明</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">普通 RPC</th><td><code>normal</code></td><td><code>SWQOS_NORMAL</code></td><td>用配置里的 <code>rpc_url</code> 直接发送签名后的交易</td></tr>
+        <tr><th scope="row">Jito</th><td><code>jito</code></td><td><code>SWQOS_JITO</code></td><td>通过 <code>jito-go-rpc</code> 发送 bundle，小费转给随机小费账户</td></tr>
+        <tr><th scope="row">NextBlock</th><td><code>nextblock</code></td><td><code>SWQOS_NEXTBLOCK</code></td><td>需要 API key</td></tr>
+        <tr><th scope="row">Temporal</th><td><code>temporal</code></td><td><code>SWQOS_TEMPORAL</code></td><td>需要 API key</td></tr>
+        <tr><th scope="row">bloXroute</th><td><code>bloXroute</code></td><td><code>SWQOS_BLOXROUTE</code></td><td>需要 API key</td></tr>
+        <tr><th scope="row">0slot</th><td><code>zeroslot</code></td><td><code>SWQOS_ZEROSLOT</code></td><td>需要 API key</td></tr>
+        <tr><th scope="row">BlockRazor</th><td><code>blockrazor</code></td><td><code>SWQOS_BLOCKRAZOR</code></td><td>需要 API key，配置中带 <code>health_endpoint</code></td></tr>
+        <tr><th scope="row">Astralane</th><td><code>astralane</code></td><td><code>SWQOS_ASTRALANE</code></td><td>需要 API key</td></tr>
+        <tr><th scope="row">Flashblock</th><td><code>flashblock</code></td><td><code>SWQOS_FLASHBLOCK</code></td><td>需要 API key</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>二、并行提交与「先确认者胜出」</h2>
+  <p>发送逻辑集中在 <code>core/trader.go</code> 的统一发送函数里，流程是固定的：</p>
+  <ol class="steps">
+    <li>从 nonce 池取一个独占租约，拿到 nonce 账户与对应的 nonce hash；</li>
+    <li>把交易里的 <code>AdvanceNonceAccount</code> 指令改写为指向租约账户，并把交易的 blockhash 设为租约里的 hash；</li>
+    <li>对每条已启用的通道各起一个 goroutine 发送，同一笔指令、同一份签名；</li>
+    <li>任何一条通道先返回签名，就以它为准立即返回，其余通道的结果不再等待；</li>
+    <li>如果所有通道都返回错误，则返回最后一个错误；</li>
+    <li>整体等待有 30 秒超时，超时返回超时错误；</li>
+    <li>如果一条通道都没有启用，直接返回错误，不会静默跳过。</li>
+  </ol>
+  <p>买入与卖出可以分别开关：某条通道只开买入时，卖出不会走它。小费按通道注入，例如 Jito 会向随机小费账户追加一笔转账。程序启动时还会对各通道的 HTTP 客户端做一次预热，减少首次发送时的连接开销。</p>
+  <p>需要说明的是：并行提交提高了「至少有一条通道成功」的概率，但代码里没有任何延迟测量，我们不给出「哪条通道更快」的结论。</p>
+
+  <h2>三、每通道配置字段</h2>
+  <p>每个通道的配置块结构相同（<code>utils/config.go</code> 中的 <code>ModeConfig</code>）：<code>buy_tip</code>、<code>sell_tip</code>、<code>enable</code>、<code>sell_enable</code>、<code>mode</code>、<code>health_endpoint</code>、<code>rpc_url</code>、<code>api_keys</code>。下面是一个省略了密钥的配置示例，同时给出 nonce 相关的三个字段：</p>
+<pre><code># durable nonce 账户：可单个配置，也可配置成池
+skip_create_nonce_account: true
+nonce_account_pubkey: "&lt;your-nonce-account&gt;"
+nonce_account_pubkeys:
+    - "&lt;your-nonce-account-1&gt;"
+    - "&lt;your-nonce-account-2&gt;"
+
+jito:
+    buy_tip: 0.0001
+    sell_tip: 0.0001
+    enable: true
+    sell_enable: true
+    mode: ""
+    health_endpoint: ""
+    rpc_url: "&lt;your-jito-block-engine-endpoint&gt;"
+
+nextblock:
+    buy_tip: 0.001
+    sell_tip: 0.001
+    enable: true
+    sell_enable: true
+    mode: ""
+    health_endpoint: ""
+    rpc_url: "&lt;your-nextblock-endpoint&gt;"
+    api_keys:
+        - "&lt;your-api-key&gt;"
+
+blockrazor:
+    buy_tip: 0.001
+    sell_tip: 0.001
+    enable: false
+    sell_enable: false
+    mode: fast
+    health_endpoint: "&lt;your-blockrazor-health-endpoint&gt;"
+    rpc_url: "&lt;your-blockrazor-send-endpoint&gt;"
+    api_keys:
+        - "&lt;your-api-key&gt;"</code></pre>
+  <p>多数字段没有内置默认值，未填即为零值（<code>false</code>、<code>0</code>、空字符串）。日志级别与格式是两个例外。</p>
+
+  <h2>四、环境变量覆盖与校验规则</h2>
+  <p>九条通道都可以用环境变量覆盖配置，变量名是 <code>SWQOS_&lt;PROVIDER&gt;_</code> 加字段名：<code>BUY_TIP</code>、<code>SELL_TIP</code>、<code>BUY_ENABLE</code>、<code>SELL_ENABLE</code>、<code>ENABLE</code>、<code>MODE</code>、<code>HEALTH_ENDPOINT</code>、<code>RPC_URL</code>、<code>API_KEYS</code>。其中 <code>ENABLE</code> 是兼容字段：只有在 <code>BUY_ENABLE</code> 与 <code>SELL_ENABLE</code> 都未设置时，它才会同时作用于买卖。程序启动时会通过 godotenv 自动加载 <code>.env</code> 文件。</p>
+  <p>校验在配置加载与通道初始化阶段执行，规则如下：</p>
+  <ul>
+    <li>买入小费与卖出小费必须非负；</li>
+    <li>小费不得超过 1 SOL；</li>
+    <li>被启用的通道必须配置 <code>rpc_url</code>；</li>
+    <li>NextBlock、Temporal、bloXroute、0slot、BlockRazor、Astralane、Flashblock 被启用时必须提供 API key；</li>
+    <li>至少要有一条通道处于启用状态。</li>
+  </ul>
+  <div class="note note-warn">
+    <span class="note-title">关于默认密钥</span>
+    <p>如果环境变量未设置，代码会把源码中内置的提供方密钥写入环境。这不是你的凭据，也不应被依赖：请显式设置自己的密钥，并按已泄露处理内置值。密钥管理细节见<a href="/security/">安全页</a>。</p>
+  </div>
+
+  <h2>五、durable nonce：为什么不用普通 blockhash</h2>
+  <p>普通交易的 recent blockhash 很快就会过期，构造与上链之间一旦排队或重试，交易就可能作废。durable nonce 的做法是：交易使用某个 nonce 账户里存储的 hash 作为 recent blockhash，并在交易开头放一条 <code>AdvanceNonceAccount</code> 指令；交易一旦上链，该 nonce 账户的 hash 就会推进到新的值，于是同一账户在同一时刻只能被一笔交易使用。</p>
+  <p>BeyondPump 在广播前统一处理这件事：指令构造阶段可以先按固定 nonce 账户生成，发送函数拿到租约后，把 <code>AdvanceNonceAccount</code> 指令替换为指向租约账户的那一条，并把 blockhash 换成租约里的 hash。</p>
+
+  <h2>六、nonce 账户池与独占租约</h2>
+  <p>池里的条目来自 <code>nonce_account_pubkeys</code>（以及 <code>nonce_account_pubkey</code>）。每笔交易发送前申请一个租约，规则是：</p>
+  <ul>
+    <li>正在使用中的账户跳过；</li>
+    <li>尚未拿到 hash 的账户跳过；</li>
+    <li>当前 hash 与上次使用过的 hash 相同的账户跳过——说明它还没有在链上推进，复用会导致交易冲突；</li>
+    <li>不同账户可以并行使用，因此池越大，可并行的交易越多；</li>
+    <li>发送结束后释放租约，释放后该账户才回到可选状态。</li>
+  </ul>
+  <p>如果池里所有账户都不可用，申请会阻塞等待，直到某个账户被释放或状态更新。除了池之外，nonce 管理器还有一道交易门禁，用来限制同时在途的交易数量，并支持高优先级等待者优先获得。池为空时会直接返回错误。</p>
+  <p>账户的创建与持久化：未设置 <code>skip_create_nonce_account</code> 时，程序可以创建新的 nonce 账户，并把地址写入本地的 <code>nonce_pubkey.txt</code> 与 <code>authority_pubkey.txt</code>（权限 0644），下次启动时复用。</p>
+
+  <h2>七、nonce 状态如何保持最新</h2>
+  <ul>
+    <li><strong>gRPC nonce 流。</strong>三条 gRPC 流之一专门订阅 nonce 账户：以地址、owner 为系统程序、数据长度 80 字节为过滤条件，commitment 为 <code>processed</code>。收到更新后按账户地址写入池中对应条目的 hash，并唤醒等待中的租约申请。</li>
+    <li><strong>RPC 刷新。</strong>需要时通过 RPC 读取各 nonce 账户当前的 hash 并更新池；启动时也会刷新一次。</li>
+    <li><strong>周期刷新目前是关闭的。</strong>管理器里保留了 350 毫秒的刷新间隔设置，但启动周期刷新的那行代码被注释掉，源码中以 TODO 标注。因此运行期的状态更新主要依赖 gRPC nonce 流。</li>
+    <li><strong>另有 blockhash 轮询。</strong>机器人侧有一个每 400 毫秒执行一次的循环，调用 <code>GetLatestBlockhash</code>（finalized commitment）并缓存租金豁免估算值。</li>
+  </ul>
+
+  <h2>八、启动校验</h2>
+  <p>启动阶段会逐个校验 nonce 账户与交易钱包的链上状态，任何一项明确失败都会直接退出：</p>
+  <ul>
+    <li>交易钱包必须是一个「干净」的系统账户，即不携带数据。系统程序的转账指令拒绝从带数据的账户转出，如果把 nonce 账户之类的密钥当作交易钱包，ATA 创建与普通转账都会在执行阶段失败，且报错隐晦，因此提前拦截；</li>
+    <li>钱包在链上不存在（余额为零）视为合法，只记录警告；</li>
+    <li>nonce 账户必须已初始化，并且 authority 与交易钱包一致；</li>
+    <li>RPC 暂时无法判断状态时只告警，不会据此创建新账户。</li>
+  </ul>
+
+  <h2>九、已知限制</h2>
+  <ul>
+    <li>不提供任何延迟或成功率数据：代码中没有基准测试，也没有指标接口。</li>
+    <li>30 秒整体超时后返回错误，后续是否重试取决于调用方，发送函数本身不重试。</li>
+    <li>周期性的 nonce RPC 刷新当前被禁用，状态新鲜度依赖 gRPC nonce 流。</li>
+    <li>通道的 <code>health_endpoint</code> 只是配置字段，程序自身没有健康检查接口。</li>
+  </ul>
+
+  <p>提交通道与 nonce 的功能概览见<a href="/features/">功能页</a>，部署与依赖见<a href="/deploy/">部署文档</a>，密钥与后台安全见<a href="/security/">安全页</a>。</p>
+</article>

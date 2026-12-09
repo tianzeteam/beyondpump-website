@@ -1,0 +1,96 @@
+<!--meta {
+  "title": "Solana 跟单交易是什么：自托管机器人的完整链路",
+  "description": "Solana 跟单交易如何运作：聪明钱包的定义与分类、订阅—解析—过滤—执行—退出五个阶段、可跟单与仅监控的场所及链上程序 ID、防重复跟单机制、跟卖比例计算，以及自托管方案在仓位上限、代币安全检查与密钥保管上的风险与能力边界。",
+  "keywords": [
+    "Solana 跟单交易",
+    "copy trading",
+    "聪明钱包",
+    "跟单机器人原理",
+    "自托管跟单",
+    "Pump.fun 跟单"
+  ],
+  "date": "2026-10-14"
+} -->
+<article class="post-body">
+  <h1>Solana 跟单交易是什么：自托管机器人的完整链路</h1>
+  <p class="post-meta"><time datetime="2026-10-14">2026-10-14</time> · BeyondPump</p>
+
+  <p>跟单交易（copy trading）的思路很简单：找到链上历史表现好的地址，当它买入时你也买入，当它卖出时你也卖出。难点不在思路，而在工程实现——你需要在交易被打包确认之前就看到它、解析它、判断它是否值得跟，并在同一个区块竞争里把自己的单子送出去。本文拆解一条自托管跟单链路的每个环节，以及它做不到什么。</p>
+
+  <h2>什么是「聪明钱包」，为什么需要分类</h2>
+  <p>「聪明钱包」没有链上定义，它是一个统计标签：过去一段时间内买入后价格表现好、或者胜率与持仓周期稳定的地址。跟单系统并不替你判断谁聪明，它只负责执行你对这些地址的判断。地址由你通过 Web 后台或配置加入监控列表，每个地址是一份独立的设置：</p>
+  <ul>
+    <li><code>enabled</code>：是否启用跟单</li>
+    <li><code>type</code>：<code>high_frequency</code> 或 <code>low_frequency</code>，用于区分高频与低频地址</li>
+    <li><code>take_profit_pct</code>、<code>stop_loss_pct</code>、<code>exit_time_sec</code>：该地址的止盈、止损与最长持仓时间</li>
+    <li><code>follow_sell</code>：是否跟卖</li>
+    <li><code>param_scheme_id</code>：绑定的参数模板（买入金额、滑点、费用、触发区间）</li>
+    <li><code>risk</code>、<code>note</code>：风险等级与备注，仅用于你自己管理</li>
+  </ul>
+  <p>分类之所以重要，是因为不同地址需要完全不同的退出节奏。一个每天几十笔、持仓几分钟的高频地址和一个几周只买一次的地址，用同一套止盈止损必然有一边被误伤。把「跟谁」和「怎么跟」分开配置，才能让一个地址只负责信号，另一套参数负责风控。参数模板的字段与校验规则见<a href="/blog/parameter-templates-guide/">参数模板指南</a>。</p>
+
+  <h2>一条跟单链路的五个阶段</h2>
+  <p>下面是 BeyondPump 的实际执行顺序，每一步都对应代码里的一个模块。</p>
+  <div class="table-scroll">
+    <table class="spec">
+      <caption>跟单链路的五个阶段</caption>
+      <thead>
+        <tr><th scope="col">阶段</th><th scope="col">做什么</th><th scope="col">关键点</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">1 订阅</th><td>通过 Yellowstone gRPC（Geyser）订阅链上数据</td><td>交易、账户、nonce 三条流并行，commitment 为 <code>processed</code>；可选叠加 ShredStream（仅 Pump.fun 内盘，默认关闭，异常时自动回退到纯 gRPC）</td></tr>
+        <tr><th scope="row">2 解析</th><td>按平台解析器把原始指令还原成买卖事件</td><td>Pump.fun、Pump AMM、Raydium V4、Raydium Launchpad、Raydium CPMM、Meteora DBC 各有独立解析与卖出处理函数</td></tr>
+        <tr><th scope="row">3 过滤</th><td>判断这笔交易是否值得跟</td><td>是否监控钱包且启用 → 绑定模板 → quote mint（SOL / USDC）金额与池子区间 → 代币创建时间窗口 → 黑名单 → 是否已跟过该代币</td></tr>
+        <tr><th scope="row">4 执行</th><td>构造并提交买入交易</td><td>durable nonce 取代 blockhash，计算单元与优先费指令，9 条提交通道并行、先确认者胜出，整体超时 30 秒</td></tr>
+        <tr><th scope="row">5 退出监控</th><td>每秒检查一次价格与退出条件</td><td>止盈、止损、最长持仓时间任一触发即卖；可叠加本金抽回、盈利目标监控、买单活跃度监控、跟卖、开发者卖出跟随</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>第 1 阶段的机制细节（流、过滤器、鉴权与重连）在<a href="/blog/yellowstone-grpc-guide/">Yellowstone gRPC 指南</a>里单独讲过。卖出侧的三种分批方式见<a href="/blog/multi-level-sell-strategies/">多档位卖出策略</a>。</p>
+
+  <h3>过滤阶段为什么最影响结果</h3>
+  <p>链上每秒都有大量交易，过滤阶段决定了你的资金只花在符合条件的那一小部分上。除了地址与黑名单，其余条件都来自该地址绑定的参数模板：触发金额必须在 <code>min_follow_trigger_amount</code> 与 <code>max_follow_trigger_amount</code> 之间，池子规模必须在 <code>min_pool_size</code> 与 <code>max_pool_size</code> 之间，代币创建时间必须落在设定窗口内。金额与池子都按 quote 资产单位换算，SOL 与 USDC 可以分别配置。</p>
+
+  <h3>跟卖是按比例的</h3>
+  <p>当被监控钱包卖出时，机器人不会无脑清仓，而是根据该钱包的累计买入量算出卖出比例，按比例卖出你自己的持仓。这一步受该地址的 <code>follow_sell</code> 开关控制；关闭后只跟买不跟卖，退出完全交给止盈止损与持仓时间。</p>
+
+  <h2>哪些场所可以跟，哪些只能看</h2>
+  <p>「能识别」和「能下单」是两件事。订阅列表里的程序比可交易程序多，多出来的部分用于事件识别与过滤。</p>
+  <div class="table-scroll">
+    <table class="spec">
+      <caption>场所、链上程序 ID 与能力</caption>
+      <thead>
+        <tr><th scope="col">场所</th><th scope="col">程序 ID</th><th scope="col">能力</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Pump.fun 内盘</th><td><code>6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P</code></td><td>跟买 + 跟卖</td></tr>
+        <tr><th scope="row">Pump AMM / PumpSwap</th><td><code>pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA</code></td><td>跟买 + 跟卖</td></tr>
+        <tr><th scope="row">Raydium V4</th><td><code>675kPX9MHTjS2zt1qfr1NYHuzeLXfQM9H24wFSUt1Mp8</code></td><td>跟买 + 跟卖</td></tr>
+        <tr><th scope="row">Raydium Launchpad</th><td><code>LanMV9sAd7wArD4vJFi2qDdfnVhFxYSUg6eADduJ3uj</code></td><td>跟买 + 跟卖</td></tr>
+        <tr><th scope="row">Raydium CPMM</th><td><code>CPMMoo8L3F4NbTegBCKVNunggL7H1ZpdTHKxQB5qKP1C</code></td><td>跟买 + 跟卖，由 <code>launchpad_trade_enable</code> 控制</td></tr>
+        <tr><th scope="row">Meteora DBC</th><td><code>dbcij3LWUppWqq96dh6gJWwBifmcGfLSB5D4DuSMaqN</code></td><td>跟买 + 跟卖</td></tr>
+        <tr><th scope="row">Photon router</th><td><code>BSfD6SHZigAfDWSjzD5Q41jw8LmKwtmjskPH9XW1mrRW</code></td><td>仅监控与事件识别</td></tr>
+        <tr><th scope="row">OKX router V2</th><td><code>6m2CDdhRgxpH4WjvdzxAYbGxwdGUz5MziiL5jek2kBma</code></td><td>仅监控与事件识别</td></tr>
+        <tr><th scope="row">OpenBook 市场</th><td><code>srmqPvymJeFKQ4zGQed1GFppgkRHL9kaELCbyksJtPX</code></td><td>仅订阅市场账户，用于 Raydium V4 过滤</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>有两点容易踩坑：Raydium CPMM 没有独立的开关，它复用 Launchpad 的启用标志；Meteora DLMM 与 Jupiter 聚合路由<strong>不支持</strong>——仓库里存在 DLMM 的生成代码但没有任何交易路径引用它，Jupiter 只有程序常量、没有执行路径。完整说明见<a href="/platforms/">支持平台</a>。</p>
+
+  <h2>防重复跟单</h2>
+  <p>同一个代币被同一个触发钱包反复触发时，最容易出现的问题是重复买入。机器人用一张「已交易代币」表解决它：每次买入前检查该代币是否已在表中，命中就跳过。把 <code>repeat_trade_enable</code> 设为 <code>true</code> 可以放开重复跟单。</p>
+  <p>两个实现细节值得知道。第一，这张表是内存里的，进程重启后清空，所以重启后的第一笔同代币信号会被再次跟随。第二，移除某笔交易记录时，<strong>不会</strong>删除已交易表里的条目，这是刻意为之，防止同一代币被重复跟单。另外每个代币还有卖出频率限制，默认间隔 2 秒，避免同一代币在短时间内被连续卖出指令打满。</p>
+
+  <h2>风险：自托管不等于安全</h2>
+  <p>自托管的好处是资金和私钥都在你自己的服务器上，BeyondPump 不提供托管服务。代价是安全责任完全在你这边，而且程序本身有明确的能力边界：</p>
+  <ul>
+    <li><strong>没有仓位上限。</strong>代码里不存在单笔最大仓位、总敞口、单日亏损上限或买入频率限制。控制风险的只有触发金额区间、池子区间和代币年龄窗口。</li>
+    <li><strong>没有代币安全性检查。</strong>不检查 mint 权限、freeze 权限，也不验证流动性是否锁定。</li>
+    <li><strong>模拟模式不完整。</strong><code>simulate_mode</code> 只在 Raydium V4 买入路径生效，其他场所仍会真实下单，即使示例配置里它是 <code>true</code>。</li>
+    <li><strong>私钥是明文。</strong>交易钱包私钥写在 <code>config/config.yaml</code>；后台导入的私钥存进 Redis 的 <code>{prefix}:private_key</code> 键，Redis 默认监听 <code>localhost:6379</code> 且不带密码。</li>
+    <li><strong>Web 后台防护有限。</strong>只有 JWT 与 bcrypt，没有 HTTPS、没有两步验证，CORS 是 <code>*</code> 且允许携带凭据。初始管理员密码取自环境变量 <code>ADMIN_PASSWORD</code>，未设置时哈希的是空字符串。</li>
+    <li><strong>卖出通道会丢消息。</strong>等待卖出的通道容量为 1 且发送是非阻塞的，通道满时消息被直接丢弃，不会排队重试。</li>
+    <li><strong>没有告警。</strong>没有指标接口、没有健康检查端点、没有 Telegram 或 webhook 通知，异常只能看日志。</li>
+  </ul>
+  <p>部署前请把<a href="/security/">安全说明</a>和<a href="/deploy/">部署文档</a>读完，并用小额资金验证策略。</p>
+</article>

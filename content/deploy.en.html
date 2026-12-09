@@ -1,0 +1,204 @@
+<!--meta {
+  "title": "Deploy BeyondPump: requirements, config and operations",
+  "description": "Deploy BeyondPump: Go 1.24.1+, Redis, Solana RPC and Yellowstone gRPC, config.yaml keys, supervisor, Nginx and the web console API.",
+  "keywords": ["BeyondPump deployment", "Solana copy trading bot setup", "config.yaml", "Yellowstone gRPC", "supervisor", "Nginx reverse proxy"],
+  "nav_label": "Deploy"
+} -->
+<section class="section">
+  <div class="wrap">
+    <h1>Deploy BeyondPump</h1>
+    <p class="lead">The bot is a single Go process: it reads one <code>config/config.yaml</code>, connects to Redis, a Solana RPC and a Yellowstone gRPC endpoint, then starts the transaction streams and the web console. Everything you need to run it is below.</p>
+    <div class="note note-warn">
+      <span class="note-title">Read this first</span>
+      <p>This is live trading software. <code>simulate_mode</code> currently guards only the Raydium V4 buy path; every other venue submits real transactions. Start with small amounts and follow the <a href="/en/security/">security notes</a> for keys and console exposure.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>Requirements</h2>
+    <div class="table-scroll">
+      <table class="spec">
+        <caption>Runtime and build prerequisites</caption>
+        <thead>
+          <tr><th scope="col">Item</th><th scope="col">Requirement</th><th scope="col">Notes</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">OS</th><td>Linux</td><td>The restart endpoint shells out to <code>sudo supervisorctl</code></td></tr>
+          <tr><th scope="row">Go</th><td>1.24.1 or newer</td><td>Build only; <code>go.mod</code> declares <code>go 1.24.1</code></td></tr>
+          <tr><th scope="row">Redis</th><td><code>localhost:6379</code></td><td>Hardcoded address, no password; startup fails if unreachable. Only the DB index (<code>redis_db</code>) and key prefix (<code>redis_key_prefix</code>) are configurable</td></tr>
+          <tr><th scope="row">Solana RPC</th><td>Mainnet HTTP endpoint</td><td><code>rpc_url</code></td></tr>
+          <tr><th scope="row">Yellowstone gRPC</th><td>Geyser endpoint plus token</td><td><code>grpc_url</code> and <code>grpc_token</code>, authenticated through the <code>x-token</code> metadata header</td></tr>
+          <tr><th scope="row">Trading wallet</th><td>Base58 private key</td><td>Set <code>private_key</code>; use a dedicated low-balance wallet</td></tr>
+          <tr><th scope="row">Console port</th><td><code>web_port</code></td><td>The example config uses <code>3000</code>; there is no code fallback, so set it explicitly</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>Build and run</h2>
+    <pre><code>go build -o copytrade .
+./copytrade -config config/config.yaml</code></pre>
+    <p class="muted"><code>-config</code> is the only command-line flag and defaults to <code>&lt;program dir&gt;/config/config.yaml</code>. At startup the process validates the on-chain state of the nonce account and the trading wallet, and writes <code>authority_pubkey.txt</code>, <code>nonce_pubkey.txt</code>, <code>jwt_secret.key</code> and <code>users.json</code> locally.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>Minimum configuration</h2>
+    <pre><code>private_key: &lt;trading wallet private key (Base58)&gt;
+grpc_url: https://&lt;yellowstone-grpc-endpoint&gt;:443
+grpc_token: &lt;gRPC token&gt;
+rpc_url: https://&lt;solana-mainnet-rpc&gt;
+redis_db: 0
+redis_key_prefix: copytrade
+web_port: 3000</code></pre>
+    <h3>Venue switches</h3>
+    <div class="table-scroll">
+      <table class="spec">
+        <caption>Copy-trading switches and filters</caption>
+        <thead>
+          <tr><th scope="col">Key</th><th scope="col">Effect</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row"><code>pump_trade_enable</code></th><td>Pump.fun bonding-curve copy trading</td></tr>
+          <tr><th scope="row"><code>pump_amm_trade_enable</code></th><td>Pump AMM (PumpSwap) copy trading</td></tr>
+          <tr><th scope="row"><code>raydium_trade_enable</code></th><td>Raydium V4 copy trading</td></tr>
+          <tr><th scope="row"><code>launchpad_trade_enable</code></th><td>Raydium Launchpad copy trading, and it <strong>also gates Raydium CPMM</strong> (there is no separate CPMM switch)</td></tr>
+          <tr><th scope="row"><code>meteora_dbc_trade_enable</code></th><td>Meteora DBC copy trading</td></tr>
+          <tr><th scope="row"><code>repeat_trade_enable</code></th><td>Allow repeated trades on the same token; default <code>false</code></td></tr>
+          <tr><th scope="row"><code>min_follow_trigger_amount</code> / <code>max_follow_trigger_amount</code></th><td>Range of the triggering buy amount in SOL</td></tr>
+          <tr><th scope="row"><code>min_pool_size</code> / <code>max_pool_size</code></th><td>Pool-size filter in SOL</td></tr>
+          <tr><th scope="row"><code>buy_sol_amount</code></th><td>Global buy amount; per-wallet amounts come from parameter templates</td></tr>
+          <tr><th scope="row"><code>buy_slippage</code> / <code>sell_slippage</code></th><td>Global slippage, overridable per template</td></tr>
+          <tr><th scope="row"><code>buy_priority_fee</code> / <code>sell_priority_fee</code> / <code>buy_tip_fee</code> / <code>sell_tip_fee</code></th><td>Global priority fees and tips, overridable per template</td></tr>
+          <tr><th scope="row"><code>compute_units</code></th><td>Compute-unit limit; the example uses <code>200000</code></td></tr>
+          <tr><th scope="row"><code>skip_ata_check</code></th><td>Skip the ATA check and create the account idempotently</td></tr>
+          <tr><th scope="row"><code>skip_create_nonce_account</code> / <code>nonce_account_pubkey</code> / <code>nonce_account_pubkeys</code></th><td>Skip nonce-account creation and point at an existing account or pool</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted">Sell strategies, submission channels and data sources are documented on the <a href="/en/strategies/">strategies</a> and <a href="/en/features/">features</a> pages; the machine-readable version is <a href="/product.json">product.json</a>.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>Submission channels</h2>
+    <p class="lead">All nine channels share the same shape and can be enabled separately for buys and sells. Environment overrides use <code>SWQOS_&lt;PROVIDER&gt;_{BUY_TIP,SELL_TIP,BUY_ENABLE,SELL_ENABLE,ENABLE,MODE,HEALTH_ENDPOINT,RPC_URL,API_KEYS}</code>.</p>
+    <pre><code>jito:
+    buy_tip: 0.0001
+    sell_tip: 0.0001
+    enable: true
+    sell_enable: true
+    rpc_url: https://frankfurt.mainnet.block-engine.jito.wtf/api/v1
+    api_keys: []</code></pre>
+    <ul class="chips">
+      <li><span class="badge">normal</span></li>
+      <li><span class="badge">jito</span></li>
+      <li><span class="badge">nextblock</span></li>
+      <li><span class="badge">temporal</span></li>
+      <li><span class="badge">bloXroute</span></li>
+      <li><span class="badge">zeroslot</span></li>
+      <li><span class="badge">blockrazor</span></li>
+      <li><span class="badge">astralane</span></li>
+      <li><span class="badge">flashblock</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>Process supervision and reverse proxy</h2>
+    <h3>supervisor</h3>
+    <pre><code>[program:copytrade]
+directory=/usr/local/server/copy-trade-bot
+command=/usr/local/server/copy-trade-bot/copytrade
+autostart=true
+autorestart=true
+stderr_logfile=/var/log/copytrade.err.log
+stdout_logfile=/var/log/copytrade.out.log</code></pre>
+    <h3>Nginx</h3>
+    <p class="muted">The console does not terminate TLS itself. Put it behind a reverse proxy and restrict who can reach it.</p>
+    <pre><code>server {
+    server_name bot.example.com;
+    location / {
+        proxy_set_header Connection '';
+        proxy_http_version 1.1;
+        chunked_transfer_encoding off;
+        proxy_pass   http://127.0.0.1:3000;
+        proxy_buffering off;
+        proxy_cache off;
+    }
+}</code></pre>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>Web console</h2>
+    <p class="lead">Gin with JWT (HS256, 24-hour expiry, 7 days with “remember me”) and bcrypt passwords. Pages: <code>/login</code> and <code>/dashboard</code>; <code>/</code> redirects to the login page.</p>
+    <div class="table-scroll">
+      <table class="spec">
+        <caption>Console API routes</caption>
+        <thead>
+          <tr><th scope="col">Group</th><th scope="col">Endpoints</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Auth</th><td><code>POST /api/auth/login</code>, <code>POST /api/auth/verify</code>, <code>POST /api/auth/change-password</code></td></tr>
+          <tr><th scope="row">Config</th><td><code>GET|POST /api/config</code>, <code>GET|POST /api/trade-settings</code>, <code>POST /api/restart-process</code></td></tr>
+          <tr><th scope="row">Wallets</th><td><code>GET|POST /api/wallets</code>, <code>GET|PUT|DELETE /api/wallets/:address</code>, <code>POST /api/wallets/import-private-key</code></td></tr>
+          <tr><th scope="row">Templates</th><td><code>GET|POST /api/param-schemes</code>, <code>GET|PUT|DELETE /api/param-schemes/:id</code>, <code>GET /api/param-schemes/default</code>, <code>POST /api/param-schemes/default/:id</code></td></tr>
+          <tr><th scope="row">Blacklist</th><td><code>GET|POST /api/blacklist</code>, <code>POST /api/blacklist/batch</code>, <code>GET|PUT|DELETE /api/blacklist/:address</code></td></tr>
+          <tr><th scope="row">Other</th><td><code>GET|POST /api/redis-config</code>, <code>GET|POST /api/usdc-ata</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note">
+      <span class="note-title">Admin account</span>
+      <p>On first start with no users, an admin account is created from the <code>ADMIN_PASSWORD</code> environment variable. <strong>If it is unset, the stored hash is of an empty password</strong>, and the default password printed to the log does not match. Set <code>ADMIN_PASSWORD</code> before deploying and change it after the first login.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>Logging and operations</h2>
+    <div class="table-scroll">
+      <table class="spec">
+        <caption>Logging configuration</caption>
+        <thead>
+          <tr><th scope="col">Key</th><th scope="col">Values</th><th scope="col">Notes</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row"><code>logging.level</code></th><td><code>debug</code> / <code>info</code> / <code>warn</code> / <code>error</code> / <code>fatal</code></td><td>Default <code>info</code></td></tr>
+          <tr><th scope="row"><code>logging.format</code></th><td><code>text</code> / <code>json</code></td><td>Default <code>text</code>; <code>json</code> uses RFC3339Nano timestamps</td></tr>
+          <tr><th scope="row"><code>logging.file</code></th><td>Path or empty</td><td>Empty writes to stdout for supervisor to collect</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="muted">
+      <li>There is no metrics or health HTTP endpoint; observability is logging only. The stream manager keeps internal status snapshots (running state, ShredStream statistics).</li>
+      <li>Balances refresh every 10 minutes and are logged.</li>
+      <li>There is <strong>no</strong> IP allowlist in the code; use a firewall and the reverse proxy for access control.</li>
+      <li>There are no built-in Telegram or webhook alerts.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="cta">
+      <h2>Need help deploying?</h2>
+      <p class="muted">Configuration and runtime questions are easiest on Telegram.</p>
+      <div class="cta-actions">
+        <a class="btn btn-primary" href="https://t.me/block0_eth" rel="noopener">Contact on Telegram</a>
+        <a class="btn btn-ghost" href="/en/security/">Security notes</a>
+      </div>
+    </div>
+  </div>
+</section>

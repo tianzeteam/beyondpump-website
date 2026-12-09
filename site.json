@@ -1,0 +1,282 @@
+{
+  "url": "https://beyondpump.app",
+  "brand": "BeyondPump",
+  "tagline": {
+    "zh": "Solana 聪明钱包跟单交易机器人",
+    "en": "Solana smart-wallet copy trading bot"
+  },
+  "contact": {
+    "telegram": "https://t.me/block0_eth",
+    "telegram_handle": "@block0_eth"
+  },
+  "languages": {
+    "zh": {
+      "label": "中文",
+      "locale": "zh-Hans",
+      "prefix": ""
+    },
+    "en": {
+      "label": "English",
+      "locale": "en",
+      "prefix": "/en"
+    }
+  },
+  "nav": {
+    "zh": [
+      {
+        "key": "home",
+        "label": "首页"
+      },
+      {
+        "key": "features",
+        "label": "功能"
+      },
+      {
+        "key": "platforms",
+        "label": "支持平台"
+      },
+      {
+        "key": "strategies",
+        "label": "跟单策略"
+      },
+      {
+        "key": "deploy",
+        "label": "部署"
+      },
+      {
+        "key": "security",
+        "label": "安全"
+      },
+      {
+        "key": "blog",
+        "label": "博客"
+      },
+      {
+        "key": "faq",
+        "label": "FAQ"
+      }
+    ],
+    "en": [
+      {
+        "key": "home",
+        "label": "Home"
+      },
+      {
+        "key": "features",
+        "label": "Features"
+      },
+      {
+        "key": "platforms",
+        "label": "Venues"
+      },
+      {
+        "key": "strategies",
+        "label": "Strategies"
+      },
+      {
+        "key": "deploy",
+        "label": "Deploy"
+      },
+      {
+        "key": "security",
+        "label": "Security"
+      },
+      {
+        "key": "blog",
+        "label": "Blog"
+      },
+      {
+        "key": "faq",
+        "label": "FAQ"
+      }
+    ]
+  },
+  "labels": {
+    "zh": {
+      "cta_primary": "Telegram 联系",
+      "cta_secondary": "部署文档",
+      "lang_switch": "English",
+      "footer_machine": "机器可读索引",
+      "footer_rights": "自托管交易软件 · 风险自负"
+    },
+    "en": {
+      "cta_primary": "Contact on Telegram",
+      "cta_secondary": "Deployment docs",
+      "lang_switch": "中文",
+      "footer_machine": "Machine-readable index",
+      "footer_rights": "Self-hosted trading software · use at your own risk"
+    }
+  },
+  "product": {
+    "name": "BeyondPump Copy Trading Bot",
+    "version": "V7.1.1",
+    "application_category": "FinanceApplication",
+    "application_subcategory": "Cryptocurrency Trading Bot",
+    "operating_system": "Linux",
+    "programming_language": "Go",
+    "deployment": "self-hosted",
+    "summary": {
+      "zh": "自托管的 Solana 跟单交易机器人：通过 Yellowstone gRPC 实时订阅链上交易，识别被监控钱包的买卖并自动复制交易，支持 Pump.fun、Pump AMM、Raydium V4、Raydium Launchpad、Raydium CPMM、Meteora DBC。",
+      "en": "Self-hosted Solana copy trading bot: subscribes to on-chain transactions over Yellowstone gRPC, detects buys and sells by monitored wallets and replicates them. Supports Pump.fun, Pump AMM, Raydium V4, Raydium Launchpad, Raydium CPMM and Meteora DBC."
+    },
+    "requirements": [
+      "Go 1.24.1+ to build",
+      "Redis on localhost:6379 (hard dependency, no password by default)",
+      "Solana mainnet RPC endpoint",
+      "Yellowstone gRPC (Geyser) endpoint with access token",
+      "Linux host with sudo + supervisor for the web restart endpoint",
+      "Base58 trading wallet private key"
+    ],
+    "data_sources": [
+      {
+        "name": "Yellowstone gRPC (Geyser)",
+        "commitment": "processed",
+        "role": "primary",
+        "streams": [
+          "transactions",
+          "accounts",
+          "nonce"
+        ]
+      },
+      {
+        "name": "ShredStream",
+        "role": "optional",
+        "scope": "Pump.fun bonding curve only",
+        "default": "disabled",
+        "notes": "dual-channel with automatic fallback to gRPC; LRU event de-duplication by signature"
+      }
+    ],
+    "venues": [
+      {
+        "name": "Pump.fun (bonding curve)",
+        "program_id": "6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P",
+        "role": "trade"
+      },
+      {
+        "name": "Pump AMM / PumpSwap",
+        "program_id": "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+        "role": "trade"
+      },
+      {
+        "name": "Raydium V4 (classic AMM)",
+        "program_id": "675kPX9MHTjS2zt1qfr1NYHuzeLXfQM9H24wFSUt1Mp8",
+        "role": "trade"
+      },
+      {
+        "name": "Raydium Launchpad",
+        "program_id": "LanMV9sAd7wArD4vJFi2qDdfnVhFxYSUg6eADduJ3uj",
+        "role": "trade"
+      },
+      {
+        "name": "Raydium CPMM",
+        "program_id": "CPMMoo8L3F4NbTegBCKVNunggL7H1ZpdTHKxQB5qKP1C",
+        "role": "trade",
+        "notes": "gated by launchpad_trade_enable"
+      },
+      {
+        "name": "Meteora DBC",
+        "program_id": "dbcij3LWUppWqq96dh6gJWwBifmcGfLSB5D4DuSMaqN",
+        "role": "trade"
+      },
+      {
+        "name": "Photon router",
+        "program_id": "BSfD6SHZigAfDWSjzD5Q41jw8LmKwtmjskPH9XW1mrRW",
+        "role": "monitor-only"
+      },
+      {
+        "name": "OKX router V2",
+        "program_id": "6m2CDdhRgxpH4WjvdzxAYbGxwdGUz5MziiL5jek2kBma",
+        "role": "monitor-only"
+      },
+      {
+        "name": "OpenBook market",
+        "program_id": "srmqPvymJeFKQ4zGQed1GFppgkRHL9kaELCbyksJtPX",
+        "role": "monitor-only"
+      }
+    ],
+    "submission_channels": [
+      "normal RPC",
+      "Jito",
+      "NextBlock",
+      "Temporal",
+      "bloXroute",
+      "0slot",
+      "BlockRazor",
+      "Astralane",
+      "Flashblock"
+    ],
+    "features": [
+      "Real-time copy trading of monitored Solana wallets over Yellowstone gRPC",
+      "Copy-buy and copy-sell on six Solana venues",
+      "Per-wallet take-profit and stop-loss exits, independently configurable (max hold time is recorded but not enforced)",
+      "Reusable per-wallet parameter templates stored in Redis",
+      "Multi-level sell strategy with per-token sold-level memory, plus delayed sells scheduled through Redis",
+      "Capital-recovery partial sell at a configurable gain threshold",
+      "One trade per token per trigger wallet, with an opt-in repeat switch",
+      "Address and derived token blacklists managed from the web console",
+      "Trigger-amount, pool-size and token-age filters per quote mint (SOL / USDC)",
+      "Parallel submission to nine block engines, first confirmation wins",
+      "Durable-nonce transaction construction with a leased nonce account pool",
+      "Web management console (Gin, JWT, bcrypt) for wallets, config, templates and blacklists"
+    ],
+    "risk_controls": [
+      "Address blacklist (Redis, per-address enable flag)",
+      "Token blacklist derived from blacklisted buyers",
+      "Min/max follow-trigger amount and pool size, per quote mint",
+      "Token-age window filter on the bound template (compared in seconds, see limitations)",
+      "Take-profit and stop-loss exits evaluated on price events (max hold time is stored as a deadline but never read)",
+      "Capital-recovery partial sell",
+      "Duplicate-trade guard per mint",
+      "Per-token sell rate limiter (default 2s)",
+      "Temporary pause of USDC-pair trading after insufficient-funds errors",
+      "Tip validation (non-negative, <= 1 SOL)"
+    ],
+    "web_admin": {
+      "framework": "Gin",
+      "auth": "JWT HS256 (24h, 7d with remember-me) + bcrypt passwords",
+      "default_port": 3000,
+      "pages": [
+        "/login",
+        "/dashboard"
+      ],
+      "api": [
+        "POST /api/auth/login",
+        "POST /api/auth/verify",
+        "POST /api/auth/change-password",
+        "GET|POST /api/config",
+        "GET|POST /api/trade-settings",
+        "POST /api/restart-process",
+        "GET|POST /api/wallets",
+        "GET|PUT|DELETE /api/wallets/:address",
+        "POST /api/wallets/import-private-key",
+        "GET|POST /api/param-schemes",
+        "GET|PUT|DELETE /api/param-schemes/:id",
+        "GET|POST /api/blacklist",
+        "POST /api/blacklist/batch",
+        "GET|PUT|DELETE /api/blacklist/:address",
+        "GET|POST /api/redis-config",
+        "GET|POST /api/usdc-ata"
+      ]
+    },
+    "known_limitations": [
+      "Meteora DLMM is not supported: the generated client package is not imported by any trading path",
+      "simulate_mode only guards the Raydium V4 buy path; other venues submit real transactions",
+      "Raydium CPMM has no dedicated switch and is gated by launchpad_trade_enable",
+      "No mint-authority, freeze-authority or liquidity-lock checks",
+      "No position-size cap, daily loss limit or portfolio exposure limit",
+      "No metrics or health HTTP endpoint; observability is logrus logging only",
+      "No Telegram or webhook alerts in the code",
+      "Redis address is hardcoded to localhost:6379",
+      "Web console has no 2FA and no built-in HTTPS; put it behind a reverse proxy",
+      "batch_sell_config and the batch ladder strategy are not wired into any live sell path; only the multi-level strategy runs",
+      "The token-age filter compares token age in seconds against token_age_min_minutes / token_age_max_minutes, so the effective window is in seconds",
+      "Parameter templates do not carry take-profit or stop-loss: those fields are commented out in the runtime struct and the exits live per wallet",
+      "No default parameter template is created automatically",
+      "The stream manager health check returns true unconditionally; restarts happen only on ping failure or stream closure",
+      "Delayed sells use the bound template's sell_delay_time regardless of sell_mode",
+      "Max hold time (exit_time_sec) is validated and stored as ExitDeadline but never read, so no hold-time exit fires",
+      "sell_mode has no runtime effect: it is read only by an uncalled strategy constructor and by the web config update",
+      "Exit checks are price-event driven: without a price update for a token, take-profit and stop-loss are not evaluated"
+    ]
+  }
+}

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="{{locale}}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{title}}</title>
+  <meta name="description" content="{{description}}">
+  <meta name="keywords" content="{{keywords}}">
+  <meta name="author" content="{{brand}}">
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+  <meta name="theme-color" content="#0a0f1f">
+  <link rel="canonical" href="{{canonical}}">
+  {{alternates}}
+  <meta property="og:type" content="{{og_type}}">
+  <meta property="og:site_name" content="{{brand}}">
+  <meta property="og:title" content="{{title}}">
+  <meta property="og:description" content="{{description}}">
+  <meta property="og:url" content="{{canonical}}">
+  <meta property="og:image" content="{{og_image}}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="{{og_locale}}">
+  {{article_meta}}
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{title}}">
+  <meta name="twitter:description" content="{{description}}">
+  <meta name="twitter:image" content="{{og_image}}">
+  <link rel="icon" href="/static/img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/static/img/icon-512.png">
+  <link rel="manifest" href="/static/manifest.webmanifest">
+  <link rel="alternate" type="application/atom+xml" title="{{brand}} blog" href="/feed.xml">
+  <link rel="stylesheet" href="/static/css/site.css">
+  <script type="application/ld+json">
+{{jsonld}}
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="{{home_url}}" aria-label="{{brand}}">
+        <svg class="brand-mark" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true" focusable="false">
+          <path d="M4 24 12 15l5 4L27 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="27" cy="8" r="3.4" fill="currentColor"/>
+        </svg>
+        <span class="brand-name">{{brand}}</span>
+      </a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+{{nav}}
+        </ul>
+      </nav>
+      <div class="header-actions">
+        <a class="lang-switch" href="{{lang_switch_url}}" hreflang="{{alt_locale}}">{{lang_switch_label}}</a>
+        <a class="btn btn-primary btn-sm" href="{{cta_primary_url}}" rel="noopener">{{cta_primary}}</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+{{body}}
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div>
+        <p class="footer-brand">{{brand}}</p>
+        <p class="muted">{{footer_rights}}</p>
+        <p class="muted">Telegram: <a href="{{telegram}}" rel="noopener">{{telegram_handle}}</a></p>
+      </div>
+      <div>
+        <p class="footer-title">{{footer_machine}}</p>
+        <ul class="footer-links">
+          <li><a href="/llms.txt">llms.txt</a></li>
+          <li><a href="/llms-full.txt">llms-full.txt</a></li>
+          <li><a href="/product.json">product.json</a></li>
+          <li><a href="/sitemap.xml">sitemap.xml</a></li>
+          <li><a href="/robots.txt">robots.txt</a></li>
+          <li><a href="/feed.xml">feed.xml</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="footer-title">{{brand}}</p>
+        <ul class="footer-links">
+          <li><a href="{{cta_secondary_url}}">{{cta_secondary}}</a></li>
+          <li><a href="{{cta_primary_url}}" rel="noopener">{{cta_primary}}</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="wrap footer-bottom">
+      <p class="muted">&copy; {{year}} {{brand}}. Trading digital assets carries substantial risk of loss. Nothing here is financial advice.</p>
+    </div>
+  </footer>
+</body>
+</html>

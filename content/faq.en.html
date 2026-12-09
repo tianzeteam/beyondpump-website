@@ -1,0 +1,102 @@
+<!--meta {
+  "title": "BeyondPump FAQ",
+  "description": "BeyondPump FAQ: supported venues, who holds your keys, deployment prerequisites, sell triggers, duplicate-trade guard, what it does not do.",
+  "keywords": ["BeyondPump FAQ", "Solana copy trading bot questions", "copy trading bot private key", "take profit stop loss", "Pump.fun copy trading"],
+  "nav_label": "FAQ",
+  "faq_title": null,
+  "faq": [
+    {
+      "q": "What is BeyondPump?",
+      "a": "A self-hosted Solana copy trading bot (current version V7.1.1, written in Go). It subscribes to on-chain transactions over Yellowstone gRPC, detects buys and sells by the wallets you monitor, and replicates them using parameters configured per wallet."
+    },
+    {
+      "q": "Which venues are supported?",
+      "a": "Copy-buy and copy-sell on the Pump.fun bonding curve, Pump AMM (PumpSwap), Raydium V4, Raydium Launchpad, Raydium CPMM and Meteora DBC. Photon, OKX router and OpenBook market accounts are subscribed for event detection and filtering only; no orders are sent to them."
+    },
+    {
+      "q": "Does it support Meteora DLMM or Jupiter aggregation?",
+      "a": "No. Generated DLMM client code exists in the repository but no trading path imports it, and Jupiter is only a program constant with no execution route."
+    },
+    {
+      "q": "Who holds the private keys and funds?",
+      "a": "You do. The trading wallet private key is in config/config.yaml on your own server, and block-engine API keys are local config or environment variables. BeyondPump is not a custody service."
+    },
+    {
+      "q": "What do I need to deploy it?",
+      "a": "A Linux server, Redis (hardcoded to localhost:6379, a hard dependency), a Solana mainnet RPC endpoint, a Yellowstone gRPC endpoint with an access token, and a trading wallet private key. Building requires Go 1.24.1 or newer."
+    },
+    {
+      "q": "What triggers a sell?",
+      "a": "Take-profit, stop-loss and maximum hold time, any one of which triggers an exit. Multi-level sells, delayed sells, capital recovery, profit-target monitoring and buy-activity monitoring can be layered on top; the batch ladder config exists but is not wired into any live sell path."
+    },
+    {
+      "q": "How does it avoid trading the same token twice?",
+      "a": "Each token is traded at most once per triggering wallet, and the traded-token record is checked before every buy. Setting repeat_trade_enable to true allows repeats."
+    },
+    {
+      "q": "Can a parameter template carry take-profit and stop-loss?",
+      "a": "No. In the runtime ParamScheme struct, max/min buy amount, sell percentage, stop-loss and take-profit are commented out. Take-profit, stop-loss and max hold time live in each monitored wallet's settings (WalletSettings), separate from the template."
+    },
+    {
+      "q": "Is the token-age filter in minutes or seconds?",
+      "a": "The keys are named token_age_min_minutes and token_age_max_minutes, but the implementation compares token age in seconds against those values, so the effective window is in seconds."
+    },
+    {
+      "q": "How is follow-sell sized?",
+      "a": "The sell is proportional to the monitored wallet's cumulative buy amount, and whether to follow sells at all is controlled by that wallet's IsFollowSell switch."
+    },
+    {
+      "q": "Which quote assets are supported?",
+      "a": "SOL and USDC. Trigger amounts, pool sizes and buy amounts can be configured per quote mint."
+    },
+    {
+      "q": "How are transactions submitted?",
+      "a": "Transactions are built with a durable nonce account plus compute-unit and priority-fee instructions, then submitted in parallel to nine channels (plain RPC, Jito, NextBlock, Temporal, bloXroute, 0slot, BlockRazor, Astralane, Flashblock); the first confirmation wins. Buys and sells can be enabled separately."
+    },
+    {
+      "q": "Is there a dry-run mode?",
+      "a": "There is a simulate_mode setting, but it currently guards only the Raydium V4 buy path. Every other venue submits real transactions. Validate strategies with small amounts."
+    },
+    {
+      "q": "Are there position caps, daily loss limits or token safety checks?",
+      "a": "No. There is no position-size cap, no daily loss limit, no exposure limit, and no mint-authority, freeze-authority or liquidity-lock checks. You must control that at the funding level."
+    },
+    {
+      "q": "Are there Telegram alerts or a monitoring dashboard?",
+      "a": "No. The program only writes logs (logrus, text or json). There is no metrics endpoint, no health endpoint and no Telegram or webhook notifications."
+    },
+    {
+      "q": "How do I add monitored wallets and parameters?",
+      "a": "Manage wallets, parameter templates and blacklists in the web console (port 3000 by default), or write to Redis directly. A template can be bound to a single wallet, and a default template can be set."
+    },
+    {
+      "q": "Is ShredStream required?",
+      "a": "No, it is disabled by default. When enabled it covers only the Pump.fun bonding curve, runs alongside gRPC, falls back to gRPC automatically on failure, and de-duplicates events by transaction signature with an LRU cache."
+    },
+    {
+      "q": "What is the copy-trade latency?",
+      "a": "We do not publish latency figures. The data source is a gRPC stream at processed commitment and submission is parallel across channels, but no benchmark ships with the software. Real-world behaviour depends on your gRPC node, network and chosen channels."
+    }
+  ]
+} -->
+<section class="section">
+  <div class="wrap">
+    <h1>Frequently asked questions</h1>
+    <p class="lead">Every answer maps to an implementation in the source, and unsupported capabilities are stated plainly so you can check them while evaluating.</p>
+  </div>
+</section>
+
+{{faq}}
+
+<section class="section">
+  <div class="wrap">
+    <div class="cta">
+      <h2>Still have questions?</h2>
+      <p class="muted">Ask about implementation details, deployment and parameter configuration on Telegram.</p>
+      <div class="cta-actions">
+        <a class="btn btn-primary" href="https://t.me/block0_eth" rel="noopener">Contact on Telegram</a>
+        <a class="btn btn-ghost" href="/en/deploy/">Deployment docs</a>
+      </div>
+    </div>
+  </div>
+</section>

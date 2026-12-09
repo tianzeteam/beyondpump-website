@@ -1,0 +1,128 @@
+<!--meta {
+  "title": "Risk controls and security: implemented vs not implemented",
+  "description": "Audit of BeyondPump's risk controls: blacklists, trigger, pool-size and token-age filters, take-profit, stop-loss, sell limits, and the missing caps and alerts.",
+  "keywords": ["copy trading bot risk controls", "Solana trading bot security", "take profit stop loss", "address blacklist", "private key security", "self-hosted trading bot"],
+  "date": "2026-11-11"
+} -->
+<article class="post-body">
+  <h1>Risk controls and security: implemented vs not implemented</h1>
+  <p class="post-meta"><time datetime="2026-11-11">2026-11-11</time> · BeyondPump</p>
+
+  <p>Judging whether an automated copy-trading bot is "safe" is best done by enumerating the controls in its code and then stating, just as plainly, the ones that are missing. This post does that for BeyondPump (V7.1.1, Go, self-hosted): built-in controls, absent controls, then deployment and key-management risks. The program runs on your own server, holds the trading wallet's private key and submits transactions on its own — and it has no position-size cap, no daily loss limit and no on-chain authority checks.</p>
+
+  <h2>1. Controls that exist in the code</h2>
+  <p>Every transaction from a monitored wallet passes these checks before it is copied; failing any one of them abandons the trade.</p>
+  <ul>
+    <li><strong>Address blacklist.</strong> Stored in Redis, with CRUD, batch import and a per-address enable flag. A buy from a blacklisted address is not copied, and the token it touched enters the token blacklist.</li>
+    <li><strong>Trigger-amount range.</strong> Minimum and maximum follow-trigger amounts per quote mint (SOL and USDC separately).</li>
+    <li><strong>Pool-size range.</strong> Also per quote mint, keeping the bot out of pools that are too shallow or too deep.</li>
+    <li><strong>Token-age window.</strong> Minimum and maximum age since creation. There is a unit bug here: the code computes age in <strong>seconds</strong> but compares it against <code>token_age_min_minutes</code> / <code>token_age_max_minutes</code>, so the effective window is in seconds — 30 means 30 seconds, not 30 minutes.</li>
+    <li><strong>Duplicate-trade guard.</strong> One trade per token per triggering wallet, checked before every buy; <code>repeat_trade_enable</code> opts out.</li>
+  </ul>
+  <p>Amounts, pool size, age, slippage, fees and tips can be packaged into a parameter template in Redis, and each wallet binds to one. Templates do <strong>not</strong> carry take-profit, stop-loss or sell percentage — those fields are commented out, and the exits live per wallet in the wallet settings. No default template is created automatically either: the initialisation function has no caller.</p>
+
+  <h3>Position and exit management</h3>
+  <ul>
+    <li><strong>Take-profit and stop-loss.</strong> Either triggers a sell, configured per wallet. Exit conditions are evaluated only when a price event arrives from the stream; there is no timer-based exit.</li>
+    <li><strong>Maximum hold time is not enforced.</strong> The value is validated and stored as an exit deadline, but nothing in the code ever reads that deadline, so there is no "sell when time is up".</li>
+    <li><strong>Capital recovery.</strong> At <code>capital_recovery_percent</code> gain, enough is sold to recover the principal and the rest is kept.</li>
+    <li><strong>Staged exits.</strong> Multi-level sells with per-token level memory, delayed sells via Redis using the bound template's <code>sell_delay_time</code>, profit-target and buy-activity monitors, and <code>dev_sell</code>. Batched ladders are not wired into any live sell path, which only constructs the multi-level strategy, and <code>sell_mode</code> has no runtime effect.</li>
+    <li><strong>Per-token sell rate limit.</strong> A minimum gap between two sells of the same token — 2 seconds by default.</li>
+  </ul>
+
+  <h3>Runtime protections</h3>
+  <ul>
+    <li><strong>USDC-pair pause.</strong> After an insufficient-funds error, USDC quote pairs pause for 5 minutes by default.</li>
+    <li><strong>Tip validation.</strong> Channel tips must be non-negative and no more than 1 SOL.</li>
+    <li><strong>Amount validation.</strong> Template amounts are checked for <code>NaN</code>, <code>Inf</code> and min-greater-than-max values.</li>
+  </ul>
+
+  <h2>2. Control inventory</h2>
+  <div class="table-scroll">
+    <table class="spec">
+      <caption>Risk controls and implementation status in BeyondPump V7.1.1</caption>
+      <thead>
+        <tr><th scope="col">Control</th><th scope="col">Where it applies</th><th scope="col">Status</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Address blacklist</th><td>Before buys, in Redis</td><td><span class="badge badge-ok">Implemented</span></td></tr>
+        <tr><th scope="row">Token blacklist derived from blacklisted buyers</th><td>Before buys</td><td><span class="badge badge-ok">Implemented</span></td></tr>
+        <tr><th scope="row">Min / max follow-trigger amount</th><td>Before buys, per quote mint</td><td><span class="badge badge-ok">Implemented</span></td></tr>
+        <tr><th scope="row">Min / max pool size</th><td>Before buys, per quote mint</td><td><span class="badge badge-ok">Implemented</span></td></tr>
+        <tr><th scope="row">Token-age window</th><td>Before buys (effective unit is seconds)</td><td><span class="badge badge-ok">Implemented</span></td></tr>
+        <tr><th scope="row">Duplicate-trade guard</th><td>Before buys; bypassed by <code>repeat_trade_enable</code></td><td><span class="badge badge-ok">Implemented</span></td></tr>
+        <tr><th scope="row">Take-profit / stop-loss</th><td>While holding, per wallet, checked only on price events</td><td><span class="badge badge-ok">Implemented</span></td></tr>
+        <tr><th scope="row">Maximum hold-time exit</th><td>A deadline is recorded but never read</td><td><span class="badge badge-warn">Recorded, not enforced</span></td></tr>
+        <tr><th scope="row">Capital recovery</th><td>While holding, at a gain threshold</td><td><span class="badge badge-ok">Implemented</span></td></tr>
+        <tr><th scope="row">Multi-level / delayed sells</th><td>While holding</td><td><span class="badge badge-ok">Implemented</span></td></tr>
+        <tr><th scope="row">Per-token sell rate limit (2s default)</th><td>Before sells</td><td><span class="badge badge-ok">Implemented</span></td></tr>
+        <tr><th scope="row">USDC-pair pause after insufficient funds</th><td>Runtime, 5 minutes by default</td><td><span class="badge badge-ok">Implemented</span></td></tr>
+        <tr><th scope="row">Tip validation (non-negative, &lt;= 1 SOL)</th><td>Configuration load</td><td><span class="badge badge-ok">Implemented</span></td></tr>
+        <tr><th scope="row">Position-size cap</th><td>—</td><td><span class="badge badge-warn">Not implemented</span></td></tr>
+        <tr><th scope="row">Batched ladder sells</th><td>Config and strategy code exist, but nothing calls them</td><td><span class="badge badge-warn">Not wired</span></td></tr>
+        <tr><th scope="row">Take-profit / stop-loss / sell percentage inside templates</th><td>Fields are commented out; exits live in wallet settings</td><td><span class="badge badge-warn">Not implemented</span></td></tr>
+        <tr><th scope="row">Automatic default parameter template</th><td>The initialisation function has no caller</td><td><span class="badge badge-warn">Not implemented</span></td></tr>
+        <tr><th scope="row">Daily loss limit</th><td>—</td><td><span class="badge badge-warn">Not implemented</span></td></tr>
+        <tr><th scope="row">Portfolio / exposure limit</th><td>—</td><td><span class="badge badge-warn">Not implemented</span></td></tr>
+        <tr><th scope="row">Mint-authority / freeze-authority checks</th><td>—</td><td><span class="badge badge-warn">Not implemented</span></td></tr>
+        <tr><th scope="row">Liquidity-lock verification</th><td>—</td><td><span class="badge badge-warn">Not implemented</span></td></tr>
+        <tr><th scope="row">Buy rate limiting</th><td>—</td><td><span class="badge badge-warn">Not implemented</span></td></tr>
+        <tr><th scope="row">Two-factor authentication on the console</th><td>—</td><td><span class="badge badge-warn">Not implemented</span></td></tr>
+        <tr><th scope="row">Metrics or health endpoint</th><td>—</td><td><span class="badge badge-warn">Not implemented</span></td></tr>
+        <tr><th scope="row">Telegram or webhook alerts</th><td>—</td><td><span class="badge badge-warn">Not implemented</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>3. Controls that are absent</h2>
+  <ul>
+    <li><strong>No caps on position size or losses.</strong> Nothing caps a position, daily loss or total exposure; only your wallet balance bounds it.</li>
+    <li><strong>No token authority or liquidity checks.</strong> Mint authority, freeze authority and liquidity locks are not inspected; the <code>MintAuthority</code> fields in the repo sit in a generated client that no trading path imports.</li>
+    <li><strong>No buy rate limiting</strong> beyond "one trade per token", and <strong>no minimum-SOL gate</strong> on the buy path.</li>
+    <li><strong>Batched ladder sells are not wired.</strong> <code>batch_sell_config</code> and the batch strategy constructor have no caller; live sell paths only construct the multi-level strategy.</li>
+    <li><strong>Maximum hold time is not enforced, and <code>sell_mode</code> has no runtime effect.</strong> The exit deadline is stored but never read, and <code>sell_mode</code> is read only by the uncalled batch constructor and the console's config update; delayed sells use the bound template's <code>sell_delay_time</code>.</li>
+    <li><strong>No observability endpoint.</strong> No Prometheus or OpenTelemetry, no health route; logging only (levels <code>debug</code> / <code>info</code> / <code>warn</code> / <code>error</code> / <code>fatal</code>, formats <code>text</code> or <code>json</code>).</li>
+    <li><strong>No alerting and no 2FA.</strong> No Telegram bot, no webhook sender; authentication is a password plus a JWT.</li>
+  </ul>
+  <div class="note note-warn">
+    <span class="note-title">Practical advice</span>
+    <p>Put caps outside the bot: a small dedicated trading wallet, a short monitored-wallet list, or an external script that stops the process on balance drain.</p>
+  </div>
+
+  <h2>4. Operational security: where the secrets live</h2>
+  <p>BeyondPump does not custody funds, so configuration hygiene is the first line of defence.</p>
+  <ul>
+    <li><strong>The trading wallet private key is in <code>config/config.yaml</code> under <code>private_key</code></strong> (Base58), next to <code>grpc_token</code>, the RPC URL and every channel's API keys. The shipped example configuration contains real values, so replace them all and tighten the file permissions.</li>
+    <li><strong>Channels can be overridden from the environment</strong> with <code>SWQOS_&lt;PROVIDER&gt;_</code> plus <code>BUY_TIP</code>, <code>SELL_TIP</code>, <code>BUY_ENABLE</code>, <code>SELL_ENABLE</code>, <code>ENABLE</code>, <code>MODE</code>, <code>HEALTH_ENDPOINT</code>, <code>RPC_URL</code> or <code>API_KEYS</code>, for all nine providers; a <code>.env</code> file is loaded automatically.</li>
+    <li><strong>The code ships default API keys.</strong> Unset variables are filled with provider keys hardcoded in the source; set your own and treat the built-ins as compromised.</li>
+    <li><strong>Redis has no password and is hardcoded to <code>localhost:6379</code>.</strong> Imported private keys live in Redis under <code>{prefix}:private_key</code>, so Redis access equals key access.</li>
+    <li><strong>Runtime files:</strong> <code>jwt_secret.key</code> (mode 0600), <code>users.json</code> (bcrypt hashes), <code>nonce_pubkey.txt</code>, <code>authority_pubkey.txt</code> and an optional log file — keep them out of backups and version control.</li>
+  </ul>
+
+  <h2>5. The web console's attack surface</h2>
+  <p>The console is Gin with JWT (HS256, 24 hours, or 7 days with "remember me") and bcrypt passwords in <code>users.json</code>. It manages wallets, imports and reads private keys, edits config and templates, maintains blacklists and restarts the process — so exposing it is equivalent to exposing the trading wallet.</p>
+  <ul>
+    <li><strong>No built-in HTTPS.</strong> It listens on <code>web_port</code> (3000 in the example config) and terminates no TLS; put it behind a reverse proxy on a LAN or VPN.</li>
+    <li><strong>CORS is wide open with credentials enabled</strong>, so any web page can issue credentialed requests to it.</li>
+    <li><strong>No second factor</strong>, and <strong><code>GET /api/wallets/private-keys</code> returns private keys</strong> to any authenticated caller.</li>
+    <li><strong>The restart endpoint runs <code>sudo supervisorctl restart all</code></strong>, so the service user needs passwordless sudo and supervisor must exist.</li>
+    <li><strong>The initial admin password comes from <code>ADMIN_PASSWORD</code> with no fallback</strong> — unset means an empty-string hash, while the log line prints a different suggested password.</li>
+  </ul>
+
+  <h2>6. The real scope of <code>simulate_mode</code></h2>
+  <p><code>simulate_mode</code> is documented as "construct only, never submit", but the code checks it only on the Raydium V4 buy path. Buys on Pump.fun, Pump AMM, Raydium Launchpad, Raydium CPMM and Meteora DBC, and every sell path, submit real transactions — even with <code>simulate_mode: true</code> in the example configuration. Curve-migration buys are deliberately skipped as not safely copyable. Validate with small amounts.</p>
+
+  <h2>7. Pre-launch checklist</h2>
+  <ol class="steps">
+    <li>Replace the private key, gRPC token and API keys in <code>config/config.yaml</code>, and make the file read-only.</li>
+    <li>Set <code>ADMIN_PASSWORD</code> and all <code>SWQOS_*</code> variables explicitly.</li>
+    <li>Put the console behind a reverse proxy with restricted source IPs; never expose <code>web_port</code> to the internet.</li>
+    <li>Keep Redis on localhost only and protect it like a key store.</li>
+    <li>Run one low-frequency wallet with small funds and confirm the trigger, pool-size and token-age windows behave as intended (the age window is in seconds).</li>
+    <li>Leave <code>repeat_trade_enable</code> at <code>false</code> unless you want repeat trades.</li>
+    <li>Log to a file and add external monitoring for liveness and balance, since there are no metrics or alerts.</li>
+    <li>Cap the trading wallet's balance at what you can afford to lose — the last control left.</li>
+  </ol>
+
+  <p>More on the <a href="/en/security/">security page</a>, setup in the <a href="/en/deploy/">deployment docs</a>, and venue and feature detail on the <a href="/en/features/">features page</a>.</p>
+</article>

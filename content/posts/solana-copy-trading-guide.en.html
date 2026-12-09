@@ -1,0 +1,95 @@
+<!--meta {
+  "title": "What Solana Copy Trading Is: A Self-Hosted Pipeline",
+  "description": "How Solana copy trading works: smart wallets, the five-stage pipeline, tradable versus monitor-only venues, the duplicate-trade guard and self-hosting risks.",
+  "keywords": [
+    "Solana copy trading",
+    "copy trading bot",
+    "smart wallets",
+    "self-hosted trading bot",
+    "Pump.fun copy trading"
+  ],
+  "date": "2026-10-14"
+} -->
+<article class="post-body">
+  <h1>What Solana Copy Trading Is: A Self-Hosted Pipeline</h1>
+  <p class="post-meta"><time datetime="2026-10-14">2026-10-14</time> · BeyondPump</p>
+
+  <p>Copy trading rests on a simple idea: find addresses with a good track record, buy when they buy, sell when they sell. The difficulty is not the idea but the engineering. You have to see a transaction before it is finalised, decode it, decide whether it is worth following, and get your own order into the same block race. This post walks the stages of a self-hosted copy-trading pipeline and, just as importantly, what such a pipeline cannot do.</p>
+
+  <h2>What a "smart wallet" is, and why classification matters</h2>
+  <p>"Smart wallet" has no on-chain definition. It is a statistical label you apply to addresses whose past buys performed well, or whose win rate and holding period look stable. A copy-trading bot does not decide who is smart; it executes your judgement. You add addresses to the monitored list through the web console or configuration, and each address carries its own settings:</p>
+  <ul>
+    <li><code>enabled</code> — whether the address is followed at all</li>
+    <li><code>type</code> — <code>high_frequency</code> or <code>low_frequency</code></li>
+    <li><code>take_profit_pct</code>, <code>stop_loss_pct</code>, <code>exit_time_sec</code> — that address's take-profit, stop-loss and maximum hold time</li>
+    <li><code>follow_sell</code> — whether sells are mirrored</li>
+    <li><code>param_scheme_id</code> — the bound parameter template (buy amount, slippage, fees, trigger ranges)</li>
+    <li><code>risk</code>, <code>note</code> — your own bookkeeping</li>
+  </ul>
+  <p>Classification matters because different addresses need completely different exit rhythms. An address that trades dozens of times a day and holds for minutes cannot share a take-profit setting with one that buys twice a month. Separating <em>who</em> to follow from <em>how</em> to follow lets the address supply the signal while a parameter set supplies the risk policy. The template fields and their validation rules are covered in the <a href="/en/blog/parameter-templates-guide/">parameter templates guide</a>.</p>
+
+  <h2>The five stages of a copy trade</h2>
+  <p>This is the order BeyondPump actually executes in; each stage maps to one module of the codebase.</p>
+  <div class="table-scroll">
+    <table class="spec">
+      <caption>The five stages of a copy trade</caption>
+      <thead>
+        <tr><th scope="col">Stage</th><th scope="col">What happens</th><th scope="col">Key points</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">1 Subscribe</th><td>Chain data arrives over Yellowstone gRPC (Geyser)</td><td>Three parallel streams — transactions, accounts, nonce — at <code>processed</code> commitment; optional ShredStream for the Pump.fun bonding curve only, disabled by default, falling back to gRPC on failure</td></tr>
+        <tr><th scope="row">2 Parse</th><td>Per-venue parsers turn raw instructions into buy/sell events</td><td>Pump.fun, Pump AMM, Raydium V4, Raydium Launchpad, Raydium CPMM and Meteora DBC each have their own parser and sell handler</td></tr>
+        <tr><th scope="row">3 Filter</th><td>Decide whether the event is worth following</td><td>Monitored and enabled → bound template → quote-mint (SOL / USDC) amount and pool-size ranges → token-age window → blacklist → already traded?</td></tr>
+        <tr><th scope="row">4 Execute</th><td>Build and submit the buy</td><td>Durable nonce instead of a blockhash, compute-unit and priority-fee instructions, nine submission channels in parallel with first confirmation winning, 30-second overall timeout</td></tr>
+        <tr><th scope="row">5 Exit</th><td>Price and exit conditions are checked once per second</td><td>Take-profit, stop-loss or maximum hold time, whichever fires first; capital recovery, profit-target monitoring, buy-activity monitoring, follow-sell and dev-sell can be layered on top</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The mechanics of stage 1 — streams, filters, authentication, reconnection — are covered separately in the <a href="/en/blog/yellowstone-grpc-guide/">Yellowstone gRPC guide</a>. The three ways to split an exit are covered in <a href="/en/blog/multi-level-sell-strategies/">multi-level sell strategies</a>.</p>
+
+  <h3>Why the filter stage dominates the outcome</h3>
+  <p>Chains produce far more transactions than you can fund, so filtering decides where the money goes. Apart from the address check and the blacklist, every condition comes from the template bound to that address: the trigger amount must fall between <code>min_follow_trigger_amount</code> and <code>max_follow_trigger_amount</code>, the pool size between <code>min_pool_size</code> and <code>max_pool_size</code>, and the token's age inside the configured window. Amounts and pool sizes are denominated in the quote asset, and SOL and USDC can be configured separately.</p>
+
+  <h3>Follow-sell is proportional</h3>
+  <p>When a monitored wallet sells, the bot does not blindly dump the position. It derives a sell ratio from that wallet's cumulative buy amount and sells the same proportion of your holdings. This is gated by the address's <code>follow_sell</code> flag; with it off, only buys are mirrored and exits are left entirely to take-profit, stop-loss and hold time.</p>
+
+  <h2>Tradable venues versus monitor-only programs</h2>
+  <p>Being able to recognise a venue and being able to trade on it are different things. The subscription list is longer than the tradable list; the extra programs exist for event detection and filtering.</p>
+  <div class="table-scroll">
+    <table class="spec">
+      <caption>Venues, program IDs and capability</caption>
+      <thead>
+        <tr><th scope="col">Venue</th><th scope="col">Program ID</th><th scope="col">Capability</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Pump.fun bonding curve</th><td><code>6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P</code></td><td>Copy-buy + copy-sell</td></tr>
+        <tr><th scope="row">Pump AMM / PumpSwap</th><td><code>pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA</code></td><td>Copy-buy + copy-sell</td></tr>
+        <tr><th scope="row">Raydium V4</th><td><code>675kPX9MHTjS2zt1qfr1NYHuzeLXfQM9H24wFSUt1Mp8</code></td><td>Copy-buy + copy-sell</td></tr>
+        <tr><th scope="row">Raydium Launchpad</th><td><code>LanMV9sAd7wArD4vJFi2qDdfnVhFxYSUg6eADduJ3uj</code></td><td>Copy-buy + copy-sell</td></tr>
+        <tr><th scope="row">Raydium CPMM</th><td><code>CPMMoo8L3F4NbTegBCKVNunggL7H1ZpdTHKxQB5qKP1C</code></td><td>Copy-buy + copy-sell, gated by <code>launchpad_trade_enable</code></td></tr>
+        <tr><th scope="row">Meteora DBC</th><td><code>dbcij3LWUppWqq96dh6gJWwBifmcGfLSB5D4DuSMaqN</code></td><td>Copy-buy + copy-sell</td></tr>
+        <tr><th scope="row">Photon router</th><td><code>BSfD6SHZigAfDWSjzD5Q41jw8LmKwtmjskPH9XW1mrRW</code></td><td>Monitor and event detection only</td></tr>
+        <tr><th scope="row">OKX router V2</th><td><code>6m2CDdhRgxpH4WjvdzxAYbGxwdGUz5MziiL5jek2kBma</code></td><td>Monitor and event detection only</td></tr>
+        <tr><th scope="row">OpenBook market</th><td><code>srmqPvymJeFKQ4zGQed1GFppgkRHL9kaELCbyksJtPX</code></td><td>Market-account subscription only, used for Raydium V4 filtering</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Two traps are worth naming. Raydium CPMM has no switch of its own — it reuses the Launchpad enable flag. And Meteora DLMM and Jupiter aggregation are <strong>not supported</strong>: generated DLMM client code exists in the repository but no trading path imports it, and Jupiter is only a program constant with no execution route. Details are on the <a href="/en/platforms/">venues page</a>.</p>
+
+  <h2>The duplicate-trade guard</h2>
+  <p>The most common failure mode is buying the same token twice because the same triggering wallet fired twice. A traded-token map prevents it: every buy checks whether the mint is already recorded and skips it if so. Setting <code>repeat_trade_enable</code> to <code>true</code> lifts the guard.</p>
+  <p>Two implementation details matter. First, the map lives in memory, so a process restart clears it and the next signal for an already-traded mint will be followed again. Second, removing a trade record deliberately does <strong>not</strong> delete the traded-token entry, precisely so the same token is not followed twice. A per-token sell rate limiter also applies, with a default interval of 2 seconds, so a burst of sell instructions for one mint cannot flood the submission path.</p>
+
+  <h2>Risks: self-hosted does not mean safe</h2>
+  <p>Self-hosting means funds and private keys stay on your own server; BeyondPump is not a custody service. It also means the security burden is entirely yours, and the software has hard limits:</p>
+  <ul>
+    <li><strong>No position caps.</strong> There is no maximum position size, no total exposure limit, no daily loss limit and no buy rate limiting. The only sizing controls are the trigger-amount range, the pool-size range and the token-age window.</li>
+    <li><strong>No token safety checks.</strong> Mint authority, freeze authority and liquidity locks are not inspected.</li>
+    <li><strong>Dry-run mode is partial.</strong> <code>simulate_mode</code> guards only the Raydium V4 buy path; every other venue submits real transactions even when the shipped example config sets it to <code>true</code>.</li>
+    <li><strong>Keys are plaintext.</strong> The trading wallet key lives in <code>config/config.yaml</code>; keys imported through the console are stored under the Redis key <code>{prefix}:private_key</code>, and Redis listens on <code>localhost:6379</code> with no password by default.</li>
+    <li><strong>The web console is lightly hardened.</strong> JWT and bcrypt only — no HTTPS, no two-factor authentication, and CORS is <code>*</code> with credentials allowed. The initial admin password comes from the <code>ADMIN_PASSWORD</code> environment variable; if it is unset, the stored hash is of an empty string.</li>
+    <li><strong>Sell messages can be dropped.</strong> The waiting-sell channel has capacity 1 and sends are non-blocking, so a message arriving while it is full is discarded rather than queued.</li>
+    <li><strong>No alerting.</strong> There is no metrics endpoint, no health endpoint, and no Telegram or webhook notifications — only logs.</li>
+  </ul>
+  <p>Read the <a href="/en/security/">security notes</a> and the <a href="/en/deploy/">deployment docs</a> before running this with real size, and validate any strategy with small amounts first.</p>
+</article>

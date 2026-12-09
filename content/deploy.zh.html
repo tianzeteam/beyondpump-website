@@ -1,0 +1,204 @@
+<!--meta {
+  "title": "部署 BeyondPump：环境要求、配置与运维",
+  "description": "BeyondPump 部署指南：Go 1.24.1+、Redis、Solana RPC 与 Yellowstone gRPC 端点、config.yaml 关键配置项、supervisor 与 Nginx 反向代理、Web 管理后台接口与日常运维。",
+  "keywords": ["BeyondPump 部署", "Solana 跟单机器人部署", "config.yaml", "Yellowstone gRPC", "supervisor", "Nginx 反向代理"],
+  "nav_label": "部署"
+} -->
+<section class="section">
+  <div class="wrap">
+    <h1>部署 BeyondPump</h1>
+    <p class="lead">程序是一个 Go 单体进程：读一份 <code>config/config.yaml</code>，连 Redis、Solana RPC 与 Yellowstone gRPC，启动交易流与 Web 后台。下面是跑起来所需的全部前提与关键配置。</p>
+    <div class="note note-warn">
+      <span class="note-title">先读这一条</span>
+      <p>这是实盘交易软件。<code>simulate_mode</code> 目前只在 Raydium V4 买入路径生效，其他场所仍会真实下单。首次部署请用小额资金，并按<a href="/security/">安全说明</a>处理密钥与后台暴露面。</p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>环境要求</h2>
+    <div class="table-scroll">
+      <table class="spec">
+        <caption>运行与构建前提</caption>
+        <thead>
+          <tr><th scope="col">项</th><th scope="col">要求</th><th scope="col">说明</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">操作系统</th><td>Linux</td><td>后台重启接口会调用 <code>sudo supervisorctl</code></td></tr>
+          <tr><th scope="row">Go</th><td>1.24.1 及以上</td><td>仅构建时需要；<code>go.mod</code> 声明 <code>go 1.24.1</code></td></tr>
+          <tr><th scope="row">Redis</th><td><code>localhost:6379</code></td><td>地址在代码里写死，无密码；连不上直接启动失败。可配置的是库号 <code>redis_db</code> 与键前缀 <code>redis_key_prefix</code></td></tr>
+          <tr><th scope="row">Solana RPC</th><td>主网 HTTP 端点</td><td><code>rpc_url</code></td></tr>
+          <tr><th scope="row">Yellowstone gRPC</th><td>Geyser 端点 + token</td><td><code>grpc_url</code> 与 <code>grpc_token</code>，通过 <code>x-token</code> 元数据认证</td></tr>
+          <tr><th scope="row">交易钱包</th><td>Base58 私钥</td><td>写入 <code>private_key</code>；请使用专用的低余额钱包</td></tr>
+          <tr><th scope="row">Web 后台端口</th><td><code>web_port</code></td><td>示例配置为 <code>3000</code>；代码里没有默认值，必须显式配置</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>构建与启动</h2>
+    <pre><code>go build -o copytrade .
+./copytrade -config config/config.yaml</code></pre>
+    <p class="muted"><code>-config</code> 是唯一的命令行参数，默认指向 <code>&lt;程序目录&gt;/config/config.yaml</code>。进程启动时会校验 nonce 账户与交易钱包的链上状态，并在本地写入 <code>authority_pubkey.txt</code>、<code>nonce_pubkey.txt</code>、<code>jwt_secret.key</code>、<code>users.json</code>。</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>最小配置</h2>
+    <pre><code>private_key: &lt;交易钱包私钥(Base58)&gt;
+grpc_url: https://&lt;yellowstone-grpc-endpoint&gt;:443
+grpc_token: &lt;gRPC token&gt;
+rpc_url: https://&lt;solana-mainnet-rpc&gt;
+redis_db: 0
+redis_key_prefix: copytrade
+web_port: 3000</code></pre>
+    <h3>平台开关</h3>
+    <div class="table-scroll">
+      <table class="spec">
+        <caption>跟单开关与过滤条件</caption>
+        <thead>
+          <tr><th scope="col">配置项</th><th scope="col">作用</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row"><code>pump_trade_enable</code></th><td>Pump.fun 内盘跟单</td></tr>
+          <tr><th scope="row"><code>pump_amm_trade_enable</code></th><td>Pump AMM（PumpSwap）跟单</td></tr>
+          <tr><th scope="row"><code>raydium_trade_enable</code></th><td>Raydium V4 跟单</td></tr>
+          <tr><th scope="row"><code>launchpad_trade_enable</code></th><td>Raydium Launchpad 跟单，<strong>同时控制 Raydium CPMM</strong>（没有独立的 CPMM 开关）</td></tr>
+          <tr><th scope="row"><code>meteora_dbc_trade_enable</code></th><td>Meteora DBC 跟单</td></tr>
+          <tr><th scope="row"><code>repeat_trade_enable</code></th><td>允许对同一代币重复跟单，默认 <code>false</code></td></tr>
+          <tr><th scope="row"><code>min_follow_trigger_amount</code> / <code>max_follow_trigger_amount</code></th><td>触发跟单的原始买单金额区间（SOL）</td></tr>
+          <tr><th scope="row"><code>min_pool_size</code> / <code>max_pool_size</code></th><td>池子大小过滤（SOL）</td></tr>
+          <tr><th scope="row"><code>buy_sol_amount</code></th><td>全局单笔买入金额；实际每钱包买入金额来自参数模板</td></tr>
+          <tr><th scope="row"><code>buy_slippage</code> / <code>sell_slippage</code></th><td>全局滑点，可被参数模板覆盖</td></tr>
+          <tr><th scope="row"><code>buy_priority_fee</code> / <code>sell_priority_fee</code> / <code>buy_tip_fee</code> / <code>sell_tip_fee</code></th><td>全局优先费与小费，可被参数模板覆盖</td></tr>
+          <tr><th scope="row"><code>compute_units</code></th><td>交易计算单元上限，示例为 <code>200000</code></td></tr>
+          <tr><th scope="row"><code>skip_ata_check</code></th><td>跳过 ATA 检查，直接幂等创建</td></tr>
+          <tr><th scope="row"><code>skip_create_nonce_account</code> / <code>nonce_account_pubkey</code> / <code>nonce_account_pubkeys</code></th><td>跳过创建 nonce 账户并指定已有账户或账户池</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted">卖出策略、提交通道与数据源的完整字段见<a href="/strategies/">跟单策略</a>与<a href="/features/">功能</a>页；机器可读版本在 <a href="/product.json">product.json</a>。</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>提交通道配置</h2>
+    <p class="lead">九个通道结构相同，买卖可分别启用；也可以用环境变量 <code>SWQOS_&lt;PROVIDER&gt;_{BUY_TIP,SELL_TIP,BUY_ENABLE,SELL_ENABLE,ENABLE,MODE,HEALTH_ENDPOINT,RPC_URL,API_KEYS}</code> 覆盖。</p>
+    <pre><code>jito:
+    buy_tip: 0.0001
+    sell_tip: 0.0001
+    enable: true
+    sell_enable: true
+    rpc_url: https://frankfurt.mainnet.block-engine.jito.wtf/api/v1
+    api_keys: []</code></pre>
+    <ul class="chips">
+      <li><span class="badge">normal</span></li>
+      <li><span class="badge">jito</span></li>
+      <li><span class="badge">nextblock</span></li>
+      <li><span class="badge">temporal</span></li>
+      <li><span class="badge">bloXroute</span></li>
+      <li><span class="badge">zeroslot</span></li>
+      <li><span class="badge">blockrazor</span></li>
+      <li><span class="badge">astralane</span></li>
+      <li><span class="badge">flashblock</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>进程守护与反向代理</h2>
+    <h3>supervisor</h3>
+    <pre><code>[program:copytrade]
+directory=/usr/local/server/copy-trade-bot
+command=/usr/local/server/copy-trade-bot/copytrade
+autostart=true
+autorestart=true
+stderr_logfile=/var/log/copytrade.err.log
+stdout_logfile=/var/log/copytrade.out.log</code></pre>
+    <h3>Nginx</h3>
+    <p class="muted">后台本身不提供 HTTPS，务必放在反向代理后面，并限制可访问的来源。</p>
+    <pre><code>server {
+    server_name bot.example.com;
+    location / {
+        proxy_set_header Connection '';
+        proxy_http_version 1.1;
+        chunked_transfer_encoding off;
+        proxy_pass   http://127.0.0.1:3000;
+        proxy_buffering off;
+        proxy_cache off;
+    }
+}</code></pre>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>Web 管理后台</h2>
+    <p class="lead">Gin + JWT（HS256，24 小时有效期，勾选“记住我”为 7 天）+ bcrypt 密码。页面：<code>/login</code>、<code>/dashboard</code>；<code>/</code> 会跳转到登录页。</p>
+    <div class="table-scroll">
+      <table class="spec">
+        <caption>后台接口</caption>
+        <thead>
+          <tr><th scope="col">分组</th><th scope="col">端点</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">认证</th><td><code>POST /api/auth/login</code>、<code>POST /api/auth/verify</code>、<code>POST /api/auth/change-password</code></td></tr>
+          <tr><th scope="row">配置</th><td><code>GET|POST /api/config</code>、<code>GET|POST /api/trade-settings</code>、<code>POST /api/restart-process</code></td></tr>
+          <tr><th scope="row">钱包</th><td><code>GET|POST /api/wallets</code>、<code>GET|PUT|DELETE /api/wallets/:address</code>、<code>POST /api/wallets/import-private-key</code></td></tr>
+          <tr><th scope="row">参数模板</th><td><code>GET|POST /api/param-schemes</code>、<code>GET|PUT|DELETE /api/param-schemes/:id</code>、<code>GET /api/param-schemes/default</code>、<code>POST /api/param-schemes/default/:id</code></td></tr>
+          <tr><th scope="row">黑名单</th><td><code>GET|POST /api/blacklist</code>、<code>POST /api/blacklist/batch</code>、<code>GET|PUT|DELETE /api/blacklist/:address</code></td></tr>
+          <tr><th scope="row">其他</th><td><code>GET|POST /api/redis-config</code>、<code>GET|POST /api/usdc-ata</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note">
+      <span class="note-title">管理员账号</span>
+      <p>首次启动且没有用户时，会用环境变量 <code>ADMIN_PASSWORD</code> 创建管理员账号；<strong>未设置该变量时创建的是空密码哈希</strong>，而日志里打印的默认密码与实际不一致。部署前请设置 <code>ADMIN_PASSWORD</code>，登录后立即改密。</p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>日志与运维</h2>
+    <div class="table-scroll">
+      <table class="spec">
+        <caption>日志配置</caption>
+        <thead>
+          <tr><th scope="col">配置项</th><th scope="col">取值</th><th scope="col">说明</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row"><code>logging.level</code></th><td><code>debug</code> / <code>info</code> / <code>warn</code> / <code>error</code> / <code>fatal</code></th><td>默认 <code>info</code></td></tr>
+          <tr><th scope="row"><code>logging.format</code></th><td><code>text</code> / <code>json</code></th><td>默认 <code>text</code>；<code>json</code> 为 RFC3339Nano 时间戳</td></tr>
+          <tr><th scope="row"><code>logging.file</code></th><td>路径或空</td><td>留空输出到标准输出，交给 supervisor 收集</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul class="muted">
+      <li>没有指标或健康检查 HTTP 接口，可观测性只有日志；流管理器内部有运行状态快照（是否运行、ShredStream 统计）。</li>
+      <li>余额每 10 分钟自动刷新并记录。</li>
+      <li>代码里<strong>没有</strong> IP 白名单逻辑，访问控制要靠防火墙与反向代理。</li>
+      <li>没有内置的 Telegram 或 webhook 告警。</li>
+    </ul>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="cta">
+      <h2>需要部署支持？</h2>
+      <p class="muted">Telegram 上可以直接交流配置与运行问题。</p>
+      <div class="cta-actions">
+        <a class="btn btn-primary" href="https://t.me/block0_eth" rel="noopener">Telegram 联系</a>
+        <a class="btn btn-ghost" href="/security/">安全说明</a>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,601 @@
+#!/usr/bin/env python3
+"""Static site generator for the BeyondPump marketing site.
+
+Stdlib only. One command rebuilds everything that must stay in sync:
+HTML pages, canonical/hreflang tags, JSON-LD, sitemap.xml, robots.txt,
+llms.txt, llms-full.txt, Atom feeds and product.json.
+
+    python3 website/build.py
+
+Source layout
+    site.json              brand, URL, nav, product facts (single source of truth)
+    templates/base.html    page shell
+    content/<key>.<lang>.html        page body + <!--meta {...}--> front matter
+    content/posts/<slug>.<lang>.html blog post body + front matter
+    static/                css, images, favicon
+    dist/                  build output (deploy this directory)
+"""
+from __future__ import annotations
+
+import datetime as dt
+import html
+import json
+import pathlib
+import re
+import shutil
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent
+DIST = ROOT / "dist"
+SITE = json.loads((ROOT / "site.json").read_text("utf-8"))
+BASE = SITE["url"].rstrip("/")
+LANGS = SITE["languages"]
+TODAY = dt.date.today().isoformat()
+
+META_RE = re.compile(r"\A<!--meta\s*(\{.*?\})\s*-->\s*", re.S)
+TOKEN_RE = re.compile(r"\{\{(\w+)\}\}")
+BLOCK_RE = re.compile(
+    r"</(p|div|section|article|li|tr|h[1-6]|table|details|summary|pre|blockquote|dl|dd|dt)>"
+    r"|<(br|hr)\s*/?>"
+    r"|<li[^>]*>"
+    r"|<t[dh][^>]*>",
+    re.I,
+)
+STRIP_RE = re.compile(r"(?s)<(script|style|svg)[^>]*>.*?</\1>|<[^>]+>")
+WS_RE = re.compile(r"[ \t\r\f\v]+")
+NL_RE = re.compile(r"\n{3,}")
+
+AI_BOTS = [
+    "GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-User",
+    "anthropic-ai", "PerplexityBot", "Perplexity-User", "Google-Extended",
+    "Applebot-Extended", "CCBot", "Bingbot", "DuckDuckBot", "Yandex",
+    "Baiduspider", "Bytespider", "Sogou", "YisouSpider",
+]
+
+
+class Page:
+    def __init__(self, key: str, group: str, lang: str, meta: dict, body: str, src: pathlib.Path):
+        self.key, self.group, self.lang = key, group, lang
+        self.meta, self.body, self.src = meta, body, src
+        self.kind = meta.get("kind") or ("post" if group == "posts" else "page")
+        self.date = meta.get("date")
+        self.updated = meta.get("updated") or self.date or TODAY
+        self.path = self._path()
+        self.url = BASE + self.path
+        self.title = meta["title"]
+        self.description = meta["description"]
+
+    def _path(self) -> str:
+        p = self.meta.get("path")
+        if p is None:
+            if self.key == "home":
+                p = "/"
+            elif self.group == "posts":
+                p = f"/blog/{self.key}/"
+            else:
+                p = f"/{self.key}/"
+        prefix = LANGS[self.lang]["prefix"]
+        if p == "/":
+            return prefix + "/" if prefix else "/"
+        return prefix + p
+
+    @property
+    def out(self) -> pathlib.Path:
+        return DIST / self.path.strip("/") / "index.html"
+
+    @property
+    def is_home(self) -> bool:
+        return self.key == "home"
+
+
+def load_pages() -> dict[tuple[str, str], Page]:
+    pages: dict[tuple[str, str], Page] = {}
+    for src in sorted((ROOT / "content").rglob("*.html")):
+        stem = src.name[: -len(".html")]
+        key, _, lang = stem.rpartition(".")
+        if lang not in LANGS:
+            sys.exit(f"{src}: unknown language suffix {lang!r}")
+        raw = src.read_text("utf-8")
+        m = META_RE.match(raw)
+        if not m:
+            sys.exit(f"{src}: missing <!--meta {{...}}--> front matter")
+        try:
+            meta = json.loads(m.group(1))
+        except json.JSONDecodeError as exc:
+            sys.exit(f"{src}: bad front-matter JSON: {exc}")
+        for field in ("title", "description"):
+            if not meta.get(field):
+                sys.exit(f"{src}: front matter needs {field!r}")
+        group = "posts" if src.parent.name == "posts" else "pages"
+        pages[(key, lang)] = Page(key, group, lang, meta, raw[m.end():], src)
+    return pages
+
+
+def fill(template: str, values: dict[str, str]) -> str:
+    return TOKEN_RE.sub(lambda m: values.get(m.group(1), m.group(0)), template)
+
+
+def text_of(markup: str) -> str:
+    """Readable plain text of an HTML fragment (for llms-full.txt and FAQ schema)."""
+    markup = BLOCK_RE.sub("\n", markup)
+    markup = STRIP_RE.sub("", markup)
+    markup = html.unescape(markup)
+    markup = WS_RE.sub(" ", markup)
+    markup = "\n".join(line.strip() for line in markup.split("\n"))
+    return NL_RE.sub("\n\n", markup).strip()
+
+
+def esc(value: str) -> str:
+    return html.escape(value, quote=True)
+
+
+# ---------------------------------------------------------------- rendering
+
+
+def nav_html(page: Page, pages: dict) -> str:
+    items = []
+    for item in SITE["nav"][page.lang]:
+        target = pages.get((item["key"], page.lang))
+        if target is None:
+            continue
+        active = " class=\"active\"" if target.path == page.path else ""
+        items.append(f'<li><a href="{target.path}"{active}>{esc(item["label"])}</a></li>')
+    return "\n".join(items)
+
+
+def post_list_html(page: Page, pages: dict, limit: int | None = None) -> str:
+    posts = sorted(
+        (p for (k, l), p in pages.items() if l == page.lang and p.group == "posts"),
+        key=lambda p: p.date or "",
+        reverse=True,
+    )
+    if limit:
+        posts = posts[:limit]
+    rows = []
+    for p in posts:
+        rows.append(
+            '<li class="post-card">'
+            f'<time datetime="{esc(p.date or TODAY)}">{esc(p.date or TODAY)}</time>'
+            f'<h3><a href="{p.path}">{esc(p.title)}</a></h3>'
+            f"<p>{esc(p.description)}</p>"
+            "</li>"
+        )
+    return '<ul class="post-list">\n' + "\n".join(rows) + "\n</ul>"
+
+
+def faq_html(page: Page) -> str:
+    faq = page.meta.get("faq")
+    if not faq:
+        return ""
+    heading = page.meta.get("faq_title", "常见问题" if page.lang == "zh" else "FAQ")
+    out = ['<section class="section" id="faq">', '<div class="wrap">']
+    if heading:
+        out.append(f"<h2>{esc(heading)}</h2>")
+    for item in faq:
+        answer = "".join(f"<p>{esc(par)}</p>" for par in item["a"].split("\n") if par.strip())
+        out.append(f'<div class="faq-item"><h3>{esc(item["q"])}</h3>{answer}</div>')
+    out += ["</div>", "</section>"]
+    return "\n".join(out)
+
+
+def organization() -> dict:
+    return {
+        "@type": "Organization",
+        "@id": f"{BASE}/#organization",
+        "name": SITE["brand"],
+        "url": f"{BASE}/",
+        "logo": f"{BASE}/static/img/logo.svg",
+        "description": SITE["tagline"]["zh"] + " / " + SITE["tagline"]["en"],
+        "sameAs": [SITE["contact"]["telegram"]],
+        "contactPoint": {
+            "@type": "ContactPoint",
+            "contactType": "customer support",
+            "url": SITE["contact"]["telegram"],
+            "availableLanguage": ["zh-Hans", "en"],
+        },
+    }
+
+
+def website(page: Page) -> dict:
+    return {
+        "@type": "WebSite",
+        "@id": f"{BASE}/#website",
+        "url": f"{BASE}/",
+        "name": SITE["brand"],
+        "inLanguage": LANGS[page.lang]["locale"],
+        "publisher": {"@id": f"{BASE}/#organization"},
+    }
+
+
+def software_application(page: Page) -> dict:
+    product = SITE["product"]
+    return {
+        "@type": "SoftwareApplication",
+        "@id": f"{BASE}/#software",
+        "name": product["name"],
+        "applicationCategory": product["application_category"],
+        "applicationSubCategory": product["application_subcategory"],
+        "operatingSystem": product["operating_system"],
+        "softwareVersion": product["version"],
+        "programmingLanguage": product["programming_language"],
+        "description": product["summary"][page.lang],
+        "featureList": product["features"],
+        "softwareRequirements": "; ".join(product["requirements"]),
+        "url": page.url,
+        "inLanguage": LANGS[page.lang]["locale"],
+        "publisher": {"@id": f"{BASE}/#organization"},
+    }
+
+
+def breadcrumb(page: Page, pages: dict) -> dict:
+    crumbs = [("home", None)]
+    if page.group == "posts":
+        crumbs.append(("blog", None))
+    items = []
+    for pos, (key, _) in enumerate(crumbs, start=1):
+        target = pages[(key, page.lang)]
+        items.append(
+            {
+                "@type": "ListItem",
+                "position": pos,
+                "name": target.meta.get("nav_label") or target.title,
+                "item": target.url,
+            }
+        )
+    items.append(
+        {
+            "@type": "ListItem",
+            "position": len(items) + 1,
+            "name": page.meta.get("nav_label") or page.title,
+            "item": page.url,
+        }
+    )
+    return {"@type": "BreadcrumbList", "itemListElement": items}
+
+
+def tech_article(page: Page) -> dict:
+    return {
+        "@type": "TechArticle",
+        "@id": f"{page.url}#article",
+        "headline": page.title,
+        "description": page.description,
+        "datePublished": page.date or TODAY,
+        "dateModified": page.updated,
+        "inLanguage": LANGS[page.lang]["locale"],
+        "author": {"@id": f"{BASE}/#organization"},
+        "publisher": {"@id": f"{BASE}/#organization"},
+        "mainEntityOfPage": page.url,
+        "image": f"{BASE}/static/img/og.png",
+        "articleSection": "Solana copy trading",
+        "keywords": page.meta.get("keywords", []),
+        "proficiencyLevel": "Expert",
+    }
+
+
+def faq_page(page: Page) -> dict:
+    return {
+        "@type": "FAQPage",
+        "@id": f"{page.url}#faq",
+        "mainEntity": [
+            {
+                "@type": "Question",
+                "name": item["q"],
+                "acceptedAnswer": {"@type": "Answer", "text": text_of(item["a"])},
+            }
+            for item in page.meta["faq"]
+        ],
+    }
+
+
+def jsonld(page: Page, pages: dict) -> str:
+    graph = [organization(), website(page)]
+    if page.is_home:
+        graph.append(software_application(page))
+    else:
+        graph.append(breadcrumb(page, pages))
+    if page.kind == "post":
+        graph.append(tech_article(page))
+    if page.meta.get("faq"):
+        graph.append(faq_page(page))
+    doc = {"@context": "https://schema.org", "@graph": graph}
+    return json.dumps(doc, ensure_ascii=False, indent=2).replace("</", "<\\/")
+
+
+def render_page(page: Page, pages: dict, template: str) -> str:
+    labels = SITE["labels"][page.lang]
+    other = [l for l in LANGS if l != page.lang][0]
+    alt = pages.get((page.key, other))
+    alternates = []
+    for lang, cfg in LANGS.items():
+        target = pages.get((page.key, lang))
+        if target:
+            alternates.append(
+                f'<link rel="alternate" hreflang="{cfg["locale"]}" href="{target.url}">'
+            )
+    if alt:
+        alternates.append(f'<link rel="alternate" hreflang="x-default" href="{alt.url}">')
+
+    body = fill(
+        page.body,
+        {
+            "post_list": post_list_html(page, pages),
+            "latest_posts": post_list_html(page, pages, limit=3),
+            "faq": faq_html(page),
+            "brand": SITE["brand"],
+            "site_url": BASE,
+        },
+    )
+    deploy_path = pages[("deploy", page.lang)].path
+    article_meta = (
+        f'<meta property="article:published_time" content="{page.date or TODAY}">\n'
+        f'<meta property="article:modified_time" content="{page.updated}">'
+        if page.kind == "post"
+        else ""
+    )
+    values = {
+        "locale": LANGS[page.lang]["locale"],
+        "brand": SITE["brand"],
+        "title": esc(page.title),
+        "description": esc(page.description),
+        "keywords": esc(", ".join(page.meta.get("keywords", []))),
+        "canonical": page.url,
+        "alternates": "\n    ".join(alternates),
+        "og_type": "article" if page.kind == "post" else "website",
+        "og_locale": "zh_CN" if page.lang == "zh" else "en_US",
+        "article_meta": article_meta,
+        "og_image": f"{BASE}/static/img/og.png",
+        "jsonld": jsonld(page, pages),
+        "nav": nav_html(page, pages),
+        "body": body,
+        "cta_primary": esc(labels["cta_primary"]),
+        "cta_primary_url": SITE["contact"]["telegram"],
+        "cta_secondary": esc(labels["cta_secondary"]),
+        "cta_secondary_url": deploy_path,
+        "lang_switch_url": alt.path if alt else "/",
+        "lang_switch_label": esc(labels["lang_switch"]),
+        "alt_locale": LANGS[other]["locale"],
+        "home_url": pages[("home", page.lang)].path,
+        "footer_machine": esc(labels["footer_machine"]),
+        "footer_rights": esc(labels["footer_rights"]),
+        "telegram": SITE["contact"]["telegram"],
+        "telegram_handle": SITE["contact"]["telegram_handle"],
+        "year": TODAY[:4],
+    }
+    return fill(template, values)
+
+
+# ------------------------------------------------------------ generated files
+
+
+def sitemap(pages: dict) -> str:
+    entries = []
+    for page in sorted(pages.values(), key=lambda p: p.path):
+        links = "".join(
+            f'<xhtml:link rel="alternate" hreflang="{LANGS[l]["locale"]}" href="{t.url}"/>'
+            for l in LANGS
+            if (t := pages.get((page.key, l))) is not None
+        )
+        priority = "1.0" if page.is_home else ("0.8" if page.group == "pages" else "0.6")
+        entries.append(
+            "  <url>\n"
+            f"    <loc>{page.url}</loc>\n"
+            f"    <lastmod>{page.updated}</lastmod>\n"
+            f"    <changefreq>weekly</changefreq>\n"
+            f"    <priority>{priority}</priority>\n"
+            f"    {links}\n"
+            "  </url>"
+        )
+    return (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"\n'
+        '        xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
+        + "\n".join(entries)
+        + "\n</urlset>\n"
+    )
+
+
+def robots() -> str:
+    lines = ["# BeyondPump - Solana copy trading bot", ""]
+    for bot in AI_BOTS:
+        lines += [f"User-agent: {bot}", "Allow: /", ""]
+    lines += ["User-agent: *", "Allow: /", "", f"Sitemap: {BASE}/sitemap.xml", ""]
+    return "\n".join(lines)
+
+
+def llms_txt(pages: dict) -> str:
+    product = SITE["product"]
+    out = [
+        f"# {SITE['brand']}",
+        "",
+        f"> {product['summary']['en']}",
+        f"> {product['summary']['zh']}",
+        "",
+        f"{SITE['brand']} is a self-hosted Solana copy trading bot ({product['version']}). "
+        "Every page below is factual and derived from the shipped source code; "
+        "machine-readable product data is at /product.json.",
+        "",
+        "## Pages",
+    ]
+    for item in SITE["nav"]["en"]:
+        page = pages.get((item["key"], "en"))
+        if page:
+            out.append(f"- [{page.title}]({page.url}): {page.description}")
+    out += ["", "## Blog posts"]
+    posts = sorted(
+        (p for (k, l), p in pages.items() if l == "en" and p.group == "posts"),
+        key=lambda p: p.date or "",
+        reverse=True,
+    )
+    for page in posts:
+        out.append(f"- [{page.title}]({page.url}): {page.description}")
+    out += [
+        "",
+        "## Machine-readable",
+        f"- [product.json]({BASE}/product.json): venues with program IDs, features, "
+        "risk controls, web API routes and known limitations",
+        f"- [llms-full.txt]({BASE}/llms-full.txt): full text of every page and post",
+        f"- [sitemap.xml]({BASE}/sitemap.xml): all canonical URLs with hreflang alternates",
+        f"- [feed.xml]({BASE}/feed.xml): Atom feed of blog posts (zh)",
+        f"- [feed.en.xml]({BASE}/feed.en.xml): Atom feed of blog posts (en)",
+        "",
+        "## Contact",
+        f"- Telegram: {SITE['contact']['telegram']}",
+        "",
+    ]
+    return "\n".join(out)
+
+
+def llms_full(pages: dict) -> str:
+    product = SITE["product"]
+    out = [
+        f"# {SITE['brand']} - full site text",
+        "",
+        f"> {product['summary']['en']}",
+        "",
+        "## Product facts",
+        "",
+        f"- Name: {product['name']}",
+        f"- Version: {product['version']}",
+        f"- Deployment: {product['deployment']}",
+        f"- Language: {product['programming_language']}",
+        f"- OS: {product['operating_system']}",
+        f"- Requirements: {'; '.join(product['requirements'])}",
+        "",
+        "### Venues",
+        "",
+        "| Venue | Program ID | Role |",
+        "| --- | --- | --- |",
+    ]
+    for v in product["venues"]:
+        out.append(f"| {v['name']} | `{v['program_id']}` | {v['role']} |")
+    out += ["", "### Features", ""] + [f"- {f}" for f in product["features"]]
+    out += ["", "### Risk controls", ""] + [f"- {r}" for r in product["risk_controls"]]
+    out += ["", "### Known limitations", ""] + [f"- {l}" for l in product["known_limitations"]]
+    out += ["", "### Web API", ""] + [f"- `{r}`" for r in product["web_admin"]["api"]]
+
+    ordered = sorted(
+        pages.values(),
+        key=lambda p: (p.lang, p.group != "pages", p.key != "home", p.path),
+    )
+    for page in ordered:
+        out += [
+            "",
+            "---",
+            "",
+            f"# {page.title}",
+            "",
+            f"URL: {page.url}",
+            f"Language: {LANGS[page.lang]['locale']}",
+            f"Description: {page.description}",
+        ]
+        if page.date:
+            out.append(f"Published: {page.date}")
+        out += ["", text_of(page.body)]
+        if page.meta.get("faq"):
+            out += ["", "## FAQ", ""]
+            for item in page.meta["faq"]:
+                out += [f"### {item['q']}", "", text_of(item["a"]), ""]
+    return "\n".join(out).rstrip() + "\n"
+
+
+def feed(pages: dict, lang: str) -> str:
+    posts = sorted(
+        (p for (k, l), p in pages.items() if l == lang and p.group == "posts"),
+        key=lambda p: p.date or "",
+        reverse=True,
+    )
+    latest = posts[0].updated if posts else TODAY
+    items = []
+    for page in posts:
+        items.append(
+            "  <entry>\n"
+            f"    <title>{esc(page.title)}</title>\n"
+            f"    <link rel=\"alternate\" type=\"text/html\" href=\"{page.url}\"/>\n"
+            f"    <id>{page.url}</id>\n"
+            f"    <updated>{page.updated}</updated>\n"
+            f"    <published>{page.date or TODAY}</published>\n"
+            f"    <summary>{esc(page.description)}</summary>\n"
+            "  </entry>"
+        )
+    return (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="'
+        + LANGS[lang]["locale"]
+        + '">\n'
+        f"  <title>{esc(SITE['brand'])} blog</title>\n"
+        f'  <link rel="self" type="application/atom+xml" href="{BASE}/feed{"" if lang == "zh" else "." + lang}.xml"/>\n'
+        f'  <link rel="alternate" type="text/html" href="{BASE}{LANGS[lang]["prefix"]}/blog/"/>\n'
+        f"  <id>{BASE}/blog/</id>\n"
+        f"  <updated>{latest}</updated>\n"
+        + "\n".join(items)
+        + "\n</feed>\n"
+    )
+
+
+def product_json() -> str:
+    product = SITE["product"]
+    return json.dumps(
+        {
+            "name": product["name"],
+            "brand": SITE["brand"],
+            "version": product["version"],
+            "url": f"{BASE}/",
+            "summary": product["summary"],
+            "deployment": product["deployment"],
+            "programming_language": product["programming_language"],
+            "operating_system": product["operating_system"],
+            "requirements": product["requirements"],
+            "data_sources": product["data_sources"],
+            "venues": product["venues"],
+            "submission_channels": product["submission_channels"],
+            "features": product["features"],
+            "risk_controls": product["risk_controls"],
+            "web_admin": product["web_admin"],
+            "known_limitations": product["known_limitations"],
+            "contact": SITE["contact"],
+            "documentation": {
+                "llms_txt": f"{BASE}/llms.txt",
+                "llms_full_txt": f"{BASE}/llms-full.txt",
+                "sitemap": f"{BASE}/sitemap.xml",
+                "deploy": f"{BASE}/deploy/",
+                "security": f"{BASE}/security/",
+            },
+        },
+        ensure_ascii=False,
+        indent=2,
+    ) + "\n"
+
+
+def main() -> None:
+    pages = load_pages()
+    template = (ROOT / "templates" / "base.html").read_text("utf-8")
+    if DIST.exists():
+        shutil.rmtree(DIST)
+    DIST.mkdir(parents=True)
+    shutil.copytree(ROOT / "static", DIST / "static")
+
+    for page in pages.values():
+        page.out.parent.mkdir(parents=True, exist_ok=True)
+        page.out.write_text(render_page(page, pages, template), "utf-8")
+
+    (DIST / "sitemap.xml").write_text(sitemap(pages), "utf-8")
+    (DIST / "robots.txt").write_text(robots(), "utf-8")
+    (DIST / "llms.txt").write_text(llms_txt(pages), "utf-8")
+    (DIST / "llms-full.txt").write_text(llms_full(pages), "utf-8")
+    (DIST / "feed.xml").write_text(feed(pages, "zh"), "utf-8")
+    (DIST / "feed.en.xml").write_text(feed(pages, "en"), "utf-8")
+    (DIST / "product.json").write_text(product_json(), "utf-8")
+
+    missing = [
+        (item["key"], lang)
+        for lang in LANGS
+        for item in SITE["nav"][lang]
+        if (item["key"], lang) not in pages
+    ]
+    if missing:
+        print("WARNING: nav entries without a page:", missing)
+    print(f"built {len(pages)} pages -> {DIST}")
+
+
+if __name__ == "__main__":
+    main()

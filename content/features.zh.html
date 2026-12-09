@@ -1,0 +1,369 @@
+<!--meta {
+  "title": "功能总览 — BeyondPump Solana 跟单机器人",
+  "description": "BeyondPump 功能总览：Yellowstone gRPC 三条数据流、六个可跟单场所、九条并行提交通道、Nonce 账户池、参数模板、各类卖出触发与 Web 管理后台，并逐条列出配置键、默认值、已知限制与尚未接线的能力。",
+  "keywords": ["Solana 跟单机器人功能", "Yellowstone gRPC", "ShredStream", "SWQOS", "Jito", "durable nonce", "参数模板", "Web 管理后台"],
+  "faq_title": "功能常见问题",
+  "faq": [
+    {
+      "q": "数据来源是什么？延迟有保证吗？",
+      "a": "主数据源是 Yellowstone gRPC（Geyser），以 processed commitment 同时订阅交易、账户与 nonce 三条流。可选叠加 ShredStream，但只覆盖 Pump.fun 内盘且默认关闭。仓库里没有任何延迟基准测试，因此不对延迟给出数字。"
+    },
+    {
+      "q": "九条提交通道是串行还是并行？",
+      "a": "并行。每条启用的通道各起一个 goroutine 广播同一笔交易，先返回签名的通道胜出，整体超时 30 秒；全部失败才报错。没有启用任何通道时会直接返回错误。"
+    },
+    {
+      "q": "为什么买入过滤看起来不生效？",
+      "a": "过滤读取的是参数模板里的字段（含按 quote 的 quote_amounts），不是 config.yaml 顶层的 min_follow_trigger_amount、max_follow_trigger_amount、min_pool_size、max_pool_size；这四个顶层键会被解析但不参与买入判定。"
+    },
+    {
+      "q": "多档位卖出和批量阶梯卖出能用吗？",
+      "a": "策略代码和配置项都在，但当前卖出链路不经过它们：卖出通道的唯一消费者按平台直接调用下单函数，多档位与批量策略的入口函数在仓库内没有调用点。实际卖出数量由触发方（止盈、止损、跟卖、本金抽回等）决定。"
+    },
+    {
+      "q": "模拟模式可以安全演练吗？",
+      "a": "不能。simulate_mode 只在 Raydium V4 买入路径被检查，其他场所的买入与卖出都会真实提交。请用小额资金验证。"
+    }
+  ]
+} -->
+<section class="section">
+  <div class="wrap">
+    <span class="eyebrow">功能 · 自托管 · Go V7.1.1</span>
+    <h1>BeyondPump 功能总览</h1>
+    <p class="lead">本页按数据流、识别与过滤、买入执行、卖出触发、交易提交、Nonce 管理、Web 后台与运维逐层说明 BeyondPump 做了什么、配置项在哪里，以及哪些能力当前并不生效。所有描述都对应仓库里的具体代码位置。</p>
+    <div class="grid grid-4">
+      <div class="card"><div class="stat">3</div><div class="stat-label">条 gRPC 数据流（交易 / 账户 / nonce）</div></div>
+      <div class="card"><div class="stat">8</div><div class="stat-label">个进入订阅列表的链上程序</div></div>
+      <div class="card"><div class="stat">6</div><div class="stat-label">个可跟买与跟卖的场所</div></div>
+      <div class="card"><div class="stat">9</div><div class="stat-label">条并行提交通道</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>数据源与订阅</h2>
+    <p>主数据源是 Yellowstone gRPC（Geyser）。程序在 <code>yellowstone_geyser</code> 之上自建了一层封装与 gRPC 连接管理器，鉴权通过 <code>x-token</code> metadata 头发送（<code>grpc_url</code> 与 <code>grpc_token</code>）。</p>
+    <div class="table-scroll">
+      <table class="spec">
+        <caption>三条并行订阅流，全部使用 processed commitment</caption>
+        <thead>
+          <tr><th scope="col">流</th><th scope="col">内容</th><th scope="col">用途</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">transactions</th><td>交易更新</td><td>识别被监控钱包的买卖、触发止盈止损检查</td></tr>
+          <tr><th scope="row">accounts</th><td>账户更新</td><td>订阅交易钱包自身的 SPL token 账户（按数据长度与 owner 过滤），用于持仓与余额</td></tr>
+          <tr><th scope="row">nonce</th><td>Nonce 账户状态</td><td>更新 durable nonce 账户的当前 blockhash</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>交易流的订阅过滤使用 <code>AccountInclude</code>，包含 8 个程序：Pump.fun、Pump AMM、Raydium V4、Raydium Launchpad、Raydium CPMM、Photon router、OKX router V2、Meteora DBC；投票交易与失败交易都被排除。订阅级别固定为 <code>CommitmentLevel_PROCESSED</code>。</p>
+    <p>除这三条流之外，程序还会另外建立两条账户订阅：OpenBook 市场账户（按 388 字节的数据长度过滤）与 Raydium V4 流动性池账户（按 752 字节与 quote mint 过滤）。它们维护的缓存是 Raydium V4 事件过滤的前置条件，缺缓存时该笔事件会被直接丢弃。</p>
+    <h3>可选的 ShredStream</h3>
+    <ul class="chips">
+      <li><span class="badge badge-warn">默认关闭</span></li>
+      <li><span class="badge badge-warn">仅 Pump.fun 内盘</span></li>
+      <li><span class="badge badge-ok">异常时自动回退到 gRPC</span></li>
+      <li><span class="badge">双通道事件去重</span></li>
+    </ul>
+    <p>启用后程序会额外连接一个 ShredStream gRPC 代理，与 gRPC 组成双通道；ShredStream 客户端创建失败或运行异常时自动退回 gRPC-only 模式。两条通道可能送来同一笔交易，因此用基于签名的 LRU 缓存去重（<code>core/event_merger.go</code>），容量与过期时间由 <code>event_dedup.cache_size</code> 与 <code>event_dedup.ttl_seconds</code> 控制，值为 0 时代码使用 100000 与 60 秒。</p>
+    <h3>连接韧性</h3>
+    <p>流管理器内置重试（最多 5 次、间隔 10 秒）。每条流都有一个每 15 秒发送一次 ping 的服务，ping 发送失败或流通道关闭时会触发重启。连接监控里的健康检查函数目前恒返回“健康”，因此这条健康检查不会触发重启。SWQOS 的 HTTP 客户端在启动时预热；Pump 费率配置在后台刷新。</p>
+    <div class="note">
+      <span class="note-title">关于延迟</span>
+      <p>仓库里没有 ShredStream 与 gRPC 的延迟对比基准，本页不给出任何延迟数字。能否更快取决于你的 gRPC 端点、ShredStream 端点与网络位置，需要自行测量。</p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>交易识别与过滤</h2>
+    <p>每个场所都有自己的解析器与处理器：<code>ProcessTransaction</code>（Pump.fun）、<code>ProcessAmmTransaction</code>（Pump AMM）、<code>ProcessRaydiumV4Transaction</code>、<code>ProcessLaunchpadTransaction</code>、<code>ProcessCpmmTransaction</code>、<code>ProcessDbcTransaction</code>，以及各自的卖出版本。事件先在流管理器里按程序 ID 分发，再进入处理器。</p>
+    <p>处理器做的第一件事是判定：发起地址是否在监控钱包列表中且 <code>Enabled</code> 为真；随后取出该钱包绑定的参数模板，取不到就放弃本次跟单。之后按下列顺序过滤：</p>
+    <div class="table-scroll">
+      <table class="spec">
+        <caption>买入前的过滤项</caption>
+        <thead>
+          <tr><th scope="col">过滤项</th><th scope="col">判定方式</th><th scope="col">配置位置</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">黑名单</th><td>代币黑名单直接跳过；买家地址在黑名单时，把该代币加入派生代币黑名单</td><td>Redis 中的地址黑名单（后台可增删改与批量导入），检查点在 Pump.fun 与 Meteora DBC 的买入分发处</td></tr>
+          <tr><th scope="row">触发金额区间</th><td>被监控钱包本次买入的 quote 金额必须落在 min 与 max 之间</td><td>参数模板的 <code>min_follow_trigger_amount</code> / <code>max_follow_trigger_amount</code>，或 <code>quote_amounts</code> 中对应 quote 的同名字段</td></tr>
+          <tr><th scope="row">池子大小区间</th><td>池子 quote 储备必须落在 min 与 max 之间</td><td>参数模板的 <code>min_pool_size</code> / <code>max_pool_size</code>（同上可按 quote 覆盖）</td></tr>
+          <tr><th scope="row">代币年龄窗口</th><td>代币创建至今的时间需在窗口内；只有缓存了创建事件的代币才会检查</td><td>参数模板的 <code>token_age_min_minutes</code> / <code>token_age_max_minutes</code>（上限为 0 表示不限制）</td></tr>
+          <tr><th scope="row">报价币</th><td>支持 SOL 与主网 USDC；不支持的 quote mint 直接跳过</td><td>参数模板的 <code>quote_amounts</code>，键可用 <code>SOL</code> / <code>USDC</code> 或完整 mint 地址</td></tr>
+          <tr><th scope="row">防重复</th><td>同一代币已在已交易表中则跳过</td><td><code>repeat_trade_enable</code> 设为 true 可放开</td></tr>
+          <tr><th scope="row">场所开关</th><td>对应场所的跟单开关关闭时，整条分发分支直接返回</td><td>5 个 <code>*_trade_enable</code> 配置键</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note note-warn">
+      <span class="note-title">顶层金额键不参与过滤</span>
+      <p><code>config.yaml</code> 顶层的 <code>min_follow_trigger_amount</code>、<code>max_follow_trigger_amount</code>、<code>min_pool_size</code>、<code>max_pool_size</code> 会被解析进配置结构体，但买入判定读取的是参数模板（含按 quote 的 <code>quote_amounts</code>）。模板缺省时回退到模板顶层的同名字段。过滤规则详见<a href="/strategies/">跟单策略</a>。</p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>买入执行</h2>
+    <p>通过过滤后，程序为对应场所构造买入指令并提交。各场所的买卖入口函数都在 <code>core/trader.go</code>（Meteora DBC 单独成文件）：</p>
+    <div class="table-scroll">
+      <table class="spec">
+        <caption>各场所的买入与卖出入口函数</caption>
+        <thead>
+          <tr><th scope="col">场所</th><th scope="col">买入</th><th scope="col">卖出</th><th scope="col">开关</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Pump.fun 内盘</th><td><code>Buy</code></td><td><code>Sell</code></td><td><code>pump_trade_enable</code></td></tr>
+          <tr><th scope="row">Pump AMM / PumpSwap</th><td><code>PumpAmmBuy</code></td><td><code>AmmSell</code></td><td><code>pump_amm_trade_enable</code></td></tr>
+          <tr><th scope="row">Raydium V4</th><td><code>RaydiumV4Buy</code></td><td><code>RaydiumV4Sell</code></td><td><code>raydium_trade_enable</code></td></tr>
+          <tr><th scope="row">Raydium Launchpad</th><td><code>RaydiumLaunchpadBuy</code></td><td><code>RaydiumLaunchpadSell</code></td><td><code>launchpad_trade_enable</code></td></tr>
+          <tr><th scope="row">Raydium CPMM</th><td><code>RaydiumCPMMBuy</code></td><td><code>RaydiumCPMMSell</code></td><td><code>launchpad_trade_enable</code>（无独立开关）</td></tr>
+          <tr><th scope="row">Meteora DBC</th><td><code>core/meteora_dbc_buy.go</code></td><td><code>core/meteora_dbc_sell.go</code></td><td><code>meteora_dbc_trade_enable</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>多跳路由（multi-hop）走 <code>MultiHopSwap</code>。场所清单与程序 ID 见<a href="/platforms/">支持平台</a>。</p>
+    <h3>账户、费用与滑点</h3>
+    <ul>
+      <li><strong>ATA 处理。</strong><code>skip_ata_check</code> 为 true 时走快速模式，直接附带幂等的 ATA 创建指令（<code>create_idempotent</code>），避免因目标账户不存在而失败。</li>
+      <li><strong>计算单元与优先费。</strong>每笔交易附带 <code>compute_units</code> 指定的计算单元上限与价格指令（示例配置为 200000）。</li>
+      <li><strong>滑点与费用。</strong>全局有 <code>buy_slippage</code> / <code>sell_slippage</code> 与四个优先费、小费字段；参数模板里有同名字段，按钱包覆盖。</li>
+      <li><strong>买入金额。</strong>实际买入金额来自参数模板的 <code>buy_sol_amount</code> 或对应 quote 的 <code>buy_amount</code>。顶层 <code>buy_sol_amount</code> 会被解析并传给交易监控器，但买入金额以模板为准（示例配置里它是 0）。</li>
+    </ul>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>卖出触发与卖出策略</h2>
+    <p>所有卖出触发都把请求送进同一个卖出通道（容量为 1、非阻塞写入，通道满时请求被丢弃并记录错误），由 <code>main.go</code> 的消费者按平台字符串分派到对应场所的下单函数。</p>
+    <div class="table-scroll">
+      <table class="spec">
+        <caption>卖出触发、卖出数量与配置</caption>
+        <thead>
+          <tr><th scope="col">触发</th><th scope="col">卖出数量</th><th scope="col">配置</th><th scope="col">默认状态</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">止盈</th><td>全部持仓</td><td>钱包设置 <code>take_profit_pct</code></td><td>按钱包配置</td></tr>
+          <tr><th scope="row">止损</th><td>全部持仓</td><td>钱包设置 <code>stop_loss_pct</code></td><td>按钱包配置</td></tr>
+          <tr><th scope="row">持仓时间</th><td>—</td><td>钱包设置 <code>exit_time_sec</code></td><td>只记录为退出截止时间；仓库里没有任何地方读取它，不构成退出条件</td></tr>
+          <tr><th scope="row">本金抽回</th><td>回收本金所需的代币数量（不超过持仓），每个代币只执行一次</td><td><code>capital_recovery_percent</code></td><td>大于 0 时生效（示例为 50）</td></tr>
+          <tr><th scope="row">跟卖</th><td>按被监控钱包的累计买入金额比例计算</td><td>钱包设置 <code>follow_sell</code></td><td>按钱包配置</td></tr>
+          <tr><th scope="row">开发者跟卖</th><td>全部持仓</td><td><code>dev_sell</code>、<code>dev_sell_tip</code>、<code>dev_sell_priority_fee</code></td><td>示例配置为 false</td></tr>
+          <tr><th scope="row">延迟卖出</th><td>全部持仓</td><td>参数模板 <code>sell_delay_time</code>（毫秒），经 Redis 延迟消息投递到 <code>trade_channel</code>；与 <code>sell_mode</code> 的取值无关</td><td>买入上链后即排期</td></tr>
+          <tr><th scope="row">盈利目标监控</th><td>达标或超时后按比例部分卖出，或超时全部清仓</td><td><code>profit_target_monitor</code> 整块</td><td>示例配置为 false</td></tr>
+          <tr><th scope="row">买单活跃度监控</th><td>超时内无达标新买单时按 <code>sell_percent</code> 卖出</td><td><code>buy_activity_monitor</code> 整块</td><td>示例配置为 false；只在 Pump.fun 内盘买入后启动</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3>多档位与批量阶梯</h3>
+    <p>代码里有两套分批卖出策略：多档位策略按涨幅百分比选档，并用 <code>SoldLevelsMap</code> 记住每个代币已卖出的档位；批量阶梯策略把持仓拆成 N 批，默认 5 批、阈值 1.2x / 1.5x / 2x / 3x / 5x。</p>
+    <div class="note note-warn">
+      <span class="note-title">这两套策略当前不在卖出链路上</span>
+      <p>卖出通道的唯一消费者直接调用各场所的下单函数；多档位与批量策略的入口函数（<code>PumpSell</code>、<code>PumpAmmSell</code>、<code>MeteoraDbcSell</code>、<code>RaydiumLaunchpadSell</code>、<code>RaydiumCpmmSell</code>、<code>PhotonRouterSell</code>）在仓库内没有调用点，批量策略的构造函数 <code>NewDefaultBatchSellStrategy</code> 也没有调用点——<code>batch_sell_config</code> 属于已配置但未接线。实际被构造的卖出策略始终是多档位策略。<code>sell_mode</code> 没有任何运行时效果：它只在没有调用点的构造函数里比较 <code>multi_sell</code> 字符串，以及在后台配置接口里被写入。因此 <code>multi_sell_levels</code> 与 <code>batch_sell_config</code> 目前不会改变实际卖出行为，卖出数量完全由上表的触发方决定。规则与示例见<a href="/strategies/">跟单策略</a>。</p>
+    </div>
+    <p>还需要注意：止盈、止损与本金抽回的检查只在数据流收到价格事件时执行，仓库里没有基于定时器的退出；持仓时间不会被强制执行。</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>交易提交：九条通道并行</h2>
+    <p>构造好的指令会同时广播到所有已启用的通道：普通 RPC、Jito、NextBlock、Temporal、bloXroute、0slot、BlockRazor、Astralane、Flashblock。每条通道一个 goroutine，先返回签名的通道胜出，整体超时 30 秒；所有通道都失败才向上报错，一个通道都没启用时直接返回错误。</p>
+    <div class="table-scroll">
+      <table class="spec">
+        <caption>提交通道与配置块</caption>
+        <thead>
+          <tr><th scope="col">通道</th><th scope="col">配置块</th><th scope="col">API key</th><th scope="col">备注</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">普通 RPC</th><td><code>normal</code></td><td>不需要</td><td>用 <code>rpc_url</code> 的客户端签名并发送</td></tr>
+          <tr><th scope="row">Jito</th><td><code>jito</code></td><td>不需要</td><td>通过 <code>jito-go-rpc</code> 发送 bundle，小费转给随机小费账户</td></tr>
+          <tr><th scope="row">NextBlock</th><td><code>nextblock</code></td><td>需要</td><td><code>api_keys</code> 为列表</td></tr>
+          <tr><th scope="row">Temporal</th><td><code>temporal</code></td><td>需要</td><td>—</td></tr>
+          <tr><th scope="row">bloXroute</th><td><code>bloXroute</code></td><td>需要</td><td>—</td></tr>
+          <tr><th scope="row">0slot</th><td><code>zeroslot</code></td><td>需要</td><td>—</td></tr>
+          <tr><th scope="row">BlockRazor</th><td><code>blockrazor</code></td><td>需要</td><td>支持 <code>mode</code> 与 <code>health_endpoint</code></td></tr>
+          <tr><th scope="row">Astralane</th><td><code>astralane</code></td><td>需要</td><td>—</td></tr>
+          <tr><th scope="row">Flashblock</th><td><code>flashblock</code></td><td>需要</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>每个配置块的字段相同：<code>buy_tip</code>、<code>sell_tip</code>、<code>enable</code>、<code>sell_enable</code>、<code>mode</code>、<code>health_endpoint</code>、<code>rpc_url</code>、<code>api_keys</code>。买入与卖出可以分别开关。</p>
+    <h3>小费与配置校验</h3>
+    <ul>
+      <li>启用某通道但缺少 <code>rpc_url</code>，或需要 API key 的通道缺少 <code>api_keys</code>，会被记为配置错误。</li>
+      <li>买入小费与卖出小费都必须非负且不超过 1 SOL。</li>
+      <li>至少要启用一个通道，否则记为配置错误。</li>
+      <li>环境变量可以覆盖每个通道：<code>SWQOS_&lt;PROVIDER&gt;_{BUY_TIP,SELL_TIP,BUY_ENABLE,SELL_ENABLE,ENABLE,MODE,HEALTH_ENDPOINT,RPC_URL,API_KEYS}</code>；<code>.env</code> 文件在启动时自动加载。</li>
+    </ul>
+    <div class="note note-warn">
+      <span class="note-title">代码里带有默认 API key</span>
+      <p>通道模块为多家服务硬编码了真实 API key 作为环境变量默认值。部署前请用自己的环境变量覆盖全部通道配置，并检查 <code>config/config.yaml</code> 里是否残留私钥、gRPC token 与 API key。相关说明见<a href="/security/">安全</a>。</p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>Nonce 账户池与 blockhash 缓存</h2>
+    <p>交易使用 durable nonce 构造，避免因 blockhash 过期而失败。Nonce 管理器维护一个账户池，每笔交易独占一个租约：广播前用池中账户的 <code>AdvanceNonceAccount</code> 指令替换交易里的 blockhash，交易结束后释放租约。租约机制同时充当交易闸门，控制并发提交的数量。</p>
+    <div class="grid grid-2">
+      <div class="card">
+        <h3>池与配置</h3>
+        <ul class="muted">
+          <li><code>nonce_account_pubkeys</code> 列出多个 nonce 账户；为空时回退到 <code>nonce_account_pubkey</code></li>
+          <li><code>skip_create_nonce_account</code> 控制是否自动创建</li>
+          <li>启动时校验 nonce 账户与交易钱包的链上状态</li>
+          <li>运行时在本地写入 <code>authority_pubkey.txt</code> 与 <code>nonce_pubkey.txt</code></li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>刷新路径</h3>
+        <ul class="muted">
+          <li>专用 gRPC nonce 流（processed）推送 nonce 账户状态</li>
+          <li>RPC 刷新循环每 350 毫秒一次</li>
+          <li>另有每 400 毫秒一次的 <code>GetLatestBlockhash</code> 轮询，缓存全局 blockhash</li>
+        </ul>
+      </div>
+    </div>
+    <div class="note">
+      <span class="note-title">已知缺口</span>
+      <p>Nonce 管理器里的周期性刷新逻辑在代码中被禁用，只保留了上面的流式与轮询刷新。</p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>Web 管理后台</h2>
+    <p>后台基于 Gin，随程序一起启动，端口取自 <code>web_port</code>（示例配置为 3000，代码没有默认值）。页面只有两个：<code>/login</code> 与 <code>/dashboard</code>，访问 <code>/</code> 会跳转到登录页；静态资源从 <code>/static</code>、<code>/js</code>、<code>/css</code> 目录读取。</p>
+    <h3>认证</h3>
+    <ul>
+      <li>JWT 使用 HS256 签名，默认有效期 24 小时，勾选“记住我”为 7 天；请求需带 Bearer token。</li>
+      <li>密码用 bcrypt 哈希后存放在 <code>users.json</code>；JWT 密钥持久化到 <code>jwt_secret.key</code>（创建时权限 0600）。</li>
+      <li>没有任何用户时会自动创建管理员账号 <code>admin10111</code>。</li>
+    </ul>
+    <div class="table-scroll">
+      <table class="spec">
+        <caption>后台能力与接口</caption>
+        <thead>
+          <tr><th scope="col">能力</th><th scope="col">接口</th><th scope="col">说明</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">登录与密码</th><td><code>POST /api/auth/login</code>、<code>POST /api/auth/verify</code>、<code>POST /api/auth/change-password</code></td><td>改密需要已登录</td></tr>
+          <tr><th scope="row">监控钱包</th><td><code>GET|POST /api/wallets</code>、<code>GET|PUT|DELETE /api/wallets/:address</code></td><td>钱包存 Redis</td></tr>
+          <tr><th scope="row">私钥导入</th><td><code>POST /api/wallets/import-private-key</code>、<code>GET /api/wallets/private-keys</code>、<code>DELETE /api/wallets/private-key/:address</code></td><td>导入时默认标记为高频钱包</td></tr>
+          <tr><th scope="row">参数模板</th><td><code>GET|POST /api/param-schemes</code>、<code>GET|PUT|DELETE /api/param-schemes/:id</code>、<code>GET /api/param-schemes/default</code>、<code>POST /api/param-schemes/default/:id</code></td><td>模板存 Redis；默认模板需要手动指定，程序不会自动创建</td></tr>
+          <tr><th scope="row">黑名单</th><td><code>GET|POST /api/blacklist</code>、<code>POST /api/blacklist/batch</code>、<code>GET|PUT|DELETE /api/blacklist/:address</code>、<code>DELETE /api/blacklist</code></td><td>支持批量导入与单地址启用开关</td></tr>
+          <tr><th scope="row">配置</th><td><code>GET|POST /api/config</code></td><td>只持久化 <code>sell_mode</code> 与 <code>multi_sell_levels</code>，并把整个配置文件以 JSON 格式重写</td></tr>
+          <tr><th scope="row">交易开关</th><td><code>GET|POST /api/trade-settings</code></td><td>只持久化 6 个开关（5 个场所开关与 <code>repeat_trade_enable</code>），读取接口会额外返回金额与滑点等字段</td></tr>
+          <tr><th scope="row">Redis 与 USDC 账户</th><td><code>GET|POST /api/redis-config</code>、<code>GET|POST /api/usdc-ata</code></td><td>—</td></tr>
+          <tr><th scope="row">进程重启</th><td><code>POST /api/restart-process</code></td><td>实际执行 <code>sudo supervisorctl restart all</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note note-warn">
+      <span class="note-title">后台的默认安全姿态</span>
+      <p>CORS 同时设置了允许所有来源与允许携带凭据；没有两步验证，也没有内置 HTTPS，请务必放在反向代理之后并限制访问来源。初始管理员密码取自环境变量 <code>ADMIN_PASSWORD</code>，没有回退值；日志里打印的默认密码与实际写入的哈希并不一致，首次登录后应立即改密。</p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>运维与可观测性</h2>
+    <div class="grid grid-2">
+      <div class="card">
+        <h3>日志</h3>
+        <ul class="muted">
+          <li>基于 logrus，级别支持 <code>debug</code> / <code>info</code> / <code>warn</code> / <code>error</code> / <code>fatal</code>，默认 <code>info</code></li>
+          <li>格式支持 <code>text</code>（彩色，时间戳精确到毫秒）与 <code>json</code>（RFC3339Nano），默认 <code>text</code></li>
+          <li><code>logging.file</code> 为空时输出到标准输出；指定路径时自动创建目录，文件权限 0644</li>
+          <li>余额每 10 分钟自动刷新并打印日志</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>没有的部分</h3>
+        <ul class="muted">
+          <li>没有指标框架，也没有健康检查 HTTP 接口</li>
+          <li>没有 Telegram 或 webhook 告警</li>
+          <li>运行状态只能通过流管理器内部的状态快照与日志查看</li>
+          <li>仓库里没有提交 supervisor 或 systemd 单元文件，只有 README 里的部署片段</li>
+        </ul>
+      </div>
+    </div>
+    <h3>模拟模式的真实范围</h3>
+    <div class="note note-warn">
+      <span class="note-title">simulate_mode 只覆盖一条买入路径</span>
+      <p><code>simulate_mode</code> 只在 Raydium V4 的买入函数里被检查，其他场所的买入与所有卖出都会真实提交——包括示例配置里把 <code>simulate_mode</code> 设为 true 的情况。验证策略请使用小额资金。</p>
+    </div>
+    <h3>运行前提</h3>
+    <ul>
+      <li>Redis 必须运行在 <code>localhost:6379</code>，地址与密码在代码里写死，连不上直接启动失败；只有库序号与键前缀可配。</li>
+      <li>需要 Solana 主网 RPC 与 Yellowstone gRPC 端点。</li>
+      <li>重启接口要求宿主机存在 <code>sudo supervisorctl</code>。</li>
+      <li>构建需要 Go 1.24.1 及以上；部署步骤见<a href="/deploy/">部署</a>。</li>
+    </ul>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>关键配置键速查</h2>
+    <p class="lead">全部配置集中在单个 YAML 文件里，通过 <code>-config</code> 指定路径（默认是程序根目录下的 <code>config/config.yaml</code>）。除日志与通道小费校验外，多数字段没有内置默认值。</p>
+    <div class="table-scroll">
+      <table class="spec">
+        <caption>config.yaml 关键配置键</caption>
+        <thead>
+          <tr><th scope="col">分类</th><th scope="col">键</th><th scope="col">作用</th><th scope="col">备注</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">数据源</th><td><code>grpc_url</code>、<code>grpc_token</code></td><td>Yellowstone gRPC 端点与鉴权 token</td><td>必需</td></tr>
+          <tr><th scope="row">数据源</th><td><code>rpc_url</code></td><td>Solana 主网 RPC</td><td>必需</td></tr>
+          <tr><th scope="row">数据源</th><td><code>shred_stream.enabled</code>、<code>endpoint</code>、<code>reconnect_interval</code>、<code>max_retries</code></td><td>可选 ShredStream 数据源</td><td>默认关闭；仅 Pump.fun 内盘</td></tr>
+          <tr><th scope="row">数据源</th><td><code>event_dedup.cache_size</code>、<code>ttl_seconds</code></td><td>双通道事件去重的 LRU 容量与过期时间</td><td>仅 ShredStream 启用时生效</td></tr>
+          <tr><th scope="row">钱包</th><td><code>private_key</code></td><td>交易钱包私钥（Base58）</td><td>不要提交到版本库</td></tr>
+          <tr><th scope="row">钱包</th><td><code>simulate_mode</code></td><td>模拟模式</td><td>只在 Raydium V4 买入生效</td></tr>
+          <tr><th scope="row">场所开关</th><td><code>pump_trade_enable</code>、<code>pump_amm_trade_enable</code>、<code>raydium_trade_enable</code>、<code>launchpad_trade_enable</code>、<code>meteora_dbc_trade_enable</code></td><td>各场所跟单总开关</td><td>示例配置全部为 false；CPMM 复用 Launchpad 开关</td></tr>
+          <tr><th scope="row">交易</th><td><code>repeat_trade_enable</code></td><td>是否允许同一代币重复跟单</td><td>默认防重复</td></tr>
+          <tr><th scope="row">交易</th><td><code>skip_ata_check</code></td><td>快速模式，直接幂等创建 ATA</td><td>—</td></tr>
+          <tr><th scope="row">交易</th><td><code>compute_units</code></td><td>计算单元上限</td><td>示例为 200000</td></tr>
+          <tr><th scope="row">交易</th><td><code>buy_slippage</code>、<code>sell_slippage</code>、<code>buy_priority_fee</code>、<code>buy_tip_fee</code>、<code>sell_priority_fee</code>、<code>sell_tip_fee</code></td><td>全局滑点、优先费与小费</td><td>参数模板可按钱包覆盖</td></tr>
+          <tr><th scope="row">交易</th><td><code>min_follow_trigger_amount</code>、<code>max_follow_trigger_amount</code>、<code>min_pool_size</code>、<code>max_pool_size</code></td><td>触发金额与池子大小区间</td><td>会被解析，但不参与买入过滤</td></tr>
+          <tr><th scope="row">交易</th><td><code>buy_sol_amount</code></td><td>全局买入金额</td><td>买入金额以参数模板为准</td></tr>
+          <tr><th scope="row">卖出</th><td><code>sell_mode</code>、<code>multi_sell_levels</code>、<code>batch_sell_config</code></td><td>多档位与批量阶梯卖出</td><td>已配置但未接线；<code>sell_mode</code> 没有运行时效果</td></tr>
+          <tr><th scope="row">卖出</th><td><code>sell_delay_time</code>、<code>trade_channel</code></td><td>全局延迟与 Redis 延迟消息频道</td><td>买入后的延迟卖出以模板的 <code>sell_delay_time</code> 为准</td></tr>
+          <tr><th scope="row">卖出</th><td><code>capital_recovery_percent</code></td><td>本金抽回触发涨幅</td><td>大于 0 时生效</td></tr>
+          <tr><th scope="row">卖出</th><td><code>sell_interval_limit</code></td><td>每个代币两次卖出的最小间隔</td><td>代码默认 2 秒，示例配置为 3</td></tr>
+          <tr><th scope="row">卖出</th><td><code>dev_sell</code>、<code>dev_sell_tip</code>、<code>dev_sell_priority_fee</code></td><td>开发者跟卖清仓</td><td>示例为 false</td></tr>
+          <tr><th scope="row">卖出</th><td><code>profit_target_monitor.*</code></td><td>盈利目标监控</td><td>示例为关闭</td></tr>
+          <tr><th scope="row">卖出</th><td><code>buy_activity_monitor.*</code></td><td>买单活跃度监控</td><td>示例为关闭；仅 Pump.fun 内盘</td></tr>
+          <tr><th scope="row">Nonce</th><td><code>nonce_account_pubkeys</code>、<code>nonce_account_pubkey</code>、<code>skip_create_nonce_account</code></td><td>Nonce 账户池与自动创建</td><td>—</td></tr>
+          <tr><th scope="row">存储</th><td><code>redis_db</code>、<code>redis_key_prefix</code></td><td>Redis 库序号与键前缀</td><td>地址固定为 localhost:6379</td></tr>
+          <tr><th scope="row">后台</th><td><code>web_port</code></td><td>Web 管理后台端口</td><td>示例为 3000</td></tr>
+          <tr><th scope="row">日志</th><td><code>logging.level</code>、<code>logging.format</code>、<code>logging.file</code></td><td>日志级别、格式与输出文件</td><td>默认 <code>info</code> / <code>text</code></td></tr>
+          <tr><th scope="row">提交通道</th><td><code>normal</code>、<code>jito</code>、<code>nextblock</code>、<code>temporal</code>、<code>bloXroute</code>、<code>zeroslot</code>、<code>blockrazor</code>、<code>astralane</code>、<code>flashblock</code></td><td>九条通道各自的开关、小费、端点与 API key</td><td>买卖可分别开关；小费需非负且不超过 1 SOL</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+{{faq}}
+
+<section class="section">
+  <div class="wrap">
+    <div class="cta">
+      <h2>想核对某一项能力的代码位置？</h2>
+      <p class="muted">功能细节、平台清单与策略规则都可以按本页给出的标识符在仓库里检索。需要部署或评估风险，可以直接联系。</p>
+      <div class="cta-actions">
+        <a class="btn btn-primary" href="https://t.me/block0_eth" rel="noopener">Telegram 联系</a>
+        <a class="btn btn-ghost" href="/deploy/">查看部署文档</a>
+      </div>
+    </div>
+  </div>
+</section>

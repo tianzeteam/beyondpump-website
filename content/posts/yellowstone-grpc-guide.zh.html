@@ -1,0 +1,90 @@
+<!--meta {
+  "title": "Yellowstone gRPC（Geyser）入门：跟单机器人的数据源",
+  "description": "Yellowstone gRPC 是什么、与 JSON-RPC 轮询在机制上的区别、为什么用 processed commitment、三条订阅流与 AccountInclude 过滤器、x-token 鉴权、重连与 ping 行为，以及它不提供什么。",
+  "keywords": ["Yellowstone gRPC", "Geyser", "Solana 数据流", "processed commitment", "AccountInclude", "x-token"],
+  "date": "2026-10-21"
+} -->
+<article class="post-body">
+  <h1>Yellowstone gRPC（Geyser）入门：跟单机器人的数据源</h1>
+  <p class="post-meta"><time datetime="2026-10-21">2026-10-21</time> · BeyondPump</p>
+
+  <p>跟单机器人的第一道门槛是数据：你必须比区块确认更早看到被监控钱包的交易。BeyondPump 的主数据源是 Yellowstone gRPC，也就是 Solana 验证节点上 Geyser 插件暴露的流式接口。本文只讲机制与本项目的实际配置，不给任何延迟数字——代码里没有基准测试，任何「快多少毫秒」的说法都不可信。</p>
+
+  <h2>Yellowstone gRPC 是什么</h2>
+  <p>Geyser 是验证节点侧的数据输出插件，它把节点在执行交易过程中看到的账户变化与交易直接推给订阅者。Yellowstone 是其中基于 gRPC 的实现：客户端建立一条长连接，发送订阅请求（要哪些账户、哪些程序、哪个 commitment），之后服务端持续推送更新，直到连接断开。</p>
+  <p>本项目没有直接用现成的 SDK，而是自己在 <code>yellowstone_geyser/pb</code> 的 proto 上包了一层连接管理器，负责建连、注册流客户端、分发消息。</p>
+
+  <h2>流式推送与 JSON-RPC 轮询的区别</h2>
+  <p>两者是机制上的差别，不是速度参数上的差别：</p>
+  <ul>
+    <li><strong>流式推送（gRPC）</strong>：连接建立后由服务端主动推送。数据在节点处理到该账户或交易的那一刻就发出，客户端不需要问。订阅条件在服务端过滤，只推送你关心的部分。</li>
+    <li><strong>轮询（JSON-RPC）</strong>：客户端反复发起请求，问「现在状态是什么」。两次请求之间的变化你看不到，只能看到采样时刻的快照；想更细就得更高频率地请求。</li>
+  </ul>
+  <p>对跟单来说，推送模型天然契合：你的判断依据是「某个地址刚刚做了什么」，而不是「某个时刻的余额是多少」。不过 gRPC 并没有取代 RPC——程序仍然需要一个主网 RPC 端点，用来做启动时的链上状态校验，以及两条后台循环：每 400 毫秒取一次最新 blockhash、每 350 毫秒刷新一次 nonce 状态。gRPC 负责事件，RPC 负责状态查询。</p>
+
+  <h2>为什么用 processed commitment</h2>
+  <p>Solana 的 commitment 级别大致是 <code>processed</code>（节点已执行）→ <code>confirmed</code>（多数节点确认）→ <code>finalized</code>（不可回滚）。三条订阅流全部使用 <code>processed</code>，原因很直接：跟单要的是最早能看到事件的那一刻，等确认再动手，信号往往已经过期。</p>
+  <p>代价要说清楚：<code>processed</code> 的数据来自单个节点的执行结果，可能被跳过或随后被分叉丢弃，看到一笔交易不等于它最终会上链。机器人不会因为这一点自动撤单，所以你在日志里看到的「已跟单」与链上最终结果之间可能存在差异。</p>
+
+  <h2>三条订阅流，以及两个市场订阅</h2>
+  <div class="table-scroll">
+    <table class="spec">
+      <caption>订阅流与过滤器</caption>
+      <thead>
+        <tr><th scope="col">流</th><th scope="col">订阅内容</th><th scope="col">过滤条件</th><th scope="col">用途</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">交易流</th><td>全网交易</td><td><code>AccountInclude</code> 指定 8 个程序；<code>Vote</code> 与 <code>Failed</code> 均为 false</td><td>识别被监控钱包的买卖事件</td></tr>
+        <tr><th scope="row">账户流</th><td>交易钱包的代币账户</td><td>owner 为 Token Program，数据长度 165，memcmp 偏移 32 等于交易钱包公钥</td><td>跟踪自己的持仓与余额变化</td></tr>
+        <tr><th scope="row">nonce 流</th><td>nonce 账户</td><td>owner 为 System Program，数据长度 80（nonce 账户固定长度）</td><td>从偏移 40 起的 32 字节读取最新 nonce 值</td></tr>
+        <tr><th scope="row">OpenBook 市场订阅</th><td>市场账户</td><td>owner 为 OpenBook 程序，数据长度 388，memcmp 偏移 85 等于 quote mint</td><td>Raydium V4 过滤所需的市场状态</td></tr>
+        <tr><th scope="row">Raydium 池订阅</th><td>流动性池账户</td><td>owner 为 Raydium V4，数据长度 752，偏移 432 为 quote mint、偏移 560 为 OpenBook 程序、偏移 0 的状态值为 6（活跃池）</td><td>维护可用池列表</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>五条流都在 <code>processed</code> commitment 下运行，各自是独立的流客户端。交易流是唯一带 <code>AccountInclude</code> 的那条；它决定了机器人能「看见」哪些程序。</p>
+
+  <h3>AccountInclude 覆盖的程序</h3>
+  <div class="table-scroll">
+    <table class="spec">
+      <caption>交易流 AccountInclude 列表</caption>
+      <thead>
+        <tr><th scope="col">程序</th><th scope="col">程序 ID</th><th scope="col">是否直接下单</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Pump.fun 内盘</th><td><code>6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P</code></td><td>是</td></tr>
+        <tr><th scope="row">Pump AMM / PumpSwap</th><td><code>pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA</code></td><td>是</td></tr>
+        <tr><th scope="row">Raydium V4</th><td><code>675kPX9MHTjS2zt1qfr1NYHuzeLXfQM9H24wFSUt1Mp8</code></td><td>是</td></tr>
+        <tr><th scope="row">Raydium Launchpad</th><td><code>LanMV9sAd7wArD4vJFi2qDdfnVhFxYSUg6eADduJ3uj</code></td><td>是</td></tr>
+        <tr><th scope="row">Raydium CPMM</th><td><code>CPMMoo8L3F4NbTegBCKVNunggL7H1ZpdTHKxQB5qKP1C</code></td><td>是（由 <code>launchpad_trade_enable</code> 控制）</td></tr>
+        <tr><th scope="row">Meteora DBC</th><td><code>dbcij3LWUppWqq96dh6gJWwBifmcGfLSB5D4DuSMaqN</code></td><td>是</td></tr>
+        <tr><th scope="row">Photon router</th><td><code>BSfD6SHZigAfDWSjzD5Q41jw8LmKwtmjskPH9XW1mrRW</code></td><td>否，仅事件识别</td></tr>
+        <tr><th scope="row">OKX router V2</th><td><code>6m2CDdhRgxpH4WjvdzxAYbGxwdGUz5MziiL5jek2kBma</code></td><td>否，仅事件识别</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>订阅列表与可交易列表不一致是有意的：通过聚合路由成交的交易也能被识别出来，即使机器人自己不会走那条路由下单。场所能力对照见<a href="/platforms/">支持平台</a>。</p>
+
+  <h2>x-token 鉴权</h2>
+  <p>端点与凭据来自配置：<code>grpc_url</code> 与 <code>grpc_token</code>。建连时如果 token 非空，就作为 gRPC metadata 的 <code>x-token</code> 头附加上去；为空则不带任何凭据。端点字符串在连接前会做一次规范化处理。</p>
+  <p>两个注意点：token 是明文配置项，和私钥、API key 一样写在 <code>config/config.yaml</code> 里，请确保该文件权限收紧且不要提交到公开仓库；示例配置里的端点是公共提供商的地址，生产环境请换成你自己的。</p>
+
+  <h2>重连、重试与 ping</h2>
+  <p>流式连接会断，所以管理器内置了一套恢复逻辑：</p>
+  <ul>
+    <li><strong>通道关闭</strong>：任一条流的通道被关闭时，触发重启流程，最多尝试 5 次，每次间隔 10 秒；全部失败后只记录错误日志，不再重试。</li>
+    <li><strong>处理协程 panic</strong>：捕获后等待 5 秒再重启整条流管理器。</li>
+    <li><strong>ping 保活</strong>：每条流客户端各自有一个 ping 协程，每 15 秒发送一次 <code>Ping</code> 订阅请求；发送失败即触发重启。</li>
+    <li><strong>连接监控</strong>：每 5 分钟做一次健康检查，未通过则重启。</li>
+  </ul>
+  <p>这里有一个必须说明的实现现状：健康检查函数目前直接返回 <code>true</code>，注释写明是简化实现。也就是说定时健康检查实际上不会发现连接异常，真正起作用的只有 ping 失败与通道关闭这两条路径。日志是你判断流状态的唯一依据。</p>
+
+  <h2>它不给你什么</h2>
+  <ul>
+    <li><strong>没有指标端点。</strong>依赖里没有 Prometheus 或 OpenTelemetry，Web 服务也没有 <code>/health</code> 路由。配置里的 <code>health_endpoint</code> 字段只属于各个区块引擎提交通道，与 gRPC 流无关。</li>
+    <li><strong>没有外部可读的流状态。</strong>管理器内部有运行状态与 ShredStream 统计的快照方法，但只供进程内调用，无法从外部查询。</li>
+    <li><strong>没有告警。</strong>没有 Telegram、webhook 或任何通知集成，出问题只能看日志（logrus，可选文本或 JSON 格式，可写文件）。</li>
+    <li><strong>没有历史回放。</strong>订阅是「从现在起」的数据流，进程重启期间错过的事件不会补发。</li>
+  </ul>
+  <p>如果你的运维体系依赖指标与告警，需要自己在外面加一层：例如用 supervisor 收集 stdout 日志并做关键字告警。可选的数据源 ShredStream（仅 Pump.fun 内盘、默认关闭、双通道自动回退、按签名做 LRU 去重）在<a href="/features/">功能页</a>有说明，部署前置条件见<a href="/deploy/">部署文档</a>。</p>
+</article>

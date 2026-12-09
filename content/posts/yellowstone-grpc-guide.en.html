@@ -1,0 +1,97 @@
+<!--meta {
+  "title": "Yellowstone gRPC (Geyser) Guide for Copy Trading Bots",
+  "description": "Yellowstone gRPC: streaming versus JSON-RPC polling, processed commitment, the three streams and filters, x-token auth, reconnect and ping, and the gaps.",
+  "keywords": [
+    "Yellowstone gRPC",
+    "Geyser",
+    "Solana streaming",
+    "processed commitment",
+    "AccountInclude",
+    "x-token"
+  ],
+  "date": "2026-10-21"
+} -->
+<article class="post-body">
+  <h1>Yellowstone gRPC (Geyser) Guide for Copy Trading Bots</h1>
+  <p class="post-meta"><time datetime="2026-10-21">2026-10-21</time> · BeyondPump</p>
+
+  <p>The first hurdle for a copy-trading bot is data: you need to see a monitored wallet's transaction before the block is confirmed. BeyondPump's primary source is Yellowstone gRPC, the streaming interface exposed by the Geyser plugin on Solana validators. This post covers the mechanism and this project's actual configuration. It contains no latency figures — there is no benchmark in the code, so any "N milliseconds faster" claim is unverifiable.</p>
+
+  <h2>What Yellowstone gRPC is</h2>
+  <p>Geyser is a validator-side output plugin. It pushes the account changes and transactions the node sees during execution directly to subscribers. Yellowstone is the gRPC-based implementation: a client opens one long-lived connection, sends a subscription request (which accounts, which programs, which commitment level), and the server keeps pushing updates until the connection drops.</p>
+  <p>This project does not use an off-the-shelf SDK. It wraps the <code>yellowstone_geyser/pb</code> proto in its own connection manager that handles connecting, registering stream clients and dispatching messages.</p>
+
+  <h2>Streaming versus JSON-RPC polling</h2>
+  <p>The difference is one of mechanism, not of speed parameters:</p>
+  <ul>
+    <li><strong>Streaming (gRPC)</strong>: once the connection is up, the server pushes. Data leaves the node the moment it processes that account or transaction, without the client asking. Subscription conditions are evaluated server-side, so you only receive what you asked for.</li>
+    <li><strong>Polling (JSON-RPC)</strong>: the client repeatedly asks "what is the state now". Anything that happens between two requests is invisible; you only see snapshots at sampling instants, and finer resolution means more requests.</li>
+  </ul>
+  <p>For copy trading the push model fits naturally: your decision input is "what did this address just do", not "what was the balance at some instant". gRPC does not replace RPC, though. The program still needs a mainnet RPC endpoint for startup validation of on-chain state and for two background loops: a latest-blockhash poll every 400 ms and a nonce-state refresh every 350 ms. gRPC carries events; RPC answers state queries.</p>
+
+  <h2>Why processed commitment</h2>
+  <p>Solana commitment levels run roughly <code>processed</code> (executed by a node) → <code>confirmed</code> (supermajority) → <code>finalized</code> (irreversible). All three subscription streams use <code>processed</code>, for the obvious reason: copy trading wants the earliest moment an event becomes visible, and waiting for confirmation usually means the signal has expired.</p>
+  <p>The cost is worth stating plainly. <code>processed</code> data reflects a single node's execution and may be skipped or later dropped by a fork, so seeing a transaction does not mean it will land on chain. The bot does not retract an order because of that, so a "copy trade executed" line in the log and the final on-chain outcome can differ.</p>
+
+  <h2>The three streams, plus two market subscriptions</h2>
+  <div class="table-scroll">
+    <table class="spec">
+      <caption>Streams and filters</caption>
+      <thead>
+        <tr><th scope="col">Stream</th><th scope="col">Subscribes to</th><th scope="col">Filter</th><th scope="col">Purpose</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Transactions</th><td>Network-wide transactions</td><td><code>AccountInclude</code> with eight programs; <code>Vote</code> and <code>Failed</code> both false</td><td>Detect buys and sells by monitored wallets</td></tr>
+        <tr><th scope="row">Accounts</th><td>Token accounts of the trading wallet</td><td>Owner is the Token Program, data size 165, memcmp at offset 32 equal to the trading wallet pubkey</td><td>Track own holdings and balance changes</td></tr>
+        <tr><th scope="row">Nonce</th><td>Nonce accounts</td><td>Owner is the System Program, data size 80 (fixed nonce account length)</td><td>Read the current nonce from the 32 bytes starting at offset 40</td></tr>
+        <tr><th scope="row">OpenBook markets</th><td>Market accounts</td><td>Owner is the OpenBook program, data size 388, memcmp at offset 85 equal to the quote mint</td><td>Market state needed for Raydium V4 filtering</td></tr>
+        <tr><th scope="row">Raydium pools</th><td>Liquidity pool accounts</td><td>Owner is Raydium V4, data size 752, offset 432 is the quote mint, offset 560 the OpenBook program, offset 0 status equals 6 (active pool)</td><td>Maintain the list of usable pools</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>All five run at <code>processed</code> commitment, each as its own stream client. Only the transaction stream carries <code>AccountInclude</code>, and that list decides which programs the bot can see at all.</p>
+
+  <h3>Programs covered by AccountInclude</h3>
+  <div class="table-scroll">
+    <table class="spec">
+      <caption>AccountInclude list on the transaction stream</caption>
+      <thead>
+        <tr><th scope="col">Program</th><th scope="col">Program ID</th><th scope="col">Traded directly?</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Pump.fun bonding curve</th><td><code>6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P</code></td><td>Yes</td></tr>
+        <tr><th scope="row">Pump AMM / PumpSwap</th><td><code>pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA</code></td><td>Yes</td></tr>
+        <tr><th scope="row">Raydium V4</th><td><code>675kPX9MHTjS2zt1qfr1NYHuzeLXfQM9H24wFSUt1Mp8</code></td><td>Yes</td></tr>
+        <tr><th scope="row">Raydium Launchpad</th><td><code>LanMV9sAd7wArD4vJFi2qDdfnVhFxYSUg6eADduJ3uj</code></td><td>Yes</td></tr>
+        <tr><th scope="row">Raydium CPMM</th><td><code>CPMMoo8L3F4NbTegBCKVNunggL7H1ZpdTHKxQB5qKP1C</code></td><td>Yes, gated by <code>launchpad_trade_enable</code></td></tr>
+        <tr><th scope="row">Meteora DBC</th><td><code>dbcij3LWUppWqq96dh6gJWwBifmcGfLSB5D4DuSMaqN</code></td><td>Yes</td></tr>
+        <tr><th scope="row">Photon router</th><td><code>BSfD6SHZigAfDWSjzD5Q41jw8LmKwtmjskPH9XW1mrRW</code></td><td>No, event detection only</td></tr>
+        <tr><th scope="row">OKX router V2</th><td><code>6m2CDdhRgxpH4WjvdzxAYbGxwdGUz5MziiL5jek2kBma</code></td><td>No, event detection only</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The subscription list deliberately differs from the tradable list: trades routed through aggregators are still recognisable even though the bot never submits through those routes. Venue capabilities are compared on the <a href="/en/platforms/">venues page</a>.</p>
+
+  <h2>x-token authentication</h2>
+  <p>Endpoint and credential come from configuration: <code>grpc_url</code> and <code>grpc_token</code>. When the token is non-empty it is attached as the <code>x-token</code> gRPC metadata header at connection time; when empty, no credential is sent. The endpoint string is normalised before connecting.</p>
+  <p>Two practical notes. The token is a plaintext config field, sitting next to the private key and provider API keys in <code>config/config.yaml</code>, so keep that file's permissions tight and out of public repositories. And the shipped example points at a public provider endpoint — use your own in production.</p>
+
+  <h2>Reconnect, retry and ping</h2>
+  <p>Streaming connections drop, so the manager has a recovery path:</p>
+  <ul>
+    <li><strong>Channel closed</strong>: when any stream's channel closes, a restart is attempted up to 5 times at 10-second intervals. If all attempts fail, only an error is logged and no further retry happens.</li>
+    <li><strong>Handler panic</strong>: recovered, then the whole stream manager restarts after a 5-second wait.</li>
+    <li><strong>Ping keepalive</strong>: each stream client has its own ping goroutine sending a <code>Ping</code> subscribe request every 15 seconds; a send failure triggers a restart.</li>
+    <li><strong>Connection monitor</strong>: a health check runs every 5 minutes and restarts the manager when it fails.</li>
+  </ul>
+  <p>One implementation fact has to be stated: the health check function currently returns <code>true</code> unconditionally, with a comment marking it as a simplified implementation. The periodic check therefore detects nothing. What actually works is ping failure and channel closure. Logs are your only window into stream state.</p>
+
+  <h2>What it does not give you</h2>
+  <ul>
+    <li><strong>No metrics endpoint.</strong> There is no Prometheus or OpenTelemetry dependency and no <code>/health</code> route on the web server. The <code>health_endpoint</code> config field belongs to block-engine submission channels, not to the gRPC streams.</li>
+    <li><strong>No externally readable stream status.</strong> The manager exposes in-process snapshots of running state and ShredStream statistics, but nothing queryable from outside.</li>
+    <li><strong>No alerting.</strong> No Telegram, webhook or any other notification integration; problems surface only in logs (logrus, text or JSON, optionally to a file).</li>
+    <li><strong>No replay.</strong> A subscription covers "from now on". Events missed while the process was down are never backfilled.</li>
+  </ul>
+  <p>If your operations depend on metrics and alerts, you need an outer layer — for example supervisor collecting stdout and alerting on log patterns. The optional ShredStream source (Pump.fun bonding curve only, disabled by default, dual-channel with automatic fallback to gRPC, signature-based LRU de-duplication) is described on the <a href="/en/features/">features page</a>; prerequisites are in the <a href="/en/deploy/">deployment docs</a>.</p>
+</article>

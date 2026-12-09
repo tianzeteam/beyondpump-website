@@ -1,0 +1,330 @@
+<!--meta {
+  "title": "Features - BeyondPump Solana Copy Trading Bot",
+  "description": "How BeyondPump works: three Yellowstone gRPC streams, per-wallet filters, six venue buy and sell paths, nine submission channels, a nonce pool and web console.",
+  "keywords": ["Solana copy trading bot features", "Yellowstone gRPC", "ShredStream", "Jito submission", "durable nonce", "Solana trading bot web console", "copy trading blacklist"],
+  "faq_title": "Feature questions",
+  "faq": [
+    {
+      "q": "Where does the bot get its market data?",
+      "a": "From a Yellowstone gRPC (Geyser) endpoint. It opens three parallel streams at processed commitment: transactions, accounts and nonce. ShredStream can be added as a second source for the Pump.fun bonding curve only, and it is disabled by default."
+    },
+    {
+      "q": "Can I turn off a venue I do not want to trade?",
+      "a": "Yes. Five flags in config/config.yaml switch trading per venue: pump_trade_enable, pump_amm_trade_enable, raydium_trade_enable, launchpad_trade_enable and meteora_dbc_trade_enable. Raydium CPMM has no flag of its own and follows launchpad_trade_enable."
+    },
+    {
+      "q": "How is a transaction sent?",
+      "a": "It is built with a durable nonce, a compute-unit limit and a compute-unit price instruction, then broadcast in parallel to every enabled channel among plain RPC, Jito, NextBlock, Temporal, bloXroute, 0slot, BlockRazor, Astralane and Flashblock. The first signature returned wins, with a 30 second overall timeout."
+    },
+    {
+      "q": "What can I change from the web console without restarting?",
+      "a": "Sell mode and multi-level sell levels through POST /api/config, the venue enable flags through POST /api/trade-settings, and the Redis connection settings through POST /api/redis-config. Everything else needs a config file edit and a restart."
+    },
+    {
+      "q": "Is there a dry-run mode?",
+      "a": "simulate_mode exists but only guards the Raydium V4 buy path. Every other buy and sell path submits real transactions, including with the shipped example config where simulate_mode is true."
+    }
+  ]
+} -->
+<section class="section">
+  <div class="wrap">
+    <span class="eyebrow">Features · Go · V7.1.1</span>
+    <h1>What the bot does, end to end</h1>
+    <p class="lead">BeyondPump is a self-hosted Go program that watches Solana transactions over Yellowstone gRPC, decides whether a monitored wallet's trade should be copied, builds its own transaction and broadcasts it. This page walks through each stage: data sources, detection and filtering, buy execution, exit logic, submission, the nonce pool, the web console and day-to-day operations.</p>
+    <ul class="chips">
+      <li><span class="badge badge-accent">3 gRPC streams at processed commitment</span></li>
+      <li><span class="badge badge-accent">6 tradable venues</span></li>
+      <li><span class="badge badge-accent">9 submission channels</span></li>
+      <li><span class="badge">ShredStream: disabled by default</span></li>
+      <li><span class="badge badge-warn">simulate_mode: Raydium V4 buy only</span></li>
+    </ul>
+    <p class="muted small">Venue-by-venue detail is on the <a href="/en/platforms/">venues page</a>; the per-wallet exit rules are on the <a href="/en/strategies/">strategies page</a>.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>Data sources and subscriptions</h2>
+    <p>The primary source is a Yellowstone gRPC (Geyser) endpoint configured with <code>grpc_url</code> and authenticated with an <code>x-token</code> metadata header from <code>grpc_token</code>. The connection manager runs three parallel subscriptions, all at <code>CommitmentLevel_PROCESSED</code>:</p>
+    <div class="table-scroll">
+      <table class="spec">
+        <caption>Yellowstone gRPC streams</caption>
+        <thead>
+          <tr><th scope="col">Stream</th><th scope="col">Purpose</th><th scope="col">Commitment</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Transactions</th><td>Every transaction touching the subscribed program list; parsed per venue and dispatched to the copy-trade logic.</td><td><code>processed</code></td></tr>
+          <tr><th scope="row">Accounts</th><td>Account updates, including OpenBook market state and Raydium V4 pool layouts used to filter and price Raydium V4 trades.</td><td><code>processed</code></td></tr>
+          <tr><th scope="row">Nonce</th><td>Durable nonce account state, so the nonce pool stays current without polling only.</td><td><code>processed</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The transaction filter uses <code>AccountInclude</code> with the Pump.fun, Pump AMM, Raydium V4, Raydium Launchpad, Raydium CPMM, Photon router, OKX router V2 and Meteora DBC program IDs; vote transactions and failed transactions are excluded. The stream manager reconnects up to 5 times with a 10 second interval, and a ping is sent every 15 seconds — a failed ping or a closed channel restarts the stream. Its five-minute health check does not: <code>isConnectionHealthy</code> returns true unconditionally, so that path never triggers a restart.</p>
+    <h3>Optional ShredStream source</h3>
+    <p>A second source can be enabled through the <code>shred_stream</code> block. It is a custom gRPC proxy client, and it is scoped to the Pump.fun bonding curve only — the shred handler parses Pump.fun trades and nothing else. Other venues are marked as future work in the source and are not handled today.</p>
+    <ul class="chips">
+      <li><span class="badge badge-warn">Disabled by default</span></li>
+      <li><span class="badge">Pump.fun bonding curve only</span></li>
+      <li><span class="badge badge-ok">Automatic fallback to gRPC-only</span></li>
+    </ul>
+    <p>When both sources run, the same transaction can arrive twice. A signature-keyed LRU de-duplicator (<code>EventMerger</code>) decides which copy to process; it is configured with <code>event_dedup.cache_size</code> and <code>event_dedup.ttl_seconds</code> (100000 and 60 when unset) and is only active while ShredStream is enabled. If the ShredStream client fails to start, the manager logs a warning and continues on gRPC alone.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>Detection and filtering</h2>
+    <p>Each parsed trade event is handled in its own goroutine. A buy is copied only if it survives every check below, in this order:</p>
+    <ol class="steps">
+      <li><strong>Monitored wallet.</strong> The signer must be in the wallet list loaded from Redis and must have <code>enabled</code> set. Everything else is ignored.</li>
+      <li><strong>Blacklists.</strong> On the Pump.fun and Meteora DBC dispatch paths, a buy is dropped if the token is already blacklisted, and if the buyer is blacklisted the token is added to the derived token blacklist as well.</li>
+      <li><strong>Parameter template.</strong> The wallet's bound template is resolved; a wallet with no bound template falls back to the default template if one has been set. Nothing creates a default template automatically, so with neither a bound template nor a default the copy is abandoned.</li>
+      <li><strong>Quote mint.</strong> SOL and USDC pairs are supported, each with its own amounts and thresholds. A pair in an unsupported quote mint is skipped unless a direct quote route can be synthesised and priced in SOL.</li>
+      <li><strong>Trigger amount.</strong> The monitored wallet's buy size must fall inside <code>min_follow_trigger_amount</code> … <code>max_follow_trigger_amount</code> for that quote mint.</li>
+      <li><strong>Pool size.</strong> The pool's quote-side size must fall inside <code>min_pool_size</code> … <code>max_pool_size</code>.</li>
+      <li><strong>Token age.</strong> The time since the token's create event was seen must be at least <code>token_age_min_minutes</code> and, when set, at most <code>token_age_max_minutes</code>. The names say minutes but the comparison is made against elapsed seconds, so the values behave as seconds. If no create event was seen for the mint, the age filter is skipped entirely.</li>
+      <li><strong>Duplicate-trade guard.</strong> A mint already traded for that triggering wallet is skipped, unless <code>repeat_trade_enable</code> is true.</li>
+    </ol>
+    <div class="note note-warn">
+      <span class="note-title">Two deliberate gaps</span>
+      <p>Bonding-curve migration buys (the <code>PostCompleteBuy</code> half of a curve-completion transaction) are skipped on purpose, because the event does not carry the new pool address. And the blacklist check is wired into the Pump.fun and Meteora DBC dispatch paths only; the Raydium and Pump AMM paths do not run it before copying a buy.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>Buy execution</h2>
+    <p>Each venue has its own buy and sell builder in <code>core/trader.go</code> (Meteora DBC lives in <code>core/meteora_dbc_buy.go</code> and <code>core/meteora_dbc_sell.go</code>), so instruction layouts and account lists are specific to the program rather than routed through a generic aggregator.</p>
+    <div class="table-scroll">
+      <table class="spec">
+        <caption>Buy and sell entry points per venue</caption>
+        <thead>
+          <tr><th scope="col">Venue</th><th scope="col">Buy</th><th scope="col">Sell</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Pump.fun bonding curve</th><td><code>Buy</code></td><td><code>Sell</code></td></tr>
+          <tr><th scope="row">Pump AMM / PumpSwap</th><td><code>PumpAmmBuy</code></td><td><code>AmmSell</code></td></tr>
+          <tr><th scope="row">Raydium V4</th><td><code>RaydiumV4Buy</code></td><td><code>RaydiumV4Sell</code></td></tr>
+          <tr><th scope="row">Raydium Launchpad</th><td><code>RaydiumLaunchpadBuy</code></td><td><code>RaydiumLaunchpadSell</code></td></tr>
+          <tr><th scope="row">Raydium CPMM</th><td><code>RaydiumCPMMBuy</code></td><td><code>RaydiumCPMMSell</code></td></tr>
+          <tr><th scope="row">Meteora DBC</th><td><code>core/meteora_dbc_buy.go</code></td><td><code>core/meteora_dbc_sell.go</code></td></tr>
+          <tr><th scope="row">Quote-route swaps</th><td colspan="2"><code>MultiHopSwap</code> handles depth-1 routes through an intermediate quote token</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3>What every transaction carries</h3>
+    <ul>
+      <li><strong>Nonce advance.</strong> An <code>AdvanceNonceAccount</code> instruction replaces the recent-blockhash dependency; the account is swapped for the leased one immediately before broadcast.</li>
+      <li><strong>Compute budget.</strong> A compute-unit limit instruction and a compute-unit price (priority fee) instruction. The limit comes from <code>compute_units</code> on most paths; the Raydium V4 buy path hardcodes 200,000 units, and multi-hop swaps raise the value to at least 400,000.</li>
+      <li><strong>Idempotent ATA.</strong> With <code>skip_ata_check: true</code> the associated token account is created with an idempotent instruction and no prior lookup. With the flag off, the account is fetched first and only created when missing.</li>
+      <li><strong>Slippage and tips.</strong> Buy and sell slippage come from the bound parameter template (falling back to the global <code>buy_slippage</code> / <code>sell_slippage</code>), and each submission provider adds its own tip transfer.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>Exit logic</h2>
+    <p>Exits are evaluated on every price update for a token the bot holds, and several independent mechanisms can each sell part or all of a position. Per-wallet rules and configuration examples are on the <a href="/en/strategies/">strategies page</a>.</p>
+    <div class="grid grid-3">
+      <div class="card">
+        <h3>Take-profit / stop-loss / hold time</h3>
+        <p class="muted">Per-wallet percentages and a hold-time deadline. The exit checker fires on take-profit or stop-loss; the hold-time deadline is stored on the trade record.</p>
+      </div>
+      <div class="card">
+        <h3>Multi-level sells</h3>
+        <p class="muted">Price-percentage levels, each selling a configured share, with a per-token map of levels already sold. The logic exists, but the sell worker sells the amount each trigger requests; see the strategies page for what that means in practice.</p>
+      </div>
+      <div class="card">
+        <h3>Batched ladder</h3>
+        <p class="muted">Configurable in <code>batch_sell_config</code>, defaulting to 5 batches at 1.2x, 1.5x, 2x, 3x and 5x. Configured but not wired: nothing in the running build constructs this strategy.</p>
+      </div>
+      <div class="card">
+        <h3>Delayed sell</h3>
+        <p class="muted">After our own buy is seen, a close-position message is published to a Redis channel with a delay taken from the bound template's <code>sell_delay_time</code>, then consumed by the sell worker. It does not depend on <code>sell_mode</code>.</p>
+      </div>
+      <div class="card">
+        <h3>Capital recovery</h3>
+        <p class="muted">Once the gain reaches <code>capital_recovery_percent</code>, enough tokens are sold to recover the principal and the rest is kept.</p>
+      </div>
+      <div class="card">
+        <h3>Profit-target monitor</h3>
+        <p class="muted">Watches for a target profit within a timeout, then exits partially or fully depending on <code>full_exit_on_timeout</code>.</p>
+      </div>
+      <div class="card">
+        <h3>Buy-activity monitor</h3>
+        <p class="muted">Pump.fun-focused: if no qualifying new buy arrives within the timeout, a configured percentage of the position is sold.</p>
+      </div>
+      <div class="card">
+        <h3>Dev sell</h3>
+        <p class="muted">With <code>dev_sell</code> enabled, a sell by the token creator on the Pump.fun curve closes the whole position.</p>
+      </div>
+      <div class="card">
+        <h3>Follow-sell</h3>
+        <p class="muted">When the monitored wallet sells, the bot sells the same proportion of its own initial buy amount, gated by the wallet's <code>follow_sell</code> flag.</p>
+      </div>
+    </div>
+    <div class="note note-warn">
+      <span class="note-title">Hold-time exits are not enforced by the current checker</span>
+      <p>The per-wallet <code>exit_time_sec</code> value is turned into a deadline on the trade record, but the exit checker evaluates capital recovery, take-profit and stop-loss only. Do not rely on hold time as the sole exit.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>Transaction submission</h2>
+    <p>A built transaction is broadcast to every enabled channel at the same time. The first channel to return a signature wins and the remaining goroutines are abandoned; the overall wait is capped at 30 seconds. If no channel is enabled the send fails with an explicit error rather than falling back silently.</p>
+    <div class="table-scroll">
+      <table class="spec">
+        <caption>Submission channels and their configuration blocks</caption>
+        <thead>
+          <tr><th scope="col">Channel</th><th scope="col">Config block</th><th scope="col">Notes</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Plain RPC</th><td><code>normal</code></td><td>Signed locally and sent through the configured Solana RPC client.</td></tr>
+          <tr><th scope="row">Jito</th><td><code>jito</code></td><td>Bundle submission through <code>jito-go-rpc</code>; the tip goes to a randomly chosen tip account.</td></tr>
+          <tr><th scope="row">NextBlock</th><td><code>nextblock</code></td><td>Requires <code>api_keys</code>.</td></tr>
+          <tr><th scope="row">Temporal</th><td><code>temporal</code></td><td>Requires <code>api_keys</code>.</td></tr>
+          <tr><th scope="row">bloXroute</th><td><code>bloXroute</code></td><td>Requires <code>api_keys</code>.</td></tr>
+          <tr><th scope="row">0slot</th><td><code>zeroslot</code></td><td>Requires <code>api_keys</code>.</td></tr>
+          <tr><th scope="row">BlockRazor</th><td><code>blockrazor</code></td><td>Requires <code>api_keys</code>; has a <code>mode</code> field and a <code>health_endpoint</code>.</td></tr>
+          <tr><th scope="row">Astralane</th><td><code>astralane</code></td><td>Requires <code>api_keys</code>.</td></tr>
+          <tr><th scope="row">Flashblock</th><td><code>flashblock</code></td><td>Requires <code>api_keys</code>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Every block has the same shape: <code>enable</code>, <code>sell_enable</code>, <code>buy_tip</code>, <code>sell_tip</code>, <code>mode</code>, <code>health_endpoint</code>, <code>rpc_url</code> and <code>api_keys</code>. Buy and sell are switched separately, so a channel can be used for entries only or exits only. The same values can be supplied as environment variables (<code>SWQOS_&lt;PROVIDER&gt;_{BUY_TIP,SELL_TIP,BUY_ENABLE,SELL_ENABLE,ENABLE,MODE,HEALTH_ENDPOINT,RPC_URL,API_KEYS}</code>), and a <code>.env</code> file is loaded at start-up.</p>
+    <p>Validation runs before start-up: tips must be non-negative and at most 1 SOL, an enabled provider must have an RPC URL, providers that need keys must have them, and at least one provider must be enabled. HTTP clients for the block engines are warmed up at start-up.</p>
+    <div class="note note-warn">
+      <span class="note-title">Replace the shipped provider keys</span>
+      <p>The environment defaults compiled into <code>swqos/env_config.go</code> contain real provider API keys, and the example <code>config/config.yaml</code> contains a private key and a gRPC token. Set your own values before running anything on mainnet.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>Durable nonce pool and blockhash cache</h2>
+    <p>Transactions do not depend on a recent blockhash. Instead each trade leases a durable nonce account from a pool built from <code>nonce_account_pubkeys</code> (or the single <code>nonce_account_pubkey</code>), and the lease is exclusive for the lifetime of the broadcast. The nonce value replaces the blockhash, and an <code>AdvanceNonceAccount</code> instruction is inserted or substituted in the instruction list just before sending.</p>
+    <ul>
+      <li>Nonce state is updated from the dedicated gRPC nonce stream, plus an RPC refresh loop every 350 ms.</li>
+      <li>A separate loop polls <code>GetLatestBlockhash</code> every 400 ms to keep a fallback blockhash and the rent-exemption estimate current.</li>
+      <li>Nonce waiters act as a trade gate, so concurrent trades queue for a free nonce instead of colliding.</li>
+      <li>Start-up validates the nonce and trade wallet state on chain; <code>skip_create_nonce_account</code> and the runtime files <code>authority_pubkey.txt</code> and <code>nonce_pubkey.txt</code> control account creation and persistence.</li>
+    </ul>
+    <p class="muted small">A periodic nonce refresh routine exists in the source but is disabled, with a TODO marking it for a later version.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>Web console</h2>
+    <p>The repository ships a Gin web server with a login page and a dashboard, served on <code>web_port</code> (3000 in the example config). Authentication is JWT HS256 — 24 hours, or 7 days with "remember me" — against bcrypt-hashed passwords in <code>users.json</code>, with the signing secret persisted to <code>jwt_secret.key</code> (mode 0600). A default admin account is created on first start when no users exist, taking its password from the <code>ADMIN_PASSWORD</code> environment variable — if that variable is unset, the account is created with an empty password, so set it before exposing the console.</p>
+    <div class="table-scroll">
+      <table class="spec">
+        <caption>Console API surface</caption>
+        <thead>
+          <tr><th scope="col">Area</th><th scope="col">Endpoints</th><th scope="col">What it does</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Auth</th><td><code>POST /api/auth/login</code>, <code>POST /api/auth/verify</code>, <code>POST /api/auth/change-password</code></td><td>Login, token check and password change.</td></tr>
+          <tr><th scope="row">Wallets</th><td><code>GET|POST /api/wallets</code>, <code>GET|PUT|DELETE /api/wallets/:address</code></td><td>Monitored wallet list and per-wallet settings, stored in Redis.</td></tr>
+          <tr><th scope="row">Private keys</th><td><code>POST /api/wallets/import-private-key</code>, <code>GET /api/wallets/private-keys</code>, <code>DELETE /api/wallets/private-key/:address</code></td><td>Import and manage trading keys for the copy wallet.</td></tr>
+          <tr><th scope="row">Parameter templates</th><td><code>GET|POST /api/param-schemes</code>, <code>GET|PUT|DELETE /api/param-schemes/:id</code>, <code>GET /api/param-schemes/default</code>, <code>POST /api/param-schemes/default/:id</code></td><td>Create, edit and select the default template; quote amounts are validated on save.</td></tr>
+          <tr><th scope="row">Blacklist</th><td><code>GET|POST /api/blacklist</code>, <code>POST /api/blacklist/batch</code>, <code>GET|PUT|DELETE /api/blacklist/:address</code>, <code>DELETE /api/blacklist</code></td><td>Address blacklist CRUD with batch import and a per-address enable flag.</td></tr>
+          <tr><th scope="row">Config</th><td><code>GET|POST /api/config</code></td><td>Reads the running config; writes persist only <code>sell_mode</code> and <code>multi_sell_levels</code>.</td></tr>
+          <tr><th scope="row">Trade switches</th><td><code>GET|POST /api/trade-settings</code></td><td>Reads and writes the venue enable flags.</td></tr>
+          <tr><th scope="row">Redis</th><td><code>GET|POST /api/redis-config</code></td><td>Redis database index and key prefix.</td></tr>
+          <tr><th scope="row">USDC ATA</th><td><code>GET|POST /api/usdc-ata</code></td><td>USDC associated token account settings.</td></tr>
+          <tr><th scope="row">Process</th><td><code>POST /api/restart-process</code></td><td>Runs <code>sudo supervisorctl restart all</code>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted small">The console has no two-factor authentication and no built-in HTTPS, and CORS is open to all origins with credentials allowed. Put it behind a reverse proxy and restrict who can reach it — see the <a href="/en/security/">security notes</a>.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>Operations</h2>
+    <div class="grid grid-2">
+      <div class="card">
+        <h3>Logging</h3>
+        <p class="muted">Logrus with levels <code>debug</code>, <code>info</code>, <code>warn</code>, <code>error</code> and <code>fatal</code>. Format is <code>text</code> (coloured, timestamp <code>2006-01-02 15:04:05.000</code>) or <code>json</code> (RFC3339Nano). Output goes to stdout, or to <code>logging.file</code> with the directory created automatically. Defaults are <code>info</code> and <code>text</code>.</p>
+      </div>
+      <div class="card">
+        <h3>Runtime status</h3>
+        <p class="muted">The stream manager exposes in-process snapshots — running state, connection status and ShredStream statistics — and the balance manager logs a refresh every 10 minutes. There is no metrics framework and no health HTTP endpoint.</p>
+      </div>
+      <div class="card">
+        <h3>Restart</h3>
+        <p class="muted">The console's restart endpoint shells out to <code>sudo supervisorctl restart all</code>, so supervisor must be installed and the service must run with the right privileges. No unit files are committed; the README ships a program snippet and an nginx reverse-proxy example.</p>
+      </div>
+      <div class="card">
+        <h3>State and queues</h3>
+        <p class="muted">Redis at <code>localhost:6379</code> is a hard dependency: wallets, blacklists, templates and delayed-sell messages all live there. The sell queues are size-1 channels with non-blocking sends, so a burst of sell requests can be dropped rather than queued.</p>
+      </div>
+    </div>
+    <div class="note note-warn">
+      <span class="note-title">The real scope of simulate_mode</span>
+      <p><code>simulate_mode</code> is documented as "build only, never submit", but the flag is checked in the Raydium V4 buy path only. Pump.fun, Pump AMM, Launchpad, CPMM and Meteora DBC buys, and every sell, are submitted for real — including with the shipped example config, where <code>simulate_mode</code> is <code>true</code>. Treat it as a Raydium V4 buy switch, not a global dry run.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>Key configuration keys</h2>
+    <p>All configuration lives in a single YAML file, by default <code>config/config.yaml</code>; the <code>-config</code> flag is the only command-line option. Apart from logging defaults and tip validation, fields have no built-in defaults — an omitted key is a zero value.</p>
+    <div class="table-scroll">
+      <table class="spec">
+        <caption>Selected keys from the configuration struct</caption>
+        <thead>
+          <tr><th scope="col">Key</th><th scope="col">Purpose</th><th scope="col">Notes</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row"><code>grpc_url</code>, <code>grpc_token</code></th><td>Yellowstone gRPC endpoint and access token.</td><td>Required; the token is sent as an <code>x-token</code> header.</td></tr>
+          <tr><th scope="row"><code>rpc_url</code></th><td>Solana mainnet RPC endpoint.</td><td>Used for blockhash, balances, nonce refresh and plain-RPC submission.</td></tr>
+          <tr><th scope="row"><code>private_key</code></th><td>Base58 trading wallet key.</td><td>Keep it out of version control.</td></tr>
+          <tr><th scope="row"><code>redis_db</code>, <code>redis_key_prefix</code></th><td>Redis database index and key prefix.</td><td>The address is hardcoded to <code>localhost:6379</code> with no password.</td></tr>
+          <tr><th scope="row"><code>trade_channel</code></th><td>Redis pub/sub channel for delayed sells.</td><td>Falls back to <code>flashtrade:trade</code> when unset.</td></tr>
+          <tr><th scope="row"><code>web_port</code></th><td>Port for the management console.</td><td>No code fallback; the example uses 3000.</td></tr>
+          <tr><th scope="row"><code>pump_trade_enable</code>, <code>pump_amm_trade_enable</code>, <code>raydium_trade_enable</code>, <code>launchpad_trade_enable</code>, <code>meteora_dbc_trade_enable</code></th><td>Per-venue trading switches.</td><td>There is no CPMM flag; CPMM follows <code>launchpad_trade_enable</code>.</td></tr>
+          <tr><th scope="row"><code>repeat_trade_enable</code></th><td>Allows more than one trade per token per triggering wallet.</td><td>Off by default in the example config.</td></tr>
+          <tr><th scope="row"><code>min_follow_trigger_amount</code>, <code>max_follow_trigger_amount</code>, <code>min_pool_size</code>, <code>max_pool_size</code></th><td>Global fallback trigger-amount and pool-size windows.</td><td>Per-quote-mint values in <code>quote_amounts</code> take precedence.</td></tr>
+          <tr><th scope="row"><code>quote_amounts</code></th><td>Per-quote-mint amounts and thresholds (SOL, USDC).</td><td>Validated on template save and at refresh.</td></tr>
+          <tr><th scope="row"><code>buy_slippage</code>, <code>sell_slippage</code>, <code>buy_priority_fee</code>, <code>sell_priority_fee</code>, <code>buy_tip_fee</code>, <code>sell_tip_fee</code></th><td>Global slippage, priority fee and tip values.</td><td>Per-wallet templates override them.</td></tr>
+          <tr><th scope="row"><code>compute_units</code></th><td>Compute-unit limit for built transactions.</td><td>Example value: 200000.</td></tr>
+          <tr><th scope="row"><code>skip_ata_check</code></th><td>Creates the ATA idempotently without a prior lookup.</td><td>Faster, one fewer RPC call.</td></tr>
+          <tr><th scope="row"><code>nonce_account_pubkey</code>, <code>nonce_account_pubkeys</code>, <code>skip_create_nonce_account</code></th><td>Durable nonce accounts and creation behaviour.</td><td>Multiple pubkeys form the lease pool.</td></tr>
+          <tr><th scope="row"><code>simulate_mode</code></th><td>Skips submission on the Raydium V4 buy path.</td><td>Not a global dry run.</td></tr>
+          <tr><th scope="row"><code>sell_mode</code>, <code>sell_delay_time</code>, <code>multi_sell_levels</code>, <code>batch_sell_config</code></th><td>Sell strategy selection and ladder definition.</td><td><code>sell_mode</code> and <code>multi_sell_levels</code> are editable from the console, but no live sell path reads them; the delayed exit uses the bound template's <code>sell_delay_time</code>.</td></tr>
+          <tr><th scope="row"><code>capital_recovery_percent</code></th><td>Gain at which principal is recovered.</td><td>0 disables it; the example uses 50.</td></tr>
+          <tr><th scope="row"><code>sell_interval_limit</code></th><td>Minimum gap between sells of the same token.</td><td>Code default 2 seconds; the example sets 3.</td></tr>
+          <tr><th scope="row"><code>dev_sell</code>, <code>dev_sell_tip</code>, <code>dev_sell_priority_fee</code></th><td>Follow the creator's exit on the Pump.fun curve.</td><td>Off by default.</td></tr>
+          <tr><th scope="row"><code>profit_target_monitor</code>, <code>buy_activity_monitor</code></th><td>Timed monitors with partial or full exit.</td><td>Both disabled in the example config.</td></tr>
+          <tr><th scope="row"><code>shred_stream</code>, <code>event_dedup</code></th><td>ShredStream source and signature de-duplication.</td><td>Only active when ShredStream is enabled.</td></tr>
+          <tr><th scope="row"><code>logging</code></th><td>Level, format and optional log file.</td><td>Defaults to <code>info</code> / <code>text</code>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted small">Deployment prerequisites and the full file layout are covered in the <a href="/en/deploy/">deployment docs</a>.</p>
+  </div>
+</section>
+
+{{faq}}
+
+<section class="section">
+  <div class="wrap">
+    <div class="cta">
+      <h2>See it running on your own server</h2>
+      <p class="muted">Set up Redis, an RPC endpoint and a Yellowstone gRPC endpoint, then work through the deployment docs — or ask on Telegram.</p>
+      <div class="cta-actions">
+        <a class="btn btn-primary" href="https://t.me/block0_eth" rel="noopener">Contact on Telegram</a>
+        <a class="btn btn-ghost" href="/en/deploy/">Deployment docs</a>
+      </div>
+    </div>
+  </div>
+</section>

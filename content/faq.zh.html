@@ -1,0 +1,102 @@
+<!--meta {
+  "title": "BeyondPump 常见问题（FAQ）",
+  "description": "关于 BeyondPump Solana 跟单机器人的常见问题：支持平台、私钥归属、部署前提、卖出触发条件、防重复跟单、模拟模式范围、不支持的能力，以及它与其他跟单工具的区别。",
+  "keywords": ["BeyondPump FAQ", "Solana 跟单机器人 常见问题", "跟单机器人 私钥", "跟单 止盈止损", "Pump.fun 跟单"],
+  "nav_label": "FAQ",
+  "faq_title": null,
+  "faq": [
+    {
+      "q": "BeyondPump 是什么？",
+      "a": "自托管的 Solana 跟单交易机器人（当前版本 V7.1.1，Go 编写）。它通过 Yellowstone gRPC 订阅链上交易，识别你指定钱包的买入与卖出，并按每个钱包独立配置的参数自动复制交易。"
+    },
+    {
+      "q": "支持哪些交易平台？",
+      "a": "可跟买与跟卖：Pump.fun 内盘、Pump AMM（PumpSwap）、Raydium V4、Raydium Launchpad、Raydium CPMM、Meteora DBC。Photon、OKX router 与 OpenBook 市场账户只订阅用于事件识别与过滤，不直接下单。"
+    },
+    {
+      "q": "支持 Meteora DLMM 或 Jupiter 聚合吗？",
+      "a": "不支持。仓库里有 DLMM 的生成代码，但没有任何交易路径引用它；Jupiter 只有程序常量，没有执行路径。"
+    },
+    {
+      "q": "私钥和资金由谁保管？",
+      "a": "由你保管。交易钱包私钥写在你服务器上的 config/config.yaml，各提交通道 API key 在本地配置或环境变量中；BeyondPump 不提供托管服务。"
+    },
+    {
+      "q": "部署需要准备什么？",
+      "a": "一台 Linux 服务器、Redis（地址固定为 localhost:6379，硬依赖）、Solana 主网 RPC、Yellowstone gRPC 端点与 token、交易钱包私钥。构建需要 Go 1.24.1 以上。"
+    },
+    {
+      "q": "卖出由什么触发？",
+      "a": "止盈、止损、最长持仓时间三者任一触发即卖出。可叠加多档位卖出、延迟卖出、本金抽回、盈利目标监控与买单活跃度监控；批量阶梯卖出配置存在，但未接入任何实盘卖出路径。"
+    },
+    {
+      "q": "如何防止同一个代币被重复跟单？",
+      "a": "同一代币对每个触发钱包只跟一次，每次买入前检查已交易记录。把 repeat_trade_enable 设为 true 可以放开。"
+    },
+    {
+      "q": "参数模板里能设置止盈止损吗？",
+      "a": "不能。运行时的 ParamScheme 结构里，最大/最小买入金额、卖出比例、止损与止盈字段是注释掉的。止盈、止损与最长持仓时间在每个监控钱包的设置里（WalletSettings），与模板分开。"
+    },
+    {
+      "q": "代币年龄过滤按分钟还是按秒？",
+      "a": "配置项名为 token_age_min_minutes 与 token_age_max_minutes，但实现把代币年龄（秒）与这两个值直接比较，所以实际生效的窗口以秒计。"
+    },
+    {
+      "q": "跟卖是按什么比例？",
+      "a": "按被监控钱包的累计买入金额计算比例卖出，是否跟卖由该钱包的 IsFollowSell 开关决定。"
+    },
+    {
+      "q": "支持哪些报价币？",
+      "a": "SOL 与 USDC。触发金额、池子大小与买入金额可以按报价币分别配置。"
+    },
+    {
+      "q": "交易是怎么提交的？",
+      "a": "构造交易时使用 durable nonce 账户与计算单元、优先费指令，然后并行提交到 9 条通道（普通 RPC、Jito、NextBlock、Temporal、bloXroute、0slot、BlockRazor、Astralane、Flashblock），先确认者胜出；买卖可以分别开关。"
+    },
+    {
+      "q": "有模拟模式吗？",
+      "a": "有 simulate_mode 配置项，但当前只在 Raydium V4 买入路径生效，其他场所仍会真实下单。请用小额资金验证策略。"
+    },
+    {
+      "q": "有没有仓位上限、每日亏损上限或代币安全检查？",
+      "a": "没有。代码里没有仓位规模上限、单日亏损上限、总敞口限制，也没有 mint / freeze 权限与流动性锁定检查。这些需要你在资金层面自行控制。"
+    },
+    {
+      "q": "有 Telegram 告警或监控面板吗？",
+      "a": "没有。程序只有日志输出（logrus，可选 text 或 json），没有指标接口、健康检查接口，也没有 Telegram 或 webhook 推送。"
+    },
+    {
+      "q": "如何添加监控钱包与参数？",
+      "a": "在 Web 后台（默认端口 3000）管理钱包、参数模板与黑名单，或直接写入 Redis。参数模板可绑定到单个钱包，也可设置默认模板。"
+    },
+    {
+      "q": "ShredStream 是必须的吗？",
+      "a": "不是，默认关闭。开启后只覆盖 Pump.fun 内盘，与 gRPC 双通道运行，异常时自动回退到 gRPC，并按交易签名做 LRU 事件去重。"
+    },
+    {
+      "q": "跟单延迟是多少？",
+      "a": "我们不公布延迟数字：数据源为 processed commitment 的 gRPC 流，提交侧为多通道并行，但没有随附基准测试。实际表现取决于你的 gRPC 节点、网络与所选通道。"
+    }
+  ]
+} -->
+<section class="section">
+  <div class="wrap">
+    <h1>常见问题</h1>
+    <p class="lead">下面每一条答案都能在源码里找到对应实现；不支持的能力也直接写明，方便你在选型时核对。</p>
+  </div>
+</section>
+
+{{faq}}
+
+<section class="section">
+  <div class="wrap">
+    <div class="cta">
+      <h2>还有别的问题？</h2>
+      <p class="muted">Telegram 上可以直接问实现细节、部署与参数配置。</p>
+      <div class="cta-actions">
+        <a class="btn btn-primary" href="https://t.me/block0_eth" rel="noopener">Telegram 联系</a>
+        <a class="btn btn-ghost" href="/deploy/">部署文档</a>
+      </div>
+    </div>
+  </div>
+</section>
