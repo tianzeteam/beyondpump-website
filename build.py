@@ -5,7 +5,7 @@ Stdlib only. One command rebuilds everything that must stay in sync:
 HTML pages, canonical/hreflang tags, JSON-LD, sitemap.xml, robots.txt,
 llms.txt, llms-full.txt, Atom feeds and product.json.
 
-    python3 website/build.py
+    python3 build.py
 
 Source layout
     site.json              brand, URL, nav, product facts (single source of truth)

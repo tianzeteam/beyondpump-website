@@ -1,16 +1,16 @@
 # BeyondPump marketing site
 
-Static, bilingual (zh-Hans / en) site for the copy-trade bot in this repository.
+Static, bilingual (zh-Hans / en) marketing site for BeyondPump (independent project).
 No framework, no runtime dependencies: `build.py` is stdlib Python.
 
 ## Build
 
 ```bash
-python3 website/build.py     # writes website/dist/
-python3 website/check.py     # links, JSON-LD, sitemap, hreflang, machine files
+python3 build.py     # writes dist/
+python3 check.py     # links, JSON-LD, sitemap, hreflang, machine files
 ```
 
-Deploy by uploading `website/dist/` to any static host or to a Vercel/Netlify
+Deploy by uploading `dist/` to any static host or to a Vercel/Netlify
 project. `dist/` is generated and gitignored; never edit it by hand.
 
 ## Layout
@@ -51,7 +51,7 @@ feeds, `llms*.txt` and `product.json` all follow it.
 1. Create `content/<key>.zh.html` and `content/<key>.en.html` with front matter.
 2. Add `{"key": "<key>", "label": "…"}` to both `nav` arrays in `site.json`
    (skip this for blog posts).
-3. `python3 website/build.py && python3 website/check.py`.
+3. `python3 build.py && python3 check.py`.
 
 ## Content rules
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Post-build checks for the BeyondPump site.
 
-    python3 website/build.py && python3 website/check.py
+    python3 build.py && python3 check.py
 
 Fails (exit 1) on broken internal links, unparseable JSON-LD, sitemap entries
 without a file, pages missing canonical/description/h1, or local assets that
