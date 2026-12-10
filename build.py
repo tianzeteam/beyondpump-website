@@ -20,15 +20,19 @@ from __future__ import annotations
 import datetime as dt
 import html
 import json
+import os
 import pathlib
 import re
 import shutil
 import sys
+from urllib.parse import urlsplit
+from urllib.parse import urlsplit
 
 ROOT = pathlib.Path(__file__).resolve().parent
 DIST = ROOT / "dist"
 SITE = json.loads((ROOT / "site.json").read_text("utf-8"))
-BASE = SITE["url"].rstrip("/")
+BASE = os.environ.get("BP_BASE_URL", SITE["url"]).rstrip("/")
+BASE_PATH = urlsplit(BASE).path.rstrip("/")  # "" when deployed at the domain root
 LANGS = SITE["languages"]
 TODAY = dt.date.today().isoformat()
 
@@ -110,6 +114,13 @@ def load_pages() -> dict[tuple[str, str], Page]:
         pages[(key, lang)] = Page(key, group, lang, meta, raw[m.end():], src)
     return pages
 
+
+
+def localize(markup: str) -> str:
+    """Rewrite root-relative URLs to include BASE_PATH (GitHub Pages style deploys)."""
+    if not BASE_PATH:
+        return markup
+    return re.sub(r'((?:href|src|action)=")/(?!/)', rf"\1{BASE_PATH}/", markup)
 
 def fill(template: str, values: dict[str, str]) -> str:
     return TOKEN_RE.sub(lambda m: values.get(m.group(1), m.group(0)), template)
@@ -570,10 +581,13 @@ def main() -> None:
         shutil.rmtree(DIST)
     DIST.mkdir(parents=True)
     shutil.copytree(ROOT / "static", DIST / "static")
+    if BASE_PATH:
+        manifest = DIST / "static" / "manifest.webmanifest"
+        manifest.write_text(localize(manifest.read_text("utf-8")), "utf-8")
 
     for page in pages.values():
         page.out.parent.mkdir(parents=True, exist_ok=True)
-        page.out.write_text(render_page(page, pages, template), "utf-8")
+        page.out.write_text(localize(render_page(page, pages, template)), "utf-8")
 
     (DIST / "sitemap.xml").write_text(sitemap(pages), "utf-8")
     (DIST / "robots.txt").write_text(robots(), "utf-8")
