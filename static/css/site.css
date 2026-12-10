@@ -194,6 +194,10 @@ main > .post-body { max-width: var(--wrap); margin: 0 auto; padding: 3.5rem 1.25
 .footer-bottom { margin-top: 2rem; padding-top: 1.2rem; border-top: 1px solid var(--border); }
 .footer-bottom p { margin: 0; font-size: .85rem; }
 
+@media (min-width: 721px) {
+  table.spec tbody th[scope="row"] { white-space: nowrap; }
+}
+
 @media (max-width: 720px) {
   .hero { padding: 3rem 0 2.5rem; }
   .section { padding: 2.8rem 0; }

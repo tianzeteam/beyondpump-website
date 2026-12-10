@@ -1,13 +1,13 @@
 <!--meta {
-  "title": "BeyondPump 博客：Solana 跟单与交易基础设施",
-  "description": "BeyondPump 技术文章：Solana 跟单原理、Yellowstone gRPC、多级卖出策略、参数模板、风控与安全、ShredStream 集成，以及多通道提交与 durable nonce。全部基于实际代码实现。",
-  "keywords": ["Solana 跟单 教程", "Yellowstone gRPC 教程", "多级止盈", "参数模板", "ShredStream", "SWQOS", "durable nonce"],
-  "nav_label": "博客"
+  "title": "交易洞察 — 跟单钱包筛选与策略执行",
+  "description": "BeyondPump 的交易洞察：如何挑选值得跟的钱包、退出方式怎么组合、跟单亏损的常见原因，以及从试跑到放大的上线顺序。面向实际操作的商业视角。",
+  "keywords": ["跟单钱包筛选", "跟单策略", "跟单亏损原因", "退出策略", "跟单上线"],
+  "nav_label": "洞察"
 } -->
 <section class="section">
   <div class="wrap">
-    <h1>技术文章</h1>
-    <p class="lead">每篇文章都写实现层面能验证的内容：数据源怎么订阅、事件怎么解析、参数怎么落到配置里、哪些边界情况要留意。</p>
+    <h1>交易洞察</h1>
+    <p class="lead">不聊术语，聊决策：跟谁、跟多少、什么时候走、什么时候停。每篇都来自实盘交付中反复出现的问题。</p>
     {{post_list}}
   </div>
 </section>
@@ -15,11 +15,11 @@
 <section class="section">
   <div class="wrap">
     <div class="cta">
-      <h2>想看具体实现？</h2>
-      <p class="muted">部署文档里有完整配置项，后台可以直接管理钱包、模板与黑名单。</p>
+      <h2>想把这些用在你自己的钱包上？</h2>
+      <p class="muted">把钱包清单和资金规模发过来，我们给一套具体配置。</p>
       <div class="cta-actions">
-        <a class="btn btn-primary" href="https://t.me/block0_eth" rel="noopener">Telegram 联系</a>
-        <a class="btn btn-ghost" href="/deploy/">部署文档</a>
+        <a class="btn btn-primary" href="https://t.me/block0_eth" rel="noopener">预约演示</a>
+        <a class="btn btn-ghost" href="/strategies/">跟单策略</a>
       </div>
     </div>
   </div>

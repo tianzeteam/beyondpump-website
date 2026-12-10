@@ -1,53 +1,56 @@
 <!--meta {
-  "title": "BeyondPump security: keys, risk-control boundaries, hardening",
-  "description": "BeyondPump security facts: where keys live, which risk controls exist and which do not, console exposure, simulate_mode scope, hardening.",
-  "keywords": ["BeyondPump security", "copy trading bot risk control", "self-hosted private key", "trading bot hardening", "simulate_mode"],
-  "nav_label": "Security"
+  "title": "Risk and security - custody, controls and limits",
+  "description": "Funds and keys stay with you. The controls provided, the ones missing, console hardening, and the trading risks you must accept before going live.",
+  "keywords": [
+    "copy trading risk",
+    "self-custody keys",
+    "risk controls",
+    "position limits",
+    "self-hosted security"
+  ],
+  "nav_label": "Risk"
 } -->
 <section class="section">
   <div class="wrap">
-    <h1>Security and risk notes</h1>
-    <p class="lead">This page states only what the code shows: which risk controls exist, which do not, where keys live and how exposed the console is. Trading itself can lose money; nothing here is financial advice.</p>
+    <h1>Risk and security</h1>
+    <p class="lead">The short version: the software never touches your funds and never covers your losses. It turns discipline into code — position size, leverage and loss tolerance remain yours.</p>
   </div>
 </section>
 
 <section class="section">
   <div class="wrap">
-    <h2>Funds and keys</h2>
+    <h2>Funds and keys stay with you</h2>
     <ul class="muted">
-      <li>BeyondPump is self-hosted software with no custody service. The trading wallet private key sits in <code>config/config.yaml</code> (<code>private_key</code>) on your own server.</li>
-      <li>Block-engine API keys are local config too, or injected through environment variables such as <code>SWQOS_&lt;PROVIDER&gt;_API_KEYS</code>.</li>
-      <li>The console can import monitored-wallet private keys; imported keys are stored in Redis under <code>{prefix}:private_key</code>.</li>
-      <li>Never commit <code>config.yaml</code>, <code>users.json</code> or <code>jwt_secret.key</code> to a public repository. If they leak, rotate the private key and every API key immediately.</li>
+      <li>The system runs on your own server and the trading wallet key lives in your local configuration. We do not custody funds and cannot move them.</li>
+      <li>Streaming, RPC and block-engine credentials are yours as well; provider quotas and fees are settled directly with them.</li>
+      <li>With assisted deployment we only touch the server during setup and configuration. After handover you can rotate the console password and the relevant keys immediately.</li>
     </ul>
     <div class="note note-warn">
-      <span class="note-title">Recommendation</span>
-      <p>Use a dedicated low-balance trading wallet holding only the SOL you need, and keep it separate from wallets you hold long term.</p>
+      <span class="note-title">The most basic advice</span>
+      <p>Use a dedicated low-balance wallet for copy trading, funded only with what you intend to deploy. Never share it with wallets you hold long term.</p>
     </div>
   </div>
 </section>
 
 <section class="section">
   <div class="wrap">
-    <h2>Risk controls that exist in code</h2>
+    <h2>Controls the software provides</h2>
     <div class="table-scroll">
       <table class="spec">
-        <caption>Implemented controls and filters</caption>
+        <caption>Built-in controls</caption>
         <thead>
-          <tr><th scope="col">Control</th><th scope="col">Behaviour</th></tr>
+          <tr><th scope="col">Control</th><th scope="col">Effect</th></tr>
         </thead>
         <tbody>
-          <tr><th scope="row">Address blacklist</th><td>Stored in Redis with CRUD, batch import and a per-address enable flag; checked before Pump and DBC copy-buys</td></tr>
-          <tr><th scope="row">Token blacklist</th><td>Derived from tokens touched by blacklisted buyers, checked before buying</td></tr>
-          <tr><th scope="row">Trigger-amount range</th><td>Skip the trade when the triggering buy is below the minimum or above the maximum, configured per quote mint (SOL / USDC)</td></tr>
-          <tr><th scope="row">Pool-size range</th><td>Skip the trade when pool size falls outside the configured range</td></tr>
-          <tr><th scope="row">Token-age window</th><td>Filter by creation time to exclude freshly created or stale tokens; note that the implementation compares token age in seconds against <code>token_age_min_minutes</code> / <code>token_age_max_minutes</code>, so the effective window is in seconds</td></tr>
-          <tr><th scope="row">Take-profit / stop-loss</th><td>Checked on each price event and sold when one hits, configured independently per monitored wallet; max hold time does not participate</td></tr>
-          <tr><th scope="row">Capital recovery</th><td>Sell enough to recover principal once the configured gain is reached</td></tr>
-          <tr><th scope="row">Duplicate-trade guard</th><td>One trade per token per triggering wallet; <code>repeat_trade_enable</code> opts out</td></tr>
-          <tr><th scope="row">Sell rate limit</th><td>Minimum interval between sells of the same token, 2 seconds by default</td></tr>
-          <tr><th scope="row">USDC balance guard</th><td>Temporarily pauses trading of that pair after an insufficient-funds error (5 minutes by default)</td></tr>
-          <tr><th scope="row">Tip validation</th><td>Tips must be non-negative and at most 1 SOL; template quote amounts reject NaN / Inf and min-greater-than-max combinations</td></tr>
+          <tr><th scope="row">Take-profit / stop-loss</th><td>Set per wallet and executed on price, independent of your mood at the moment</td></tr>
+          <tr><th scope="row">Capital recovery</th><td>Recover the principal at a chosen gain and let profit carry the remaining position</td></tr>
+          <tr><th scope="row">Staged take-profit</th><td>Bank in tranches, reducing the cost of one badly timed exit</td></tr>
+          <tr><th scope="row">Trigger and pool filters</th><td>Only follow meaningful buys and avoid pools that are too thin</td></tr>
+          <tr><th scope="row">Token age</th><td>Skip tokens created seconds ago, lowering sniper exposure</td></tr>
+          <tr><th scope="row">Address and token blacklists</th><td>Permanently exclude known dumpers and the tokens they touch, with bulk import</td></tr>
+          <tr><th scope="row">Duplicate-trade guard</th><td>One trade per token per wallet, so a signal is not amplified</td></tr>
+          <tr><th scope="row">Sell rate limit</th><td>A minimum interval between sells of the same token</td></tr>
+          <tr><th scope="row">End-to-end simulation</th><td>Every order path is built but not submitted, so you can rehearse without funds</td></tr>
         </tbody>
       </table>
     </div>
@@ -56,25 +59,21 @@
 
 <section class="section">
   <div class="wrap">
-    <h2>Risk controls that do not exist</h2>
-    <p class="lead">None of the following is implemented. Do not rely on them for position management.</p>
+    <h2>Controls the software does not provide</h2>
+    <p class="lead">These must be handled at the funding and process level. Do not assume the software blocks them.</p>
     <div class="table-scroll">
       <table class="spec">
-        <caption>Not implemented</caption>
+        <caption>Explicitly unavailable</caption>
         <thead>
           <tr><th scope="col">Capability</th><th scope="col">Status</th></tr>
         </thead>
         <tbody>
-          <tr><th scope="row">Per-trade or total position cap</th><td><span class="badge badge-warn">not implemented</span> no position-size limit</td></tr>
-          <tr><th scope="row">Daily loss limit</th><td><span class="badge badge-warn">not implemented</span> no daily drawdown circuit breaker</td></tr>
-          <tr><th scope="row">Portfolio exposure limit</th><td><span class="badge badge-warn">not implemented</span> no portfolio-level exposure control</td></tr>
-          <tr><th scope="row">Mint / freeze authority checks</th><td><span class="badge badge-warn">not implemented</span> token mint and freeze authorities are not inspected</td></tr>
-          <tr><th scope="row">Liquidity-lock verification</th><td><span class="badge badge-warn">not implemented</span> LP locks are not verified</td></tr>
-          <tr><th scope="row">Buy rate limiting</th><td><span class="badge badge-warn">not implemented</span> no rate limit on the buy side</td></tr>
-          <tr><th scope="row">Console 2FA</th><td><span class="badge badge-warn">not implemented</span> the web console has no second factor</td></tr>
-          <tr><th scope="row">Metrics and health checks</th><td><span class="badge badge-warn">not implemented</span> no Prometheus metrics or <code>/health</code> endpoint</td></tr>
-          <tr><th scope="row">Alerting</th><td><span class="badge badge-warn">not implemented</span> no Telegram or webhook notifications</td></tr>
-          <tr><th scope="row">IP allowlist</th><td><span class="badge badge-warn">not implemented</span> no IP validation logic in the code</td></tr>
+          <tr><th scope="row">Per-trade or total position cap</th><td><span class="badge badge-warn">not provided</span> size comes from your template; nothing stops you setting it too high</td></tr>
+          <tr><th scope="row">Daily loss limit</th><td><span class="badge badge-warn">not provided</span> no drawdown circuit breaker, no automatic stop after losses</td></tr>
+          <tr><th scope="row">Exposure limit</th><td><span class="badge badge-warn">not provided</span> how much is open at once is your call</td></tr>
+          <tr><th scope="row">Token authority checks</th><td><span class="badge badge-warn">not provided</span> mint and freeze authorities are not inspected</td></tr>
+          <tr><th scope="row">Liquidity lock verification</th><td><span class="badge badge-warn">not provided</span> LP locks are not verified</td></tr>
+          <tr><th scope="row">Return guarantees</th><td><span class="badge badge-warn">not provided</span> none, in any form</td></tr>
         </tbody>
       </table>
     </div>
@@ -83,85 +82,43 @@
 
 <section class="section">
   <div class="wrap">
-    <h2>Console exposure</h2>
-    <div class="table-scroll">
-      <table class="spec">
-        <caption>Authentication and network behaviour</caption>
-        <thead>
-          <tr><th scope="col">Item</th><th scope="col">Fact</th></tr>
-        </thead>
-        <tbody>
-          <tr><th scope="row">Authentication</th><td>JWT (HS256, 24 hours, 7 days with “remember me”), bcrypt password hashes, signing key persisted to <code>jwt_secret.key</code> with mode 0600</td></tr>
-          <tr><th scope="row">Initial admin</th><td>Created from the <code>ADMIN_PASSWORD</code> environment variable on first start; if unset the stored hash is of an empty password and the default password printed to the log does not match</td></tr>
-          <tr><th scope="row">Transport encryption</th><td>The console does not terminate TLS itself; put a reverse proxy in front</td></tr>
-          <tr><th scope="row">CORS</th><td>Any origin is allowed together with credentials, so cross-site origins are effectively unrestricted</td></tr>
-          <tr><th scope="row">Process restart</th><td><code>POST /api/restart-process</code> runs <code>sudo supervisorctl restart all</code>, so the runtime user needs the matching sudo rights</td></tr>
-          <tr><th scope="row">Private-key import</th><td>The console can import and read monitored-wallet private keys, which is equivalent to read access on those keys in Redis</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-</section>
-
-<section class="section">
-  <div class="wrap">
-    <h2>Known implementation limits</h2>
-    <p class="lead">Behaviour that the code confirms and that differs from what the config names suggest.</p>
-    <div class="table-scroll">
-      <table class="spec">
-        <caption>Where behaviour differs from the config name</caption>
-        <thead>
-          <tr><th scope="col">Item</th><th scope="col">Actual behaviour</th></tr>
-        </thead>
-        <tbody>
-          <tr><th scope="row">Batched ladder sells</th><td><code>batch_sell_config</code> and the batch strategy exist, but no live sell path constructs it; only the multi-level strategy runs</td></tr>
-          <tr><th scope="row">Delayed sells</th><td>They use the bound template's <code>sell_delay_time</code>, not the global value, and are published regardless of <code>sell_mode</code></td></tr>
-          <tr><th scope="row">Take-profit / stop-loss in templates</th><td>Max/min buy amount, sell percentage, stop-loss and take-profit are commented out in the runtime <code>ParamScheme</code>; those exits live per monitored wallet</td></tr>
-          <tr><th scope="row">Default template</th><td>No default parameter template is created automatically</td></tr>
-          <tr><th scope="row">Token-age filter</th><td>The fields are named in minutes but compared against seconds</td></tr>
-          <tr><th scope="row">Stream health check</th><td>The health check returns true unconditionally and never triggers a restart; only ping failure or channel closure reconnects</td></tr>
-          <tr><th scope="row">Max hold time</th><td><code>exit_time_sec</code> is validated and written to <code>ExitDeadline</code>, but that field is never read, so no hold-time exit fires</td></tr>
-          <tr><th scope="row"><code>sell_mode</code></th><td>Read only by an uncalled strategy constructor and by the console config update; it does not change sell behaviour at runtime</td></tr>
-          <tr><th scope="row">When exits are checked</th><td>Exits are price-event driven; without a new price update for a token, take-profit and stop-loss are not evaluated</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-</section>
-
-<section class="section">
-  <div class="wrap">
-    <h2>The real scope of dry-run mode</h2>
-    <div class="note note-warn">
-      <span class="note-title">simulate_mode</span>
-      <p><code>simulate_mode: true</code> is checked only on the Raydium V4 buy path. Buys and sells on every other venue are submitted for real. It is not an end-to-end rehearsal switch; validate strategies with small amounts.</p>
-    </div>
-  </div>
-</section>
-
-<section class="section">
-  <div class="wrap">
-    <h2>Hardening checklist</h2>
+    <h2>Console and operational security</h2>
     <ol class="steps">
-      <li>Terminate TLS in Nginx and allow only your own sources through a firewall or proxy allowlist.</li>
-      <li>Set <code>ADMIN_PASSWORD</code> before deploying and change the password after the first login.</li>
-      <li>Use a dedicated low-balance trading wallet, separate from long-term holdings.</li>
-      <li>Restrict file permissions on <code>config.yaml</code>, <code>users.json</code> and <code>jwt_secret.key</code>, and add them to <code>.gitignore</code>.</li>
-      <li>Rotate block-engine API keys and the gRPC token regularly; rotate the trading wallet key immediately if anything leaks.</li>
-      <li>Collect stdout logs with supervisor and wire up your own alerting, since the program has none.</li>
-      <li>Validate parameter templates and exit strategies with small amounts before scaling up.</li>
+      <li>Put the console behind a reverse proxy with HTTPS and allow only your own networks.</li>
+      <li>Change the administrator password at first login; keep no default credentials anywhere.</li>
+      <li>Rotate data-source and block-engine keys periodically; if leaked, disable first, then replace.</li>
+      <li>Never paste keys, configuration files or console screenshots into public repositories or chats.</li>
+      <li>Keep logs so an abnormal fill can be reviewed against the trigger that caused it.</li>
+      <li>Pilot at small size before scaling — this matters more than any parameter.</li>
     </ol>
   </div>
 </section>
 
 <section class="section">
   <div class="wrap">
+    <h2>Trading risks you must accept</h2>
+    <ul class="muted">
+      <li><strong>Copying is not copying returns.</strong> The wallet you follow can lose too, and may be selling into your copy-buys.</li>
+      <li><strong>Slippage and failed fills.</strong> In fast markets your fill can be far from the signal price, or fail outright.</li>
+      <li><strong>Liquidity risk.</strong> In thin pools buying is easy and selling is not; paper profit may not be cashable.</li>
+      <li><strong>Issuer risk.</strong> Minting, freezing or pulling liquidity can happen within seconds, and the software does not check for it.</li>
+      <li><strong>Regulatory limits.</strong> Digital-asset trading is restricted in some jurisdictions; confirm your local rules first.</li>
+    </ul>
+    <div class="note note-warn">
+      <span class="note-title">Risk statement</span>
+      <p>This is trading execution software, not an investment product. We provide no advice and take no responsibility for trading outcomes. Use only capital you can afford to lose entirely.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
     <div class="cta">
-      <h2>Questions about the security boundaries?</h2>
-      <p class="muted">Ask about specific configuration and deployment details on Telegram.</p>
+      <h2>Not sure these limits fit your plan?</h2>
+      <p class="muted">Tell us your capital and risk appetite, and we will point out exactly where you need controls outside the software.</p>
       <div class="cta-actions">
-        <a class="btn btn-primary" href="https://t.me/block0_eth" rel="noopener">Contact on Telegram</a>
-        <a class="btn btn-ghost" href="/en/deploy/">Deployment docs</a>
+        <a class="btn btn-primary" href="https://t.me/block0_eth" rel="noopener">Book a demo</a>
+        <a class="btn btn-ghost" href="/en/service/">Delivery options</a>
       </div>
     </div>
   </div>

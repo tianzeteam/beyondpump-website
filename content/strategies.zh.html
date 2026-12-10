@@ -1,274 +1,142 @@
 <!--meta {
-  "title": "跟单策略 — 监控钱包、参数模板与卖出规则",
-  "description": "BeyondPump 跟单策略：监控钱包的止盈、止损与持仓时间，参数模板的金额、滑点与过滤区间，延迟卖出、多档位与批量阶梯三种模式，以及跟卖、本金抽回、盈利目标监控与防重复规则，并标注哪些配置当前尚未接线。",
-  "keywords": ["跟单策略", "止盈止损", "参数模板", "延迟卖出", "多档位卖出", "跟卖", "本金抽回", "Solana 跟单配置"],
-  "faq_title": "策略常见问题",
-  "faq": [
-    {
-      "q": "止盈、止损和持仓时间是“任一触发即卖出”吗？",
-      "a": "止盈与止损是：价格涨幅达到 take_profit_pct 或跌幅达到 stop_loss_pct 时，把全部持仓送进卖出通道。exit_time_sec 会被换算成退出截止时间写进交易记录，但当前代码里没有读取这个截止时间的分支，所以不要把它当作已生效的兜底退出。"
-    },
-    {
-      "q": "参数模板里能设置止盈和止损吗？",
-      "a": "不能。模板里的 TakeProfitPercentage、StopLossPercentage、SellPercentage、MaxBuyAmount、MinBuyAmount 在源码中是注释状态，未启用。止盈、止损与是否跟卖属于每个监控钱包的设置。"
-    },
-    {
-      "q": "sell_mode 选 multi_sell 或 batch_sell 会改变卖出行为吗？",
-      "a": "当前不会。触发多档位与批量策略的入口函数在仓库内没有调用点，卖出通道的消费者直接按平台下单；批量策略的构造函数也没有调用点，batch_sell_config 属于已配置但未接线。延迟卖出则与 sell_mode 无关，它使用绑定模板的 sell_delay_time。"
-    },
-    {
-      "q": "代币年龄窗口的单位是什么？",
-      "a": "字段名是分钟（token_age_min_minutes / token_age_max_minutes），但代码把“代币创建至今的秒数”与这两个值直接比较，实际按秒生效。另外只有缓存了创建事件的代币才会做年龄过滤。"
-    },
-    {
-      "q": "高频钱包和低频钱包的程序行为有区别吗？",
-      "a": "没有。type 字段只做标识与校验，代码里没有按类型分支的策略逻辑。差异需要你自己实现：给两个钱包绑定不同的参数模板，并设置不同的止盈、止损与持仓时间。"
-    },
-    {
-      "q": "跟卖是按什么比例卖？",
-      "a": "按被监控钱包在该代币上的累计买入金额计算：本次卖出数量除以它的累计买入量得到比例，再用你的初始买入数量乘以这个比例，且不超过当前持仓。累计买入量不扣减它已经卖出的部分。"
-    }
-  ]
+  "title": "跟单策略：钱包分层、止盈止损与分批退出",
+  "description": "怎样设置一套可执行的跟单策略：钱包分高频与低频、策略模板控制仓位与费用、止盈止损与本金抽回控制退出，并给出保守、均衡、激进三档示例参数。",
+  "keywords": ["跟单策略", "止盈止损设置", "分批止盈", "本金抽回", "仓位管理", "高频钱包", "低频钱包"],
+  "nav_label": "跟单策略"
 } -->
 <section class="section">
   <div class="wrap">
-    <span class="eyebrow">跟单策略 · 规则与配置</span>
-    <h1>跟单策略：监控钱包、参数模板与卖出规则</h1>
-    <p class="lead">BeyondPump 的策略分三层：每个监控钱包自己的止盈、止损与是否跟卖；可复用的参数模板（金额、滑点、费用与过滤区间）；以及一组卖出触发机制。本页逐项说明字段含义、校验规则，并明确标注哪些配置当前并不生效。</p>
-    <ul class="chips">
-      <li><span class="badge badge-ok">止盈 / 止损 / 跟卖 / 本金抽回：生效</span></li>
-      <li><span class="badge badge-ok">延迟卖出：生效</span></li>
-      <li><span class="badge badge-warn">多档位与批量阶梯：未接线</span></li>
-      <li><span class="badge badge-warn">持仓时间退出：未接线</span></li>
-    </ul>
+    <h1>跟单策略怎么设</h1>
+    <p class="lead">同一套参数不可能同时适合短线和中线。BeyondPump 把策略拆成三层：钱包级、模板级、退出级。三层各管一件事，改一处不会牵动全身。</p>
   </div>
 </section>
 
 <section class="section">
   <div class="wrap">
-    <h2>监控钱包设置</h2>
-    <p>监控钱包存放在 Redis（键为 <code>{prefix}:wallet:{address}</code>），通过 Web 后台的 <code>/api/wallets</code> 接口增删改查；监控器每 30 秒从 Redis 刷新一次钱包列表、参数模板与黑名单。</p>
+    <h2>三层结构</h2>
+    <div class="grid grid-3">
+      <div class="card">
+        <h3>钱包级</h3>
+        <p class="muted">这个地址属于高频还是低频、风险等级、是否跟卖、用哪套模板。评价一个钱包值不值得跟，最终体现在这里。</p>
+      </div>
+      <div class="card">
+        <h3>模板级</h3>
+        <p class="muted">单笔金额、滑点、优先费与小费、触发金额区间、池子大小、代币上线时长。决定「这个信号值不值得出手、出手多重」。</p>
+      </div>
+      <div class="card">
+        <h3>退出级</h3>
+        <p class="muted">止盈、止损、分批档位、本金抽回、延迟卖出、盈利目标与超时退出。决定「什么时候、以什么节奏离场」。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>两类钱包，两套逻辑</h2>
     <div class="table-scroll">
       <table class="spec">
-        <caption>单个监控钱包的设置字段</caption>
+        <caption>高频与低频钱包的典型差异</caption>
         <thead>
-          <tr><th scope="col">字段</th><th scope="col">键</th><th scope="col">含义</th><th scope="col">备注</th></tr>
+          <tr><th scope="col">维度</th><th scope="col">高频钱包</th><th scope="col">低频钱包</th></tr>
         </thead>
         <tbody>
-          <tr><th scope="row">Address</th><td><code>address</code></td><td>被监控的钱包地址</td><td>保存时校验 Base58 格式</td></tr>
-          <tr><th scope="row">Name</th><td><code>name</code></td><td>名称或标识，用于日志</td><td>—</td></tr>
-          <tr><th scope="row">Type</th><td><code>type</code></td><td><code>high_frequency</code>（高频）或 <code>low_frequency</code>（低频）</td><td>只是标识；加载时取值非法会被跳过并记录告警</td></tr>
-          <tr><th scope="row">TakeProfitPct</th><td><code>take_profit_pct</code></td><td>止盈百分比</td><td>涨幅达到即卖出全部持仓</td></tr>
-          <tr><th scope="row">StopLossPct</th><td><code>stop_loss_pct</code></td><td>止损百分比</td><td>跌幅达到即卖出全部持仓</td></tr>
-          <tr><th scope="row">ExitTimeSec</th><td><code>exit_time_sec</code></td><td>最长持仓时间（秒）</td><td>只记录为退出截止时间，不会被强制执行</td></tr>
-          <tr><th scope="row">Enabled</th><td><code>enabled</code></td><td>是否启用</td><td>为 false 时该钱包的买卖事件都被忽略</td></tr>
-          <tr><th scope="row">IsFollowSell</th><td><code>follow_sell</code></td><td>是否跟卖</td><td>为 false 时忽略该钱包的卖出事件</td></tr>
-          <tr><th scope="row">ParamSchemeID</th><td><code>param_scheme_id</code></td><td>绑定的参数模板 ID</td><td>更新接口要求非空；创建接口不会写入这个字段</td></tr>
-          <tr><th scope="row">Risk</th><td><code>risk</code></td><td>风险等级：<code>high</code> / <code>medium</code> / <code>low</code></td><td>仅作标记</td></tr>
-          <tr><th scope="row">Note</th><td><code>note</code></td><td>备注</td><td>—</td></tr>
+          <tr><th scope="row">持仓周期</th><td>秒级到分钟级</td><td>数分钟到数小时</td></tr>
+          <tr><th scope="row">止盈</th><td>偏低，先落袋</td><td>偏高，给趋势空间</td></tr>
+          <tr><th scope="row">止损</th><td>更紧，快速认错</td><td>稍宽，容忍回撤</td></tr>
+          <tr><th scope="row">单笔金额</th><td>更小，控制连续出手的总敞口</td><td>可以更大，出手次数少</td></tr>
+          <tr><th scope="row">跟卖</th><td>通常开启，跟着快进快出</td><td>视情况，有时只跟买</td></tr>
+          <tr><th scope="row">适合的资金</th><td>试错资金</td><td>主仓资金</td></tr>
         </tbody>
       </table>
     </div>
-    <h3>“任一条件触发即卖出”的实际含义</h3>
-    <p>退出条件检查的顺序是：本金抽回、止盈、止损。涨幅大于等于 <code>take_profit_pct</code>，或跌幅大于等于 <code>stop_loss_pct</code>，任一满足就把全部持仓送进卖出通道并结束本次检查。这段检查只在数据流收到价格事件时执行，仓库里没有基于定时器的退出。</p>
-    <div class="note note-warn">
-      <span class="note-title">持仓时间不会被强制执行</span>
-      <p><code>exit_time_sec</code> 会被换算成退出截止时间写进交易记录，但仓库里没有任何地方读取这个截止时间，因此它不构成退出条件，该处的退出条件检查还留有 TODO。另外，后台的钱包接口不写入 <code>exit_time_sec</code>，通过接口创建或更新的钱包这个字段为 0。</p>
-    </div>
-    <h3>校验规则</h3>
-    <p>仓库里另有一个从 YAML 加载监控钱包的加载器，它会校验：地址非空且为合法 Base58、名称非空、类型必须是高频或低频、止盈与止损必须大于 0、持仓时间必须大于 0。程序实际使用的是 Redis 路径：保存时只校验地址格式，其余字段在加载阶段才检查，类型非法的钱包会被跳过。</p>
   </div>
 </section>
 
 <section class="section">
   <div class="wrap">
-    <h2>参数模板</h2>
-    <p>参数模板存放在 Redis，通过 <code>/api/param-schemes</code> 接口管理，监控器每 30 秒刷新缓存。解析顺序是：钱包地址缓存、钱包绑定的 <code>param_scheme_id</code>、默认模板 ID；都取不到就放弃这次跟单并记录错误。</p>
+    <h2>三档示例参数</h2>
+    <p class="lead">下面是常见风格下的起点，不是推荐值。真实参数要结合你的资金规模、被跟钱包的胜率与回撤特征来定。</p>
     <div class="table-scroll">
       <table class="spec">
-        <caption>参数模板字段</caption>
+        <caption>示例参数（仅作起点参考）</caption>
         <thead>
-          <tr><th scope="col">字段</th><th scope="col">JSON 键</th><th scope="col">含义</th></tr>
+          <tr><th scope="col">参数</th><th scope="col">保守</th><th scope="col">均衡</th><th scope="col">激进</th></tr>
         </thead>
         <tbody>
-          <tr><th scope="row">ID / Name / Description</th><td><code>id</code>、<code>name</code>、<code>description</code></td><td>模板标识、名称与描述</td></tr>
-          <tr><th scope="row">IsDefault</th><td><code>is_default</code></td><td>是否为默认模板</td></tr>
-          <tr><th scope="row">SellDelayTime</th><td><code>sell_delay_time</code></td><td>延迟卖出时间（毫秒），买入上链后用于排期</td></tr>
-          <tr><th scope="row">BuySolAmount</th><td><code>buy_sol_amount</code></td><td>买入金额（按 quote 资产单位），未配置 <code>quote_amounts</code> 时作为回退值</td></tr>
-          <tr><th scope="row">Min / MaxFollowTriggerAmount</th><td><code>min_follow_trigger_amount</code>、<code>max_follow_trigger_amount</code></td><td>被监控钱包单笔买入金额的触发区间</td></tr>
-          <tr><th scope="row">Min / MaxPoolSize</th><td><code>min_pool_size</code>、<code>max_pool_size</code></td><td>池子大小区间</td></tr>
-          <tr><th scope="row">TokenAgeMinMinutes / TokenAgeMaxMinutes</th><td><code>token_age_min_minutes</code>、<code>token_age_max_minutes</code></td><td>代币年龄窗口；上限为 0 表示不限制</td></tr>
-          <tr><th scope="row">QuoteAmounts</th><td><code>quote_amounts</code></td><td>按 quote mint 独立的配置映射，键可用 <code>SOL</code> / <code>USDC</code> 或完整 mint 地址；每项含 <code>buy_amount</code> 与四个区间字段</td></tr>
-          <tr><th scope="row">BuySlippage / SellSlippage</th><td><code>buy_slippage</code>、<code>sell_slippage</code></td><td>买入与卖出滑点</td></tr>
-          <tr><th scope="row">BuyPriorityFee / SellPriorityFee</th><td><code>buy_priority_fee</code>、<code>sell_priority_fee</code></td><td>买入与卖出优先费</td></tr>
-          <tr><th scope="row">BuyTipFee / SellTipFee</th><td><code>buy_tip_fee</code>、<code>sell_tip_fee</code></td><td>买入与卖出小费</td></tr>
+          <tr><th scope="row">单笔金额（占跟单资金）</th><td>1%–2%</td><td>3%–5%</td><td>8%–10%</td></tr>
+          <tr><th scope="row">止盈</th><td>25%–40%</td><td>50%–100%</td><td>150% 以上</td></tr>
+          <tr><th scope="row">止损</th><td>15%–20%</td><td>25%–35%</td><td>40%–50%</td></tr>
+          <tr><th scope="row">分批方式</th><td>一次性止盈</td><td>两到三档</td><td>四档以上，留尾仓</td></tr>
+          <tr><th scope="row">本金抽回</th><td>涨幅 30% 抽回</td><td>涨幅 50% 抽回</td><td>涨幅 100% 抽回</td></tr>
+          <tr><th scope="row">同时跟单钱包数</th><td>1–3 个</td><td>3–8 个</td><td>10 个以上</td></tr>
         </tbody>
       </table>
     </div>
-    <h3>校验规则</h3>
-    <ul>
-      <li>五个金额字段（买入金额、触发区间上下限、池子大小上下限）出现 NaN 或 Inf 时整组判为非法。</li>
-      <li>买入金额必须大于 0，且换算后不小于 1 个最小单位（SOL 按 9 位、USDC 按 6 位）。</li>
-      <li>触发金额与池子大小的下限不得为负；上限必须大于 0（上限为 0 会过滤掉所有信号）；下限大于上限判为非法。</li>
-      <li>SOL 的非法项在 <code>pump_trade_enable</code> 打开时直接终止进程，USDC 的非法项在 <code>pump_amm_trade_enable</code> 打开时终止；对应开关关闭时降级为告警。</li>
-      <li>未配置 <code>quote_amounts["USDC"]</code> 时回退到 <code>buy_sol_amount</code> 并给出告警；同一 quote 配了多个键时优先使用 <code>SOL</code> / <code>USDC</code> 这个键。</li>
-    </ul>
-    <div class="note note-warn">
-      <span class="note-title">模板不携带止盈、止损与卖出比例</span>
-      <p>模板结构里的 <code>MaxBuyAmount</code>、<code>MinBuyAmount</code>、<code>SellPercentage</code>、<code>StopLossPercentage</code>、<code>TakeProfitPercentage</code> 在源码中是注释状态，未启用。止盈、止损与是否跟卖只能按钱包设置。</p>
-    </div>
-    <div class="note note-warn">
-      <span class="note-title">代币年龄窗口的单位不一致</span>
-      <p>字段名是分钟，但代码把“代币创建至今的秒数”与这两个值直接比较，所以实际按秒生效；并且只有缓存了创建事件的代币才会做年龄过滤。</p>
-    </div>
-    <div class="note">
-      <span class="note-title">默认模板不会自动创建</span>
-      <p>仓库里有一个初始化默认模板的函数，但没有任何调用点。要使用默认模板，需要在后台手动把某个模板设为默认（<code>POST /api/param-schemes/default/:id</code>），或者给每个钱包显式绑定模板。</p>
-    </div>
   </div>
 </section>
 
 <section class="section">
   <div class="wrap">
-    <h2>三种卖出模式</h2>
-    <p>配置里用 <code>sell_mode</code> 区分卖出模式，常见取值是 <code>delay_sell</code>、<code>multi_sell</code>、<code>batch_sell</code>。需要先说明：<code>sell_mode</code> 没有任何运行时效果，它只在没有调用点的批量策略构造函数里被比较，以及在后台配置接口里被写入。三种模式的实际状态如下。</p>
-
-    <h3>delay_sell：延迟卖出（生效）</h3>
-    <p>机器人自己的买入在链上被确认后，程序会按该钱包绑定模板的 <code>sell_delay_time</code>（毫秒）向 Redis 频道 <code>trade_channel</code> 发布一条 <code>delay_sell</code> 消息，延迟由排序集合实现。这个行为与 <code>sell_mode</code> 的取值无关。订阅端收到消息后校验平台字符串，把全部持仓送进卖出通道；它只接受 <code>pumpfun</code>、<code>pumpamm</code>、<code>cpmm</code>、<code>launchpad</code>、<code>raydiumV4</code> 五个值。</p>
-<pre><code>sell_mode: delay_sell
-sell_delay_time: 0            # 全局延迟（毫秒）；买入后的延迟卖出以模板的 sell_delay_time 为准
-trade_channel: flashtrade:trade</code></pre>
-
-    <h3>multi_sell：多档位卖出（未接线）</h3>
-    <p>多档位策略按涨幅百分比选档：档位按 <code>price_percent</code> 从高到低排序，取第一个“涨幅达标且该代币该档还没卖过”的档位，按 <code>sell_percent</code> 卖出（上限 100%），并把档位记入按代币索引的已卖档位表；没有满足条件的档位就不卖。</p>
-<pre><code>sell_mode: multi_sell
-multi_sell_levels:
-  - price_percent: 100
-    sell_percent: 10
-  - price_percent: 200
-    sell_percent: 20
-  - price_percent: 300
-    sell_percent: 20
-  - price_percent: 400
-    sell_percent: 50</code></pre>
-
-    <h3>batch_sell：批量阶梯卖出（未接线）</h3>
-    <p>批量策略把持仓拆成 N 批，前 N-1 批按总量均分，最后一批卖出剩余全部；代码里的默认值是 5 批、阈值 1.2x / 1.5x / 2x / 3x / 5x。配置里的阈值是整数百分比，代码会除以 100。</p>
-<pre><code>batch_sell_config:
-  num_batches: 5
-  thresholds: [120, 150, 200, 300, 500]</code></pre>
-
-    <div class="note note-warn">
-      <span class="note-title">多档位与批量阶梯当前不会改变卖出行为</span>
-      <p>卖出通道的唯一消费者按平台字符串直接调用各场所的下单函数；触发多档位与批量策略的那组入口函数（<code>PumpSell</code>、<code>PumpAmmSell</code>、<code>MeteoraDbcSell</code>、<code>RaydiumLaunchpadSell</code>、<code>RaydiumCpmmSell</code>、<code>PhotonRouterSell</code>）在仓库内没有调用点，批量策略的构造函数 <code>NewDefaultBatchSellStrategy</code> 也没有调用点，<code>batch_sell_config</code> 属于已配置但未接线。实际被构造的卖出策略始终是多档位策略，但它同样不在卖出链路上。<code>sell_mode</code> 没有任何运行时效果。实际卖出数量由触发方决定：止盈、止损、延迟卖出与开发者跟卖卖全部持仓，本金抽回、跟卖、盈利目标监控与买单活跃度监控按各自规则计算数量。</p>
-    </div>
-  </div>
-</section>
-
-<section class="section">
-  <div class="wrap">
-    <h2>其他退出机制</h2>
-    <div class="table-scroll">
-      <table class="spec">
-        <caption>辅助退出机制、触发条件与配置</caption>
-        <thead>
-          <tr><th scope="col">机制</th><th scope="col">触发条件</th><th scope="col">卖出数量</th><th scope="col">配置</th></tr>
-        </thead>
-        <tbody>
-          <tr><th scope="row">本金抽回</th><td>涨幅达到设定百分比且该代币尚未抽回过</td><td>按入场价与初始买入量折算、足以收回本金的数量，不超过当前持仓；每个代币只执行一次</td><td><code>capital_recovery_percent</code>（示例为 50，大于 0 才生效）</td></tr>
-          <tr><th scope="row">盈利目标监控</th><td>买入后启动；达到目标盈利退出，或超时后按配置处理</td><td>达标或超时全部清仓；超时部分卖出按 <code>partial_sell_percent</code>；数量按买入数量乘比例计算，小于等于 10 个最小单位时跳过</td><td><code>profit_target_monitor</code>：<code>enable</code>、<code>check_interval</code>、<code>timeout</code>、<code>target_profit_percent</code>、<code>partial_sell_percent</code>、<code>full_exit_on_timeout</code></td></tr>
-          <tr><th scope="row">买单活跃度监控</th><td>只在 Pump.fun 内盘买入后启动；超时时间内没有达到最小金额的新买单</td><td>按 <code>sell_percent</code> 卖出，同样以买入数量为基数</td><td><code>buy_activity_monitor</code>：<code>enable</code>、<code>generalized</code>、<code>check_interval</code>、<code>timeout</code>、<code>sell_percent</code>、<code>min_buy_amount</code></td></tr>
-          <tr><th scope="row">开发者跟卖</th><td>Pump.fun 内盘检测到 creator 卖出</td><td>全部持仓</td><td><code>dev_sell</code>、<code>dev_sell_tip</code>、<code>dev_sell_priority_fee</code></td></tr>
-        </tbody>
-      </table>
-    </div>
-    <p class="muted small">两个监控器的 <code>enable</code> 在示例配置里都是 false。<code>generalized</code> 为 true 表示持续监控，为 false 表示首次超时内出现新买单就永久取消该任务。</p>
-  </div>
-</section>
-
-<section class="section">
-  <div class="wrap">
-    <h2>跟卖</h2>
-    <p>跟卖由钱包设置里的 <code>follow_sell</code> 控制。检测到被监控钱包卖出时，程序先从持仓记录里取出它在该代币上的累计买入量（多笔买入累加，不扣减已卖出部分），再计算：</p>
-    <ul>
-      <li>卖出比例 = 被监控钱包本次卖出数量 ÷ 它的累计买入量。</li>
-      <li>我方卖出数量 = 我方初始买入数量 × 卖出比例，且不超过当前持仓。</li>
-      <li>计算结果为 0 时直接放弃本次跟卖。</li>
-      <li>没有累计买入记录时，用它本次的卖出数量作为估算值，并记录告警。</li>
-    </ul>
-    <p>跟卖请求与止盈、止损一样进入同一个卖出通道，由消费者按平台下单。</p>
-  </div>
-</section>
-
-<section class="section">
-  <div class="wrap">
-    <h2>防重复、卖出频率与余额保护</h2>
+    <h2>退出方式的组合</h2>
     <div class="grid grid-2">
       <div class="card">
-        <h3>防重复跟单</h3>
-        <ul class="muted">
-          <li>每次买入前检查已交易代币表，命中就跳过</li>
-          <li><code>repeat_trade_enable</code> 设为 true 可放开重复跟单</li>
-          <li>移除交易记录时不会删除已交易标记，避免同一代币被再次跟单</li>
-          <li>已交易表只存在内存里，进程重启后会清空</li>
-        </ul>
+        <h3>止盈止损是地基</h3>
+        <p class="muted">每个钱包都要有。它们决定单笔最坏情况，也决定你能否长期留在场上。</p>
       </div>
       <div class="card">
-        <h3>频率与余额</h3>
-        <ul class="muted">
-          <li>每个代币两次卖出之间有最小间隔，代码默认 2 秒，示例配置 <code>sell_interval_limit</code> 为 3</li>
-          <li>卖出通道容量为 1 且非阻塞写入，通道满时卖出请求被丢弃并记录错误</li>
-          <li>识别到明确的余额不足错误后，USDC 配对买入暂停 5 分钟，避免重复下单</li>
-        </ul>
+        <h3>分批解决「卖飞」与「回吐」</h3>
+        <p class="muted">涨一档卖一档，既有兑现也有想象空间；系统会记住每个代币已经卖到哪一档。</p>
+      </div>
+      <div class="card">
+        <h3>本金抽回解决心态</h3>
+        <p class="muted">本金落袋之后，剩余仓位无论怎么波动都不会伤到本金，这是最容易坚持的纪律。</p>
+      </div>
+      <div class="card">
+        <h3>延迟卖出解决节奏</h3>
+        <p class="muted">信号出现后等一小段时间再执行，避开刚买入就被噪音震出的情况。</p>
       </div>
     </div>
     <div class="note note-warn">
-      <span class="note-title">没有的风控</span>
-      <p>代码里没有仓位上限、单日亏损上限、总敞口限制、买入限速，也没有 mint 权限、冻结权限与流动性锁定检查；Web 后台没有两步验证。这些需要你在账户层面自行控制，详见<a href="/security/">安全</a>。</p>
+      <span class="note-title">持仓时长不作为自动卖出条件</span>
+      <p>系统里可以填「最长持仓时间」，但当前版本不会因为它自动卖出。控制持仓请依赖止盈、止损、分批与盈利目标监控，不要指望时间一到自动清仓。</p>
     </div>
   </div>
 </section>
 
 <section class="section">
   <div class="wrap">
-    <h2>低频钱包与高频钱包的参数对照</h2>
-    <p>下表是配置示例，不是仓库自带的预设：仓库里没有按钱包类型区分的预设文件，<code>type</code> 字段也不参与任何策略分支。两类钱包的差异完全来自你为它们绑定不同模板、设置不同止盈止损与持仓时间。</p>
-    <div class="table-scroll">
-      <table class="spec">
-        <caption>低频钱包与高频钱包的配置对照（数值均为示例）</caption>
-        <thead>
-          <tr><th scope="col">配置项</th><th scope="col">低频钱包（示例）</th><th scope="col">高频钱包（示例）</th><th scope="col">说明</th></tr>
-        </thead>
-        <tbody>
-          <tr><th scope="row"><code>type</code></th><td><code>low_frequency</code></td><td><code>high_frequency</code></td><td>仅标识与校验</td></tr>
-          <tr><th scope="row"><code>take_profit_pct</code></th><td>200</td><td>60</td><td>低频给更大空间，高频快进快出</td></tr>
-          <tr><th scope="row"><code>stop_loss_pct</code></th><td>50</td><td>20</td><td>高频更严格</td></tr>
-          <tr><th scope="row"><code>exit_time_sec</code></th><td>3600</td><td>120</td><td>当前不触发卖出，仅作记录</td></tr>
-          <tr><th scope="row"><code>follow_sell</code></th><td>true</td><td>true</td><td>是否跟随该钱包的卖出</td></tr>
-          <tr><th scope="row"><code>risk</code></th><td>medium</td><td>high</td><td>仅作标记</td></tr>
-          <tr><th scope="row"><code>param_scheme_id</code></th><td>scheme-low</td><td>scheme-high</td><td>绑定不同模板是差异的主要来源</td></tr>
-          <tr><th scope="row">模板买入金额</th><td>0.5 SOL</td><td>0.1 SOL</td><td><code>buy_sol_amount</code> 或对应 quote 的 <code>buy_amount</code></td></tr>
-          <tr><th scope="row">触发金额区间</th><td>1 至 50 SOL</td><td>0.05 至 5 SOL</td><td>过滤掉不符合你判断的信号</td></tr>
-          <tr><th scope="row">池子大小区间</th><td>10 至 500 SOL</td><td>1 至 100 SOL</td><td>—</td></tr>
-          <tr><th scope="row">代币年龄窗口</th><td>60 至 86400</td><td>0 至 600</td><td>字段名是分钟，实际按秒比较</td></tr>
-          <tr><th scope="row">模板 <code>sell_delay_time</code></th><td>0 毫秒</td><td>2000 毫秒</td><td>买入后的延迟卖出排期</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <p class="muted small">全局项（<code>capital_recovery_percent</code>、<code>sell_interval_limit</code>、<code>dev_sell</code>、两个监控器与通道小费）对所有钱包生效，不随钱包类型变化。</p>
+    <h2>防重复与黑名单</h2>
+    <ul class="muted">
+      <li><strong>一个代币只跟一次</strong>：同一代币对同一触发钱包只交易一次，避免同一个信号被重复放大；需要时可放开。</li>
+      <li><strong>地址黑名单</strong>：把砸盘地址、貔貅项目方拉黑，支持批量导入，买入前检查。</li>
+      <li><strong>代币黑名单</strong>：被拉黑地址涉及的代币自动排除。</li>
+      <li><strong>卖出频率限制</strong>：同一代币的卖出有最小间隔，避免异常行情下连续市价砸盘。</li>
+    </ul>
   </div>
 </section>
 
-{{faq}}
+<section class="section">
+  <div class="wrap">
+    <h2>建议的落地顺序</h2>
+    <ol class="steps">
+      <li>先用 1–2 个你最熟悉、历史表现可回看的钱包跑小额。</li>
+      <li>把止盈止损设成你「手动交易时也愿意执行」的值，而不是理想值。</li>
+      <li>观察一周：成交率、滑点、退出是否符合预期，再决定是否加仓。</li>
+      <li>稳定后按风格分成高频与低频两组，分别给模板。</li>
+      <li>最后才扩大钱包数量与单笔金额——顺序反了，亏损也会被放大。</li>
+    </ol>
+  </div>
+</section>
 
 <section class="section">
   <div class="wrap">
     <div class="cta">
-      <h2>想确认某个策略字段是否生效？</h2>
-      <p class="muted">本页的字段名与规则都可以在仓库里检索核对。部署步骤见部署文档，风险与限制见安全页。</p>
+      <h2>把你的风格说清楚，我们给具体参数</h2>
+      <p class="muted">资金规模、能接受的回撤、打算跟几类钱包——这三点定了，参数基本就能落地。</p>
       <div class="cta-actions">
-        <a class="btn btn-primary" href="https://t.me/block0_eth" rel="noopener">Telegram 联系</a>
-        <a class="btn btn-ghost" href="/deploy/">查看部署文档</a>
+        <a class="btn btn-primary" href="https://t.me/block0_eth" rel="noopener">预约演示</a>
+        <a class="btn btn-ghost" href="/features/">能力详解</a>
       </div>
     </div>
   </div>

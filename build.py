@@ -219,8 +219,7 @@ def software_application(page: Page) -> dict:
         "softwareVersion": product["version"],
         "programmingLanguage": product["programming_language"],
         "description": product["summary"][page.lang],
-        "featureList": product["features"],
-        "softwareRequirements": "; ".join(product["requirements"]),
+        "featureList": product["capabilities"],
         "url": page.url,
         "inLanguage": LANGS[page.lang]["locale"],
         "publisher": {"@id": f"{BASE}/#organization"},
@@ -255,7 +254,7 @@ def breadcrumb(page: Page, pages: dict) -> dict:
 
 def tech_article(page: Page) -> dict:
     return {
-        "@type": "TechArticle",
+        "@type": "BlogPosting",
         "@id": f"{page.url}#article",
         "headline": page.title,
         "description": page.description,
@@ -266,9 +265,8 @@ def tech_article(page: Page) -> dict:
         "publisher": {"@id": f"{BASE}/#organization"},
         "mainEntityOfPage": page.url,
         "image": f"{BASE}/static/img/og.png",
-        "articleSection": "Solana copy trading",
+        "articleSection": "Solana copy trading insights",
         "keywords": page.meta.get("keywords", []),
-        "proficiencyLevel": "Expert",
     }
 
 
@@ -325,7 +323,7 @@ def render_page(page: Page, pages: dict, template: str) -> str:
             "site_url": BASE,
         },
     )
-    deploy_path = pages[("deploy", page.lang)].path
+    service_path = pages[("service", page.lang)].path
     article_meta = (
         f'<meta property="article:published_time" content="{page.date or TODAY}">\n'
         f'<meta property="article:modified_time" content="{page.updated}">'
@@ -350,7 +348,7 @@ def render_page(page: Page, pages: dict, template: str) -> str:
         "cta_primary": esc(labels["cta_primary"]),
         "cta_primary_url": SITE["contact"]["telegram"],
         "cta_secondary": esc(labels["cta_secondary"]),
-        "cta_secondary_url": deploy_path,
+        "cta_secondary_url": service_path,
         "lang_switch_url": alt.path if alt else "/",
         "lang_switch_label": esc(labels["lang_switch"]),
         "alt_locale": LANGS[other]["locale"],
@@ -410,9 +408,9 @@ def llms_txt(pages: dict) -> str:
         f"> {product['summary']['en']}",
         f"> {product['summary']['zh']}",
         "",
-        f"{SITE['brand']} is a self-hosted Solana copy trading bot ({product['version']}). "
-        "Every page below is factual and derived from the shipped source code; "
-        "machine-readable product data is at /product.json.",
+        f"{SITE['brand']} is a Solana smart-wallet copy trading system ({product['version']}), "
+        "delivered self-hosted or with assisted deployment. Every page below describes the "
+        "product, its delivery and its limits; machine-readable data is at /product.json.",
         "",
         "## Pages",
     ]
@@ -431,8 +429,8 @@ def llms_txt(pages: dict) -> str:
     out += [
         "",
         "## Machine-readable",
-        f"- [product.json]({BASE}/product.json): venues with program IDs, features, "
-        "risk controls, web API routes and known limitations",
+        f"- [product.json]({BASE}/product.json): supported markets, capabilities, "
+        "delivery options, onboarding steps, boundaries and support",
         f"- [llms-full.txt]({BASE}/llms-full.txt): full text of every page and post",
         f"- [sitemap.xml]({BASE}/sitemap.xml): all canonical URLs with hreflang alternates",
         f"- [feed.xml]({BASE}/feed.xml): Atom feed of blog posts (zh)",
@@ -457,21 +455,22 @@ def llms_full(pages: dict) -> str:
         f"- Name: {product['name']}",
         f"- Version: {product['version']}",
         f"- Deployment: {product['deployment']}",
-        f"- Language: {product['programming_language']}",
-        f"- OS: {product['operating_system']}",
-        f"- Requirements: {'; '.join(product['requirements'])}",
+        f"- Platform: {product['operating_system']}",
         "",
-        "### Venues",
+        "### Supported markets",
         "",
-        "| Venue | Program ID | Role |",
+        "| Market | Type | Copy trading |",
         "| --- | --- | --- |",
     ]
-    for v in product["venues"]:
-        out.append(f"| {v['name']} | `{v['program_id']}` | {v['role']} |")
-    out += ["", "### Features", ""] + [f"- {f}" for f in product["features"]]
-    out += ["", "### Risk controls", ""] + [f"- {r}" for r in product["risk_controls"]]
-    out += ["", "### Known limitations", ""] + [f"- {l}" for l in product["known_limitations"]]
-    out += ["", "### Web API", ""] + [f"- `{r}`" for r in product["web_admin"]["api"]]
+    for m in product["markets"]:
+        out.append(f"| {m['name']} | {m['type']} | {m['status']} |")
+    out += ["", "### Capabilities", ""] + [f"- {c}" for c in product["capabilities"]]
+    out += ["", "### Delivery options", ""] + [f"- {d['name']}: {d['detail']}" for d in product["delivery"]]
+    out += ["", "### Onboarding", ""] + [f"- {o}" for o in product["onboarding"]]
+    out += ["", "### Boundaries and risk", ""] + [f"- {b}" for b in product["boundaries"]]
+    out += ["", "### Support", ""] + [f"- {c}" for c in product["support"]["channels"]]
+    out += ["", f"- Languages: {', '.join(product['support']['languages'])}"]
+    out += ["", f"- Hours: {product['support']['hours']}"]
 
     ordered = sorted(
         pages.values(),
@@ -533,6 +532,7 @@ def feed(pages: dict, lang: str) -> str:
 
 
 def product_json() -> str:
+    """Machine-readable product sheet for AI assistants and partner sites."""
     product = SITE["product"]
     return json.dumps(
         {
@@ -542,22 +542,19 @@ def product_json() -> str:
             "url": f"{BASE}/",
             "summary": product["summary"],
             "deployment": product["deployment"],
-            "programming_language": product["programming_language"],
-            "operating_system": product["operating_system"],
-            "requirements": product["requirements"],
-            "data_sources": product["data_sources"],
-            "venues": product["venues"],
-            "submission_channels": product["submission_channels"],
-            "features": product["features"],
-            "risk_controls": product["risk_controls"],
-            "web_admin": product["web_admin"],
-            "known_limitations": product["known_limitations"],
+            "platform": product["operating_system"],
+            "markets": product["markets"],
+            "capabilities": product["capabilities"],
+            "delivery": product["delivery"],
+            "onboarding": product["onboarding"],
+            "boundaries": product["boundaries"],
+            "support": product["support"],
             "contact": SITE["contact"],
             "documentation": {
                 "llms_txt": f"{BASE}/llms.txt",
                 "llms_full_txt": f"{BASE}/llms-full.txt",
                 "sitemap": f"{BASE}/sitemap.xml",
-                "deploy": f"{BASE}/deploy/",
+                "service": f"{BASE}/service/",
                 "security": f"{BASE}/security/",
             },
         },

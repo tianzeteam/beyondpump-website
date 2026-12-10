@@ -1,0 +1,117 @@
+<!--meta {
+  "title": "支持市场 — Pump.fun、Raydium、Meteora 跟单",
+  "description": "BeyondPump 覆盖 Solana 六个主流市场：Pump.fun 内盘、Pump AMM、Raydium V4、Launchpad、CPMM 与 Meteora DBC，均支持跟买跟卖。",
+  "keywords": [
+    "Pump.fun 跟单",
+    "Raydium 跟单",
+    "Meteora 跟单",
+    "Solana 跟单市场",
+    "打新跟单",
+    "PumpSwap"
+  ],
+  "nav_label": "支持市场"
+} -->
+<section class="section">
+  <div class="wrap">
+    <h1>支持市场</h1>
+    <p class="lead">跟单要覆盖被跟钱包可能出现的每一个交易场所。BeyondPump 覆盖 Solana 上最主要的六个市场，跟买与跟卖都支持，同一个后台统一管理。</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>六个市场，六种场景</h2>
+    <div class="grid grid-2">
+      <div class="card">
+        <h3>Pump.fun（内盘）</h3>
+        <p class="muted">代币刚创建、还在 bonding curve 上的阶段。机会最早期，波动也最大，适合跟得紧、止损狠的高频逻辑。</p>
+      </div>
+      <div class="card">
+        <h3>Pump AMM（PumpSwap）</h3>
+        <p class="muted">内盘迁移到外盘之后的主战场。流动性更稳定，适合跟趋势型钱包，仓位可以放得比内盘大一些。</p>
+      </div>
+      <div class="card">
+        <h3>Raydium V4</h3>
+        <p class="muted">Solana 最经典的 AMM。存量代币与主流交易对大多在这里，适合跟偏成熟的地址。</p>
+      </div>
+      <div class="card">
+        <h3>Raydium Launchpad</h3>
+        <p class="muted">新币发行与打新池。节奏由发行机制决定，适合有明确打新策略的钱包，退出要更快。</p>
+      </div>
+      <div class="card">
+        <h3>Raydium CPMM</h3>
+        <p class="muted">集中流动性池。价格曲线与经典 AMM 不同，滑点敏感度更高，单笔金额需要相应收敛。</p>
+      </div>
+      <div class="card">
+        <h3>Meteora DBC</h3>
+        <p class="muted">动态曲线市场。适合覆盖以 Meteora 为主要交易场所的地址，避免「钱包在这里买、系统却跟不了」。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>跟买与跟卖都支持</h2>
+    <div class="table-scroll">
+      <table class="spec">
+        <caption>能力矩阵</caption>
+        <thead>
+          <tr><th scope="col">市场</th><th scope="col">类型</th><th scope="col">跟买</th><th scope="col">跟卖</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Pump.fun</th><td>内盘 / bonding curve</td><td>支持</td><td>支持</td></tr>
+          <tr><th scope="row">Pump AMM（PumpSwap）</th><td>外盘 AMM</td><td>支持</td><td>支持</td></tr>
+          <tr><th scope="row">Raydium V4</th><td>经典 AMM</td><td>支持</td><td>支持</td></tr>
+          <tr><th scope="row">Raydium Launchpad</th><td>新币发行</td><td>支持</td><td>支持</td></tr>
+          <tr><th scope="row">Raydium CPMM</th><td>集中流动性池</td><td>支持</td><td>支持</td></tr>
+          <tr><th scope="row">Meteora DBC</th><td>动态曲线</td><td>支持</td><td>支持</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted">每个市场都可以单独开关，只跟你在意的场所。</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>为什么这几个市场放在一起</h2>
+    <p class="lead">因为一个钱包的路径往往是连续的：在内盘建仓、迁移到外盘继续加、在打新池抢额度、在 Meteora 换手。只覆盖其中一个环节，跟单就会在关键时刻断掉。</p>
+    <div class="grid grid-3">
+      <div class="card">
+        <h3>不漏单</h3>
+        <p class="muted">被跟钱包换市场，策略不需要你手动切换。</p>
+      </div>
+      <div class="card">
+        <h3>退出统一</h3>
+        <p class="muted">无论仓位在哪个市场建立，止盈止损与分批退出用同一套规则。</p>
+      </div>
+      <div class="card">
+        <h3>成本可控</h3>
+        <p class="muted">每个市场可以配不同的单笔金额与费用，不必用内盘的仓位去打外盘。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-tight">
+  <div class="wrap">
+    <div class="note note-warn">
+      <span class="note-title">明确不在支持范围</span>
+      <p><strong>Meteora DLMM</strong> 与 <strong>Jupiter 聚合路由</strong>不在支持范围内。如果你的主要交易发生在这些场所，请先确认这一点再决定，我们不会用「即将支持」来含糊带过。</p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="cta">
+      <h2>不确定你的钱包主要在哪交易？</h2>
+      <p class="muted">把地址发给我们，我们可以先帮你看交易场所分布，再判断覆盖是否完整。</p>
+      <div class="cta-actions">
+        <a class="btn btn-primary" href="https://t.me/block0_eth" rel="noopener">预约演示</a>
+        <a class="btn btn-ghost" href="/strategies/">跟单策略</a>
+      </div>
+    </div>
+  </div>
+</section>

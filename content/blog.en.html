@@ -1,13 +1,19 @@
 <!--meta {
-  "title": "BeyondPump blog: Solana copy trading infrastructure",
-  "description": "Technical articles on Solana copy trading: Yellowstone gRPC, multi-level sells, parameter templates, risk control, ShredStream and SWQOS.",
-  "keywords": ["Solana copy trading guide", "Yellowstone gRPC guide", "multi-level take profit", "parameter templates", "ShredStream", "SWQOS", "durable nonce"],
-  "nav_label": "Blog"
+  "title": "Insights - wallet selection and copy execution",
+  "description": "Practical notes on copy trading: choosing wallets, combining exits, why accounts lose money, and a sane order for going from pilot to scale.",
+  "keywords": [
+    "wallet selection",
+    "copy trading strategy",
+    "why copy trading loses",
+    "exit strategy",
+    "copy trading rollout"
+  ],
+  "nav_label": "Insights"
 } -->
 <section class="section">
   <div class="wrap">
-    <h1>Technical articles</h1>
-    <p class="lead">Each article covers what can be verified in the implementation: how the data source is subscribed, how events are parsed, which config keys are involved and which edge cases matter.</p>
+    <h1>Insights</h1>
+    <p class="lead">Not terminology — decisions: who to follow, how much, when to leave, when to stop. Each piece comes from problems that repeat in live deployments.</p>
     {{post_list}}
   </div>
 </section>
@@ -15,11 +21,11 @@
 <section class="section">
   <div class="wrap">
     <div class="cta">
-      <h2>Want the implementation details?</h2>
-      <p class="muted">The deployment docs list every config key, and the console manages wallets, templates and blacklists.</p>
+      <h2>Want to apply this to your own wallets?</h2>
+      <p class="muted">Send the wallet list and capital size and we will return a concrete configuration.</p>
       <div class="cta-actions">
-        <a class="btn btn-primary" href="https://t.me/block0_eth" rel="noopener">Contact on Telegram</a>
-        <a class="btn btn-ghost" href="/en/deploy/">Deployment docs</a>
+        <a class="btn btn-primary" href="https://t.me/block0_eth" rel="noopener">Book a demo</a>
+        <a class="btn btn-ghost" href="/en/strategies/">Strategies</a>
       </div>
     </div>
   </div>

@@ -1,0 +1,61 @@
+<!--meta {
+  "title": "Combining exits: stops, tranches and capital recovery",
+  "description": "Single exits, staged take-profit and capital recovery compared, plus the order that works: protect the principal first, then optimise the upside.",
+  "keywords": [
+    "take profit",
+    "stop loss",
+    "staged exits",
+    "capital recovery",
+    "copy trading exits"
+  ],
+  "date": "2026-11-12",
+  "nav_label": "Combining exits"
+} -->
+<article class="post-body">
+  <h1>Combining exits: stops, tranches and capital recovery</h1>
+  <p class="post-meta"><time datetime="2026-11-12">2026-11-12</time> · BeyondPump</p>
+
+  <p>The most common regret in copy trading is not a missed entry — it is a good entry that was never exited. Entering takes one decision; exiting takes a system, and a system is exactly what emotion overwrites when you trade by hand.</p>
+
+  <h2>Three exit styles and what each solves</h2>
+  <div class="table-scroll">
+    <table class="spec">
+      <caption>Exit styles compared</caption>
+      <thead>
+        <tr><th scope="col">Style</th><th scope="col">How it runs</th><th scope="col">Fits</th><th scope="col">Cost</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Single exit</th><td>Sell everything at one target</td><td>Fast markets, bonding curves, launches</td><td>Leaves the second half of a move on the table</td></tr>
+        <tr><th scope="row">Staged take-profit</th><td>Sell a slice at each price level</td><td>Moves with some persistence</td><td>More levels to manage; less banked in a reversal</td></tr>
+        <tr><th scope="row">Capital recovery</th><td>At a chosen gain, sell enough to return the principal</td><td>Wanting upside without risking the stake</td><td>Dilutes returns if the token keeps running</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>The order: protect capital first</h2>
+  <p>The combination that causes the least trouble is stop-loss, then capital recovery, then staged profit:</p>
+  <ol>
+    <li><strong>Stop first.</strong> Define the worst case per trade at a level you can absorb many times in a row.</li>
+    <li><strong>Recover the principal.</strong> At a set gain, sell enough that the remainder can swing without touching your capital.</li>
+    <li><strong>Bank in tranches.</strong> Two or three levels on the remainder keeps some upside while preventing a full round trip.</li>
+  </ol>
+  <p>The psychological value exceeds the mathematical one: once the principal is safe, you can actually hold through the next leg.</p>
+
+  <h2>When a single exit is right</h2>
+  <p>Early bonding-curve tokens, launch pools and thin-liquidity names are poor candidates for tranches — the pool may be gone before your second level fills. For these, taking the target in one go and letting frequency carry the win rate is the better trade-off.</p>
+
+  <h2>How this interacts with follow-sells</h2>
+  <p>If the wallet you copy exits fast, your take-profit may never be reached: it has sold, and price followed. In that case following its sell matters more than your own target — let its exit trigger yours instead of betting on a level.</p>
+  <div class="note note-warn">
+    <span class="note-title">A common misunderstanding</span>
+    <p>"Sell automatically after the holding time expires" sounds sensible, but this version does not trigger exits on time. Control duration through stops, tranches and the profit-target monitor.</p>
+  </div>
+
+  <h2>Example combinations</h2>
+  <ul>
+    <li><strong>High-frequency curve trading:</strong> 20% stop, single 40% target, no recovery, very short holds.</li>
+    <li><strong>Balanced trend:</strong> 30% stop, recover principal at +50%, sell the remainder at 2x and 3x.</li>
+    <li><strong>Low-frequency core:</strong> 35% stop, no recovery, three or more tranches, runner exits with the copied wallet.</li>
+  </ul>
+  <p>Parameters are only a starting point. What you actually need to watch is the gap between intended and realised exit price, and whether the pool can absorb your size when you leave.</p>
+</article>

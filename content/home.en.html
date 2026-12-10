@@ -1,95 +1,113 @@
 <!--meta {
-  "title": "BeyondPump - Self-Hosted Solana Copy Trading Bot",
-  "description": "Self-hosted Solana copy trading bot. Yellowstone gRPC, six venues, per-wallet take-profit and stop-loss, nine submission channels.",
-  "keywords": ["Solana copy trading", "copy trading bot", "smart wallets", "Pump.fun copy trading", "Raydium copy trading", "Yellowstone gRPC", "self-hosted trading bot"],
+  "title": "BeyondPump - Solana Smart-Wallet Copy Trading",
+  "description": "BeyondPump follows the Solana wallets you trust and executes automatically: pick wallets, set take-profit and stop-loss, and let the system trade across six markets.",
+  "keywords": ["Solana copy trading", "smart wallet copy trading", "copy trading software", "Pump.fun copy trading", "Raydium copy trading"],
   "faq_title": "Frequently asked questions",
   "faq": [
     {
-      "q": "What is BeyondPump?",
-      "a": "BeyondPump is a self-hosted Solana copy trading bot (current version V7.1.1, written in Go). It subscribes to on-chain transactions over Yellowstone gRPC, detects buys and sells by the wallets you monitor, and replicates them using the parameters you configure per wallet."
+      "q": "What does BeyondPump actually do?",
+      "a": "It automates the loop of watching, sizing, buying and exiting. You add the addresses you trust and set take-profit and stop-loss rules per wallet; the system runs on your server, follows their on-chain buys and sells, and executes according to your rules."
     },
     {
-      "q": "Which venues are supported?",
-      "a": "Copy-buy and copy-sell on Pump.fun bonding curve, Pump AMM (PumpSwap), Raydium V4, Raydium Launchpad, Raydium CPMM and Meteora DBC. Photon, OKX router and OpenBook market accounts are subscribed for event detection and filtering only; no orders are sent to them."
+      "q": "Do I need to write code?",
+      "a": "No. Day-to-day work happens in the browser console: add wallets, bind a strategy template, maintain blacklists, check status. Only self-deployment requires a Linux server."
     },
     {
-      "q": "Who holds the funds and private keys?",
-      "a": "You do. The trading wallet private key lives in config/config.yaml on your own server, and block-engine API keys are local config or environment variables. BeyondPump is not a custody service."
+      "q": "Which markets are supported?",
+      "a": "Pump.fun, Pump AMM (PumpSwap), Raydium V4, Raydium Launchpad, Raydium CPMM and Meteora DBC, each for both copy-buys and copy-sells. Meteora DLMM and Jupiter routing are not supported."
     },
     {
-      "q": "What do I need to deploy it?",
-      "a": "A Linux server, Redis (hardcoded to localhost:6379), a Solana mainnet RPC endpoint, a Yellowstone gRPC endpoint with an access token, and a Base58 trading wallet private key. Building requires Go 1.24.1 or newer."
+      "q": "Who holds my funds and keys?",
+      "a": "You do. The system runs on your own server and the trading wallet key stays in your local configuration. We do not custody funds and cannot move them."
     },
     {
-      "q": "How does it avoid trading the same token twice?",
-      "a": "Each token is traded at most once per triggering wallet. The traded-token map is checked before every buy. Setting repeat_trade_enable to true allows repeats."
+      "q": "Do you guarantee profit?",
+      "a": "No, and we never will. Results depend on the wallets you follow, market conditions and your settings. Losses are a normal part of trading. We sell execution software and configuration support, not returns."
     },
     {
-      "q": "What triggers a sell?",
-      "a": "On each price event the bot checks capital recovery, take-profit and stop-loss in order and sells when one hits; maximum hold time (exit_time_sec) is recorded but does not trigger a sell today. Multi-level sells, delayed sells, capital recovery, profit-target monitoring and buy-activity monitoring can be layered on top; the batch ladder config exists but is not wired into the live sell paths."
-    },
-    {
-      "q": "Is there a dry-run mode?",
-      "a": "There is a simulate_mode setting, but it currently guards only the Raydium V4 buy path. Every other venue submits real transactions. Validate strategies with small amounts."
-    },
-    {
-      "q": "Does it support Meteora DLMM or Jupiter aggregation?",
-      "a": "No. Generated DLMM client code exists in the repository but no trading path imports it, and Jupiter is only a program constant with no execution route."
+      "q": "How do we start?",
+      "a": "We talk about your goals and budget on Telegram, agree on a delivery option, deploy and configure the strategy, then run a small-size pilot before scaling up."
     }
   ]
 } -->
 <section class="hero">
   <div class="wrap">
-    <span class="eyebrow">Self-hosted · Go · V7.1.1</span>
-    <h1>Copy smart wallets, automatically replicate every buy and sell</h1>
-    <p class="lead">BeyondPump subscribes to the Solana transaction stream, detects buys and sells by the smart wallets you monitor, and replicates them using per-wallet take-profit, stop-loss, hold-time and parameter templates. It runs on your own server; your private key never leaves your machine.</p>
+    <span class="eyebrow">Solana · Self-hosted · V7.1.1</span>
+    <h1>Follow the smart money. Let execution run itself.</h1>
+    <p class="lead">Pick the addresses you trust, set take-profit and stop-loss per wallet, and let the system follow their on-chain buys and sells — placing and exiting trades by your rules. Funds and keys stay in your hands.</p>
     <div class="hero-actions">
-      <a class="btn btn-primary" href="https://t.me/block0_eth" rel="noopener">Contact on Telegram</a>
-      <a class="btn btn-ghost" href="/en/deploy/">Read the deployment docs</a>
+      <a class="btn btn-primary" href="https://t.me/block0_eth" rel="noopener">Book a demo</a>
+      <a class="btn btn-ghost" href="/en/service/">Delivery options</a>
     </div>
     <div class="grid grid-4">
-      <div class="card"><div class="stat">6</div><div class="stat-label">venues you can copy-trade</div></div>
-      <div class="card"><div class="stat">9</div><div class="stat-label">parallel submission channels</div></div>
-      <div class="card"><div class="stat">3</div><div class="stat-label">exit conditions (take-profit / stop-loss / hold time)</div></div>
-      <div class="card"><div class="stat">1</div><div class="stat-label">trade per token per triggering wallet</div></div>
+      <div class="card"><div class="stat">6</div><div class="stat-label">markets you can copy-trade</div></div>
+      <div class="card"><div class="stat">3</div><div class="stat-label">layers: wallet / strategy / exit</div></div>
+      <div class="card"><div class="stat">9</div><div class="stat-label">block engines submitting in parallel</div></div>
+      <div class="card"><div class="stat">1</div><div class="stat-label">browser console for everything</div></div>
     </div>
   </div>
 </section>
 
 <section class="section">
   <div class="wrap">
-    <h2>How a copy trade happens</h2>
-    <ol class="steps">
-      <li><strong>Subscribe.</strong> Three Yellowstone gRPC (Geyser) streams at <code>processed</code> commitment: transactions, accounts and nonce. An optional ShredStream source can be added for the Pump.fun bonding curve only; it is disabled by default and falls back to gRPC automatically.</li>
-      <li><strong>Parse and identify.</strong> Per-venue parsers decode Pump.fun, Pump AMM, Raydium V4, Raydium Launchpad, Raydium CPMM and Meteora DBC events and check whether the signer is a wallet you monitor.</li>
-      <li><strong>Filter.</strong> Blacklists, trigger-amount range, pool-size range, token-age window, the traded-token guard and the wallet's bound parameter template are checked in order.</li>
-      <li><strong>Buy.</strong> The transaction is built with a durable nonce plus compute-unit and priority-fee instructions, then submitted in parallel to nine channels; the first confirmation wins.</li>
-      <li><strong>Monitor the exit.</strong> Take-profit, stop-loss or maximum hold time triggers a sell. Multi-level, delayed, capital-recovery, profit-target and buy-activity strategies can exit in stages.</li>
-    </ol>
+    <h2>Manual copy trading breaks in four places</h2>
+    <div class="grid grid-2">
+      <div class="card">
+        <h3>You cannot watch enough</h3>
+        <p class="muted">Several wallets worth following, around the clock. No one tracks dozens of addresses and every transaction by hand.</p>
+      </div>
+      <div class="card">
+        <h3>Your hands are too slow</h3>
+        <p class="muted">By the time you open the wallet, type the amount and confirm slippage, the price has usually moved.</p>
+      </div>
+      <div class="card">
+        <h3>Emotion overrides the plan</h3>
+        <p class="muted">You wait a little longer at the stop, or hold a little longer at the target. Rules judged in the moment are not rules.</p>
+      </div>
+      <div class="card">
+        <h3>Many wallets, one messy setup</h3>
+        <p class="muted">High-frequency and low-frequency wallets need completely different parameters. Shared settings serve neither.</p>
+      </div>
+    </div>
   </div>
 </section>
 
 <section class="section">
   <div class="wrap">
-    <h2>Supported venues</h2>
-    <p class="lead">Program IDs below are the constants used by the shipped source, so they can be verified directly. Full detail on the <a href="/en/platforms/">venues page</a>.</p>
+    <h2>Live in three steps</h2>
+    <ol class="steps">
+      <li><strong>Choose wallets.</strong> Add the addresses you trust and tag them high-frequency or low-frequency — the two groups can run entirely different parameters.</li>
+      <li><strong>Set the rules.</strong> Per group: order size, take-profit, stop-loss, staged exits, and filters (trigger size, pool size, token age, blacklists).</li>
+      <li><strong>Let it run.</strong> The system follows the chain, buys on signals, exits on your targets, and shows the results in the console where you tune parameters.</li>
+    </ol>
+    <div class="note">
+      <span class="note-title">One trade per token</span>
+      <p>Each token is traded once per triggering wallet, so a single signal cannot be amplified repeatedly — and you can switch that guard off when you need to.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>Markets covered</h2>
+    <p class="lead">From early bonding curves to secondary markets, launch pools and dynamic curves — managed from one console. Details on the <a href="/en/markets/">markets page</a>.</p>
     <div class="table-scroll">
       <table class="spec">
-        <caption>Tradable venues and on-chain program IDs</caption>
+        <caption>Tradable markets</caption>
         <thead>
-          <tr><th scope="col">Venue</th><th scope="col">Program ID</th><th scope="col">Capability</th></tr>
+          <tr><th scope="col">Market</th><th scope="col">Type</th><th scope="col">Capability</th></tr>
         </thead>
         <tbody>
-          <tr><th scope="row">Pump.fun (bonding curve)</th><td><code>6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P</code></td><td>copy-buy + copy-sell</td></tr>
-          <tr><th scope="row">Pump AMM / PumpSwap</th><td><code>pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA</code></td><td>copy-buy + copy-sell</td></tr>
-          <tr><th scope="row">Raydium V4</th><td><code>675kPX9MHTjS2zt1qfr1NYHuzeLXfQM9H24wFSUt1Mp8</code></td><td>copy-buy + copy-sell</td></tr>
-          <tr><th scope="row">Raydium Launchpad</th><td><code>LanMV9sAd7wArD4vJFi2qDdfnVhFxYSUg6eADduJ3uj</code></td><td>copy-buy + copy-sell</td></tr>
-          <tr><th scope="row">Raydium CPMM</th><td><code>CPMMoo8L3F4NbTegBCKVNunggL7H1ZpdTHKxQB5qKP1C</code></td><td>copy-buy + copy-sell (gated by <code>launchpad_trade_enable</code>)</td></tr>
-          <tr><th scope="row">Meteora DBC</th><td><code>dbcij3LWUppWqq96dh6gJWwBifmcGfLSB5D4DuSMaqN</code></td><td>copy-buy + copy-sell</td></tr>
+          <tr><th scope="row">Pump.fun</th><td>Bonding curve</td><td>copy-buy + copy-sell</td></tr>
+          <tr><th scope="row">Pump AMM (PumpSwap)</th><td>Secondary AMM</td><td>copy-buy + copy-sell</td></tr>
+          <tr><th scope="row">Raydium V4</th><td>Classic AMM</td><td>copy-buy + copy-sell</td></tr>
+          <tr><th scope="row">Raydium Launchpad</th><td>New token launches</td><td>copy-buy + copy-sell</td></tr>
+          <tr><th scope="row">Raydium CPMM</th><td>Concentrated liquidity</td><td>copy-buy + copy-sell</td></tr>
+          <tr><th scope="row">Meteora DBC</th><td>Dynamic curve</td><td>copy-buy + copy-sell</td></tr>
         </tbody>
       </table>
     </div>
-    <p class="muted small">Photon, OKX router and OpenBook market accounts are subscribed for event detection and filtering only. Meteora DLMM and Jupiter aggregation are <strong>not</strong> supported.</p>
+    <p class="muted small">Meteora DLMM and Jupiter routing are out of scope.</p>
   </div>
 </section>
 
@@ -99,73 +117,92 @@
     <div class="grid grid-3">
       <div class="card">
         <h3>Per-wallet strategy</h3>
-        <p class="muted">High-frequency and low-frequency wallets are configured separately: take-profit, stop-loss, max hold time, follow-sell, risk level and bound parameter template.</p>
+        <p class="muted">Take-profit, stop-loss, follow-sell, risk level and template binding are set per wallet, so one group never leaks into another.</p>
       </div>
       <div class="card">
-        <h3>Parameter templates</h3>
-        <p class="muted">Buy amount, slippage, priority fee, tip, trigger-amount range, pool size and token-age window are packaged into reusable templates stored in Redis, with a default template.</p>
+        <h3>Reusable templates</h3>
+        <p class="muted">Bundle order size, slippage, priority fee, tip, trigger range and pool filters into a template and reuse it across wallets.</p>
       </div>
       <div class="card">
-        <h3>Multi-level and delayed sells</h3>
-        <p class="muted">Multi-level sells track which levels each token has already sold, and delayed sells are scheduled through Redis timed messages. The batch ladder config <code>batch_sell_config</code> is not wired into any live sell path.</p>
+        <h3>Staged exits</h3>
+        <p class="muted">Sell in tranches as price climbs, or recover the principal first and let the rest run; delayed exits let a move develop.</p>
       </div>
       <div class="card">
-        <h3>Capital recovery</h3>
-        <p class="muted">Sell enough to recover principal once the configured gain is reached, and keep the rest of the position.</p>
+        <h3>Follow sells and creator exits</h3>
+        <p class="muted">When a followed wallet sells, exit proportionally; when the token creator dumps, you can choose to exit with them.</p>
       </div>
       <div class="card">
-        <h3>Duplicate-trade guard</h3>
-        <p class="muted">One trade per token per triggering wallet, checked before every buy. <code>repeat_trade_enable</code> opts out.</p>
-      </div>
-      <div class="card">
-        <h3>Blacklists</h3>
-        <p class="muted">Address blacklists live in Redis with CRUD and batch import in the console. Tokens touched by blacklisted buyers are derived into a token blacklist.</p>
+        <h3>Filters and blacklists</h3>
+        <p class="muted">Screen by trigger size, pool size and token age; address and token blacklists support batch import.</p>
       </div>
       <div class="card">
         <h3>Multi-channel submission</h3>
-        <p class="muted">Jito, NextBlock, Temporal, bloXroute, 0slot, BlockRazor, Astralane, Flashblock and plain RPC are fired in parallel, with separate buy and sell switches.</p>
-      </div>
-      <div class="card">
-        <h3>Nonce account pool</h3>
-        <p class="muted">Durable nonce accounts with exclusive leases plus a global blockhash cache reduce submission wait.</p>
-      </div>
-      <div class="card">
-        <h3>Web console</h3>
-        <p class="muted">Gin + JWT + bcrypt: wallets, private-key import, hot config reload, parameter templates, blacklists and process restart.</p>
+        <p class="muted">Each order goes to several block engines at once and the first confirmation wins, reducing the cost of one congested route.</p>
       </div>
     </div>
-    <p class="flow-top"><a href="/en/features/">All features →</a> · <a href="/en/strategies/">Strategies and exit logic →</a></p>
+    <p class="flow-top"><a href="/en/features/">All capabilities →</a> · <a href="/en/strategies/">How to set strategies →</a></p>
   </div>
 </section>
 
 <section class="section">
   <div class="wrap">
-    <h2>What it takes to run</h2>
-    <div class="grid grid-2">
+    <h2>Who it is for</h2>
+    <div class="grid grid-3">
       <div class="card">
-        <h3>You provide</h3>
-        <ul class="muted">
-          <li>A Linux server (the restart endpoint shells out to <code>sudo supervisorctl</code>)</li>
-          <li>Redis, hardcoded to <code>localhost:6379</code> (hard dependency)</li>
-          <li>A Solana mainnet RPC and a Yellowstone gRPC endpoint with token</li>
-          <li>A Base58 trading wallet private key in <code>config/config.yaml</code></li>
-          <li>Go 1.24.1 or newer to build</li>
-        </ul>
+        <h3>Individual traders</h3>
+        <p class="muted">You already have wallets you trust and want execution automated, without screen time or emotional decisions.</p>
       </div>
       <div class="card">
-        <h3>What it does not do</h3>
-        <ul class="muted">
-          <li>No custody: keys and API keys stay on your server</li>
-          <li>No position-size cap, daily loss limit or exposure limit</li>
-          <li>No mint-authority, freeze-authority or liquidity-lock checks</li>
-          <li>No metrics or health HTTP endpoint, logging only</li>
-          <li>No Telegram or webhook alerts</li>
-        </ul>
+        <h3>Trading teams</h3>
+        <p class="muted">Research together, execute together: one console for several wallet groups and shared parameter maintenance.</p>
+      </div>
+      <div class="card">
+        <h3>Strategy researchers</h3>
+        <p class="muted">You need a reliable execution layer to test wallet screening and exit rules, not manual order entry.</p>
       </div>
     </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>How it is delivered</h2>
+    <div class="grid grid-3">
+      <div class="card">
+        <h3>Self-hosted</h3>
+        <p class="muted">You receive the package and the deployment manual, and run it on your own Linux server. Data and keys stay with you.</p>
+      </div>
+      <div class="card">
+        <h3>Assisted deployment</h3>
+        <p class="muted">We set up the environment, configure the parameters and run a small pilot remotely, then hand over a working system and console login.</p>
+      </div>
+      <div class="card">
+        <h3>Strategy tuning</h3>
+        <p class="muted">We configure wallet tiers, exits and sizing around your style, then validate with small live size together.</p>
+      </div>
+    </div>
+    <p class="flow-top">Pricing and scheduling: <a href="https://t.me/block0_eth" rel="noopener">talk to us on Telegram</a>.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>Onboarding</h2>
+    <ol class="steps">
+      <li><strong>Goals.</strong> Which wallet types you follow, budget range, acceptable drawdown.</li>
+      <li><strong>Delivery.</strong> Self-hosted or assisted; how the server and market data access are arranged.</li>
+      <li><strong>Configuration.</strong> Wallet tiers, exits, sizing and filters, item by item.</li>
+      <li><strong>Small pilot.</strong> Minimum size to verify fills, slippage and exit behaviour.</li>
+      <li><strong>Scale.</strong> Increase order size and wallet count only after the pilot confirms expectations.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="section section-tight">
+  <div class="wrap">
     <div class="note note-warn">
-      <span class="note-title">About dry-run mode</span>
-      <p><code>simulate_mode</code> currently guards only the Raydium V4 buy path; every other venue still submits real transactions. Validate with small amounts rather than relying on it for an end-to-end rehearsal. See <a href="/en/security/">security notes</a>.</p>
+      <span class="note-title">What this is not</span>
+      <p>The software does not hold funds and does not judge token safety: there are no position caps, no daily loss limits and no authority or liquidity checks. It is an execution tool, not a yield product. Past behaviour does not predict results — trade only with money you can afford to lose.</p>
     </div>
   </div>
 </section>
@@ -174,7 +211,7 @@
 
 <section class="section">
   <div class="wrap">
-    <h2>Technical articles</h2>
+    <h2>Insights</h2>
     {{latest_posts}}
     <p class="flow-top"><a href="/en/blog/">All articles →</a></p>
   </div>
@@ -183,11 +220,11 @@
 <section class="section">
   <div class="wrap">
     <div class="cta">
-      <h2>Deploy it</h2>
-      <p class="muted">Prepare Redis, RPC and gRPC endpoints and the config file using the deployment docs, or reach out on Telegram.</p>
+      <h2>See whether it fits how you trade</h2>
+      <p class="muted">One conversation about your goals and budget, and we will tell you plainly whether this fits and how to configure it.</p>
       <div class="cta-actions">
-        <a class="btn btn-primary" href="https://t.me/block0_eth" rel="noopener">Contact on Telegram</a>
-        <a class="btn btn-ghost" href="/en/deploy/">Deployment docs</a>
+        <a class="btn btn-primary" href="https://t.me/block0_eth" rel="noopener">Book a demo</a>
+        <a class="btn btn-ghost" href="/en/service/">Delivery options</a>
       </div>
     </div>
   </div>

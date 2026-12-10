@@ -91,10 +91,11 @@ def check_html(errors: list[str], warnings: list[str]) -> int:
             errors.append(f"{rel}: expected exactly one <h1>, found {scan.h1}")
         if not scan.title.strip():
             errors.append(f"{rel}: empty <title>")
+        lo, hi = (45, 110) if str(rel).startswith("en/") is False and "/en/" not in str(rel) and "en/" not in str(rel) and rel.parts[0] != "en" else (70, 165)
         if not scan.description:
             errors.append(f"{rel}: missing meta description")
-        elif not 70 <= len(scan.description) <= 165:
-            warnings.append(f"{rel}: description is {len(scan.description)} chars")
+        elif not lo <= len(scan.description) <= hi:
+            warnings.append(f"{rel}: description is {len(scan.description)} chars (want {lo}-{hi})")
         if not scan.canonical.startswith(BASE):
             errors.append(f"{rel}: canonical {scan.canonical!r} is not under {BASE}")
         if not scan.jsonld:
@@ -154,7 +155,7 @@ def check_machine_files(errors: list[str], warnings: list[str]) -> None:
             errors.append(f"llms.txt: off-site link {link}")
 
     product = json.loads((DIST / "product.json").read_text("utf-8"))
-    for field in ("name", "version", "venues", "features", "risk_controls", "known_limitations"):
+    for field in ("name", "version", "markets", "capabilities", "delivery", "boundaries", "support"):
         if not product.get(field):
             errors.append(f"product.json: missing {field}")
 

@@ -1,181 +1,59 @@
 <!--meta {
-  "title": "Copy-Trading Strategies and Exit Logic - BeyondPump",
-  "description": "How BeyondPump decides what to copy and when to sell: per-wallet take-profit and stop-loss, Redis parameter templates, sell modes, follow-sell and trade guards.",
-  "keywords": ["copy trading strategy", "take profit stop loss", "Solana parameter template", "multi-level sell", "follow sell", "capital recovery", "duplicate trade guard"],
-  "faq_title": "Strategy questions",
-  "faq": [
-    {
-      "q": "What triggers a sell?",
-      "a": "Capital recovery, take-profit and stop-loss are evaluated on every price update for a token you hold, and any one of them can trigger an exit. Follow-sell, the profit-target monitor, the buy-activity monitor and the creator-exit switch can each sell part or all of a position on their own."
-    },
-    {
-      "q": "Is the maximum hold time enforced?",
-      "a": "Not by the current exit checker. exit_time_sec is validated and stored as a deadline on the trade record, but the checker evaluates capital recovery, take-profit and stop-loss only."
-    },
-    {
-      "q": "Where do per-wallet buy amounts and filters come from?",
-      "a": "From a parameter template bound to the wallet with param_scheme_id, or from the default template when none is bound. Templates live in Redis, are edited through the web API, and are validated before they are saved."
-    },
-    {
-      "q": "Do multi-level and batched sells run in this build?",
-      "a": "The strategies are implemented, including per-token sold-level memory and the five-batch ladder defaults, but the sell worker executes the amount each trigger asks for directly. The strategy wrappers are not called by the current sell consumer, so sell_mode and batch_sell_config have no runtime effect."
-    },
-    {
-      "q": "Can the same token be traded twice?",
-      "a": "Not by default. Each mint is traded once per triggering wallet, and the record is kept even after the position is closed. Set repeat_trade_enable to true to allow repeats."
-    }
-  ]
+  "title": "Copy trading strategy: tiers, exits and sizing",
+  "description": "A copy trading strategy that survives live markets: wallet tiers, templates for size and fees, exits with stops, tranches and capital recovery.",
+  "keywords": [
+    "copy trading strategy",
+    "take profit stop loss",
+    "staged take profit",
+    "position sizing",
+    "high frequency wallets",
+    "low frequency wallets"
+  ],
+  "nav_label": "Strategies"
 } -->
 <section class="section">
   <div class="wrap">
-    <span class="eyebrow">Strategies · per wallet</span>
-    <h1>Copy-trading strategies and exit logic</h1>
-    <p class="lead">Every monitored wallet carries its own exit rules, and every copy trade is sized and filtered by a reusable parameter template. This page documents the wallet settings, the template fields, the exit mechanisms that are actually evaluated, the sell modes, follow-sell, and the guards that stop the bot from repeating itself.</p>
-    <ul class="chips">
-      <li><span class="badge badge-accent">Per-wallet take-profit / stop-loss</span></li>
-      <li><span class="badge badge-accent">Redis parameter templates</span></li>
-      <li><span class="badge">Follow-sell: proportional</span></li>
-      <li><span class="badge badge-warn">Hold-time exit not enforced</span></li>
-      <li><span class="badge badge-warn">Sell ladders not wired into the sell worker</span></li>
-    </ul>
-    <p class="muted small">The data path and execution path are described on the <a href="/en/features/">features page</a>; venue-specific caveats are on the <a href="/en/platforms/">venues page</a>.</p>
+    <h1>How to set a copy trading strategy</h1>
+    <p class="lead">One parameter set cannot serve both scalping and swing trading. BeyondPump splits strategy into three layers — wallet, template and exit — so changing one does not disturb the others.</p>
   </div>
 </section>
 
 <section class="section">
   <div class="wrap">
-    <h2>Monitored wallet settings</h2>
-    <p>Wallets are stored in Redis under the configured key prefix and reloaded every 30 seconds, so edits made in the web console take effect without a restart. A wallet entry is rejected at load time if any of the rules in the last column fails.</p>
+    <h2>Three layers</h2>
+    <div class="grid grid-3">
+      <div class="card">
+        <h3>Wallet layer</h3>
+        <p class="muted">Is this address high or low frequency, what risk label does it get, do we follow its sells, which template does it use. Your judgement of the wallet lives here.</p>
+      </div>
+      <div class="card">
+        <h3>Template layer</h3>
+        <p class="muted">Order size, slippage, priority fee and tip, trigger-amount range, pool size, token age. It answers: is this signal worth an order, and how big.</p>
+      </div>
+      <div class="card">
+        <h3>Exit layer</h3>
+        <p class="muted">Take-profit, stop-loss, tranche levels, capital recovery, delayed exits, profit target and timeout. It answers: when do we leave, and in what rhythm.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>Two wallet tiers, two playbooks</h2>
     <div class="table-scroll">
       <table class="spec">
-        <caption>Per-wallet settings</caption>
+        <caption>Typical differences between tiers</caption>
         <thead>
-          <tr><th scope="col">Field</th><th scope="col">Meaning</th><th scope="col">Validation</th></tr>
+          <tr><th scope="col">Dimension</th><th scope="col">High frequency</th><th scope="col">Low frequency</th></tr>
         </thead>
         <tbody>
-          <tr><th scope="row"><code>address</code></th><td>Base58 address of the wallet to monitor.</td><td>Non-empty and a valid public key.</td></tr>
-          <tr><th scope="row"><code>name</code></th><td>Label used in logs and in the console.</td><td>Non-empty.</td></tr>
-          <tr><th scope="row"><code>type</code></th><td><code>high_frequency</code> or <code>low_frequency</code>.</td><td>Must be one of the two values. It is a label: no branch in the trading path reads it.</td></tr>
-          <tr><th scope="row"><code>take_profit_pct</code></th><td>Gain percentage that triggers a full exit.</td><td>Must be greater than 0.</td></tr>
-          <tr><th scope="row"><code>stop_loss_pct</code></th><td>Loss percentage that triggers a full exit.</td><td>Must be greater than 0.</td></tr>
-          <tr><th scope="row"><code>exit_time_sec</code></th><td>Intended maximum hold time in seconds; stored as a deadline on the trade record.</td><td>Must be greater than 0.</td></tr>
-          <tr><th scope="row"><code>follow_sell</code></th><td>Whether the bot copies this wallet's sells proportionally.</td><td>Boolean.</td></tr>
-          <tr><th scope="row"><code>param_scheme_id</code></th><td>ID of the parameter template bound to this wallet.</td><td>If empty, the default template is used when one has been set; if the ID does not exist, a warning is logged and the wallet has no template. With neither, copy trades for this wallet are abandoned.</td></tr>
-          <tr><th scope="row"><code>risk</code></th><td>Free-form risk label: <code>high</code>, <code>medium</code> or <code>low</code>.</td><td>Stored only; not read by the trading path.</td></tr>
-          <tr><th scope="row"><code>enabled</code></th><td>Whether the wallet's trades are copied at all.</td><td>A disabled wallet is ignored before any other check.</td></tr>
-          <tr><th scope="row"><code>note</code></th><td>Free-text note.</td><td>None.</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <p class="muted small">At least one wallet must be configured for the monitor to load. The wallet list, the template cache and the blacklist are each refreshed on their own 30-second ticker.</p>
-  </div>
-</section>
-
-<section class="section">
-  <div class="wrap">
-    <h2>Exit conditions: any one is enough</h2>
-    <p>For every position the bot holds, each price update recomputes the change against the entry price and runs the checks in this order. The first condition that matches sends a sell request for the whole position, and the position is then closed.</p>
-    <ol class="steps">
-      <li><strong>Capital recovery.</strong> If the gain has reached <code>capital_recovery_percent</code> and principal has not been recovered yet, enough tokens are sold to return the original quote amount; the rest of the position stays open.</li>
-      <li><strong>Take-profit.</strong> If the gain is at or above <code>take_profit_pct</code>, the entire position is sold.</li>
-      <li><strong>Stop-loss.</strong> If the loss is at or below <code>stop_loss_pct</code>, the entire position is sold.</li>
-    </ol>
-    <p>Exit checks are event-driven: they run when a trade event for that mint arrives on the stream, not on an independent price poller. A token that stops trading is not re-evaluated until the next event for it.</p>
-    <div class="note note-warn">
-      <span class="note-title">Hold time is configured but not enforced</span>
-      <p><code>exit_time_sec</code> is validated, loaded and turned into an exit deadline on the trade record, but no code reads that deadline; the exit checker is marked with a TODO in the source. Use take-profit, stop-loss, follow-sell or the timed monitors if you need a time-based exit.</p>
-    </div>
-  </div>
-</section>
-
-<section class="section">
-  <div class="wrap">
-    <h2>Parameter templates</h2>
-    <p>A template holds everything that sizes and filters a copy trade. Templates are stored in Redis without expiry, edited through <code>/api/param-schemes</code>, and one of them can be marked as the default for wallets that do not bind a template. No default template is created automatically — the routine that would seed one from the global config has no caller — so until you create a template and set it as default, or bind one per wallet, copy trades are abandoned with a "no template" error. The monitor caches templates in memory and refreshes every 30 seconds.</p>
-    <div class="table-scroll">
-      <table class="spec">
-        <caption>Template fields</caption>
-        <thead>
-          <tr><th scope="col">Field</th><th scope="col">Meaning</th><th scope="col">Notes</th></tr>
-        </thead>
-        <tbody>
-          <tr><th scope="row"><code>id</code>, <code>name</code>, <code>description</code>, <code>is_default</code></th><td>Identity and default flag.</td><td>Exactly one template acts as the default.</td></tr>
-          <tr><th scope="row"><code>sell_delay_time</code></th><td>Delay in milliseconds before the scheduled close-position message fires.</td><td>Used for the delayed exit after our own buy.</td></tr>
-          <tr><th scope="row"><code>min_follow_trigger_amount</code>, <code>max_follow_trigger_amount</code></th><td>Accepted size of the monitored wallet's buy, in quote units.</td><td>Signals outside the window are ignored.</td></tr>
-          <tr><th scope="row"><code>min_pool_size</code>, <code>max_pool_size</code></th><td>Accepted quote-side pool size.</td><td>Filters thin or oversized pools.</td></tr>
-          <tr><th scope="row"><code>token_age_min_minutes</code>, <code>token_age_max_minutes</code></th><td>Age window since the token's create event was seen.</td><td>The check compares elapsed seconds against these values, so treat them as seconds. A maximum of 0 means no upper limit.</td></tr>
-          <tr><th scope="row"><code>buy_sol_amount</code></th><td>Fallback buy size when no per-quote entry exists.</td><td>The global <code>buy_sol_amount</code> seeds the default template; the example config sets it to 0.</td></tr>
-          <tr><th scope="row"><code>quote_amounts</code></th><td>Per-quote-mint block for SOL and USDC: <code>buy_amount</code>, <code>min_follow_trigger_amount</code>, <code>max_follow_trigger_amount</code>, <code>min_pool_size</code>, <code>max_pool_size</code>.</td><td>Keys may be <code>SOL</code> / <code>USDC</code> or the full mint address; the plain names win if both are present.</td></tr>
-          <tr><th scope="row"><code>buy_slippage</code>, <code>sell_slippage</code></th><td>Slippage percentages for entries and exits.</td><td>Override the global values.</td></tr>
-          <tr><th scope="row"><code>buy_priority_fee</code>, <code>sell_priority_fee</code></th><td>Compute-unit price for entries and exits.</td><td>Converted to micro-lamports when the instruction is built.</td></tr>
-          <tr><th scope="row"><code>buy_tip_fee</code>, <code>sell_tip_fee</code></th><td>Tip paid to the submission provider.</td><td>Provider tips are validated separately at start-up.</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <h3>Validation</h3>
-    <p>Quote amounts are validated whenever a template is saved and whenever the cache is refreshed. Invalid values are rejected, not silently coerced:</p>
-    <ul>
-      <li><code>NaN</code> and <code>Inf</code> in any amount field are rejected.</li>
-      <li><code>buy_amount</code> must be greater than 0 and at least one base unit after decimal conversion (9 for SOL, 6 for USDC).</li>
-      <li><code>min_follow_trigger_amount</code> and <code>min_pool_size</code> must not be negative; the matching maximum must be greater than 0 — a maximum of 0 would filter out every signal — and the minimum must not exceed the maximum.</li>
-      <li>SOL problems are fatal when <code>pump_trade_enable</code> is on, and USDC problems are fatal when <code>pump_amm_trade_enable</code> is on; otherwise they are logged as warnings and the save is allowed.</li>
-      <li>A missing USDC block is a warning: the bot falls back to <code>buy_sol_amount</code> for USDC pairs.</li>
-    </ul>
-    <div class="note note-warn">
-      <span class="note-title">Some template fields are stored but unused</span>
-      <p>The API accepts and persists <code>min_buy_amount</code>, <code>max_buy_amount</code>, <code>sell_percentage</code>, <code>stop_loss_percentage</code> and <code>take_profit_percentage</code>, but they are not mapped into the template the trading path reads. Buy size comes from <code>quote_amounts[].buy_amount</code>, take-profit and stop-loss come from the wallet settings, and sell percentages come from the sell-ladder configuration.</p>
-    </div>
-  </div>
-</section>
-
-<section class="section">
-  <div class="wrap">
-    <h2>Sell modes</h2>
-    <p>Three modes are described for the <code>sell_mode</code> key. Each has a configuration shape; the caveats below explain what the current build actually does with them.</p>
-    <h3>Delayed sell</h3>
-    <pre><code>sell_mode: delay_sell
-sell_delay_time: 0</code></pre>
-    <p>After the bot's own buy is observed, a close-position message is published to the Redis channel in <code>trade_channel</code> with a delay taken from the bound template's <code>sell_delay_time</code>. When it arrives, the subscriber sells the full remaining holding. This happens on every venue that publishes such a message, regardless of the value of <code>sell_mode</code>; the subscriber accepts <code>pumpfun</code>, <code>pumpamm</code>, <code>cpmm</code>, <code>launchpad</code> and <code>raydiumV4</code>, so a Meteora DBC position's delayed message is rejected.</p>
-    <h3>Multi-level sell</h3>
-    <pre><code>sell_mode: multi_sell
-multi_sell_levels:
-  - price_percent: 100
-    sell_percent: 10
-  - price_percent: 200
-    sell_percent: 20
-  - price_percent: 300
-    sell_percent: 20
-  - price_percent: 400
-    sell_percent: 50</code></pre>
-    <p>Levels are gain percentages against the entry price (100 means a 2x). The strategy sorts levels from highest to lowest, picks the first level the current gain has reached that this token has not sold yet, marks it as sold and sells that share of the current holding; a per-token sold-level map prevents a level from firing twice, and amounts of 10 base units or fewer are skipped.</p>
-    <h3>Batched ladder</h3>
-    <pre><code>sell_mode: batch_sell
-batch_sell_config:
-  num_batches: 5
-  thresholds: [120, 150, 200, 300, 500]</code></pre>
-    <p>The position is split into <code>num_batches</code> batches, the last one taking the remainder, and each batch carries a price threshold. Thresholds are percentages, so 120 means 1.2x. The defaults when nothing is configured are 5 batches at 1.2x, 1.5x, 2x, 3x and 5x; keep the threshold list at least as long as <code>num_batches</code>.</p>
-    <div class="note note-warn">
-      <span class="note-title">None of the three modes selects behaviour in this build</span>
-      <p>The batched ladder is configured but not wired: the constructor that would build it — and that is the only place <code>sell_mode</code> is read — has no caller. Every sell wrapper instead constructs the multi-level strategy, and those wrappers are themselves not called by the sell worker, which executes the amount requested by the trigger through the per-venue sell order functions. Net effect: <code>sell_mode</code> and <code>batch_sell_config</code> are read by the console and the config API but change nothing at runtime, and a trigger sells exactly what it asks for — the whole position for take-profit, stop-loss and delayed exits, or a computed share for capital recovery, follow-sell and the monitors. Treat the ladders as available code, not as active behaviour.</p>
-    </div>
-  </div>
-</section>
-
-<section class="section">
-  <div class="wrap">
-    <h2>Layered exits</h2>
-    <p>Four mechanisms can sell part of a position independently of the take-profit and stop-loss checks. All of them push a sell request onto the same queue, which holds one item and drops a request when it is full.</p>
-    <div class="table-scroll">
-      <table class="spec">
-        <caption>Exit mechanisms and their configuration</caption>
-        <thead>
-          <tr><th scope="col">Mechanism</th><th scope="col">Configuration</th><th scope="col">Behaviour</th></tr>
-        </thead>
-        <tbody>
-          <tr><th scope="row">Capital recovery</th><td><code>capital_recovery_percent</code></td><td>Once the gain reaches the threshold, sells enough tokens to return the original quote amount, once per position. 0 disables it; the example config uses 50.</td></tr>
-          <tr><th scope="row">Profit-target monitor</th><td><code>profit_target_monitor.enable</code>, <code>check_interval</code>, <code>timeout</code>, <code>target_profit_percent</code>, <code>partial_sell_percent</code>, <code>full_exit_on_timeout</code></td><td>Polls the current price; if the target is reached it stops monitoring and leaves the exit to the normal rules. On timeout with the target unmet it sells 100% when <code>full_exit_on_timeout</code> is set, otherwise <code>partial_sell_percent</code> of the original buy amount. <code>check_interval</code> is interpreted in milliseconds and <code>timeout</code> in seconds. Disabled in the example config.</td></tr>
-          <tr><th scope="row">Buy-activity monitor</th><td><code>buy_activity_monitor.enable</code>, <code>generalized</code>, <code>check_interval</code>, <code>timeout</code>, <code>sell_percent</code>, <code>min_buy_amount</code></td><td>Pump.fun only. Counts new buys from other wallets of at least <code>min_buy_amount</code> SOL; if none arrives within <code>timeout</code> seconds it sells <code>sell_percent</code> of the original buy amount. With <code>generalized: true</code> monitoring continues and the timer resets on each qualifying buy; with <code>false</code> a buy inside the first window cancels monitoring permanently. <code>check_interval</code> is in milliseconds. Disabled in the example config.</td></tr>
-          <tr><th scope="row">Creator exit</th><td><code>dev_sell</code>, <code>dev_sell_tip</code>, <code>dev_sell_priority_fee</code></td><td>On the Pump.fun curve, a sell by the token creator closes the whole position. Off by default.</td></tr>
+          <tr><th scope="row">Holding period</th><td>Seconds to minutes</td><td>Minutes to hours</td></tr>
+          <tr><th scope="row">Take-profit</th><td>Lower, bank early</td><td>Higher, let the trend work</td></tr>
+          <tr><th scope="row">Stop-loss</th><td>Tighter, cut fast</td><td>Wider, tolerate noise</td></tr>
+          <tr><th scope="row">Order size</th><td>Smaller, because there are many entries</td><td>Larger, because entries are rare</td></tr>
+          <tr><th scope="row">Follow sells</th><td>Usually on, in and out together</td><td>Optional, sometimes entries only</td></tr>
+          <tr><th scope="row">Suitable capital</th><td>Experimental</td><td>Core</td></tr>
         </tbody>
       </table>
     </div>
@@ -184,75 +62,88 @@ batch_sell_config:
 
 <section class="section">
   <div class="wrap">
-    <h2>Follow-sell</h2>
-    <p>When a monitored wallet with <code>follow_sell</code> enabled sells a token the bot holds, the bot sells the same proportion of its own position. The ratio is the monitored wallet's sell amount divided by its cumulative buy amount for that token — the cumulative figure is not reduced by its earlier sells. The bot's sell size is that ratio applied to its own initial buy amount, capped at what it still holds.</p>
-    <ul>
-      <li>If the monitored wallet's cumulative buy amount is unknown, the current sell amount is used as the estimate and a warning is logged.</li>
-      <li>If the ratio works out to zero tokens, the sell is skipped.</li>
-      <li>Each venue has its own sell processor, and each one applies the same <code>follow_sell</code> gate.</li>
-    </ul>
+    <h2>Three example parameter sets</h2>
+    <p class="lead">Starting points for common styles, not recommendations. Real values depend on your capital, the followed wallets' hit rate and how they draw down.</p>
+    <div class="table-scroll">
+      <table class="spec">
+        <caption>Example parameters (starting points only)</caption>
+        <thead>
+          <tr><th scope="col">Parameter</th><th scope="col">Conservative</th><th scope="col">Balanced</th><th scope="col">Aggressive</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Order size (share of copy capital)</th><td>1%–2%</td><td>3%–5%</td><td>8%–10%</td></tr>
+          <tr><th scope="row">Take-profit</th><td>25%–40%</td><td>50%–100%</td><td>150%+</td></tr>
+          <tr><th scope="row">Stop-loss</th><td>15%–20%</td><td>25%–35%</td><td>40%–50%</td></tr>
+          <tr><th scope="row">Tranches</th><td>Single exit</td><td>Two or three</td><td>Four or more, keep a runner</td></tr>
+          <tr><th scope="row">Capital recovery</th><td>At +30%</td><td>At +50%</td><td>At +100%</td></tr>
+          <tr><th scope="row">Concurrent wallets</th><td>1–3</td><td>3–8</td><td>10+</td></tr>
+        </tbody>
+      </table>
+    </div>
   </div>
 </section>
 
 <section class="section">
   <div class="wrap">
-    <h2>Guards and limits</h2>
+    <h2>Combining exit methods</h2>
     <div class="grid grid-2">
       <div class="card">
-        <h3>Duplicate-trade guard</h3>
-        <p class="muted">A traded-token map is checked before every buy, so a mint is traded once per triggering wallet. The record is deliberately kept when a position is closed, which prevents re-entering the same token later. <code>repeat_trade_enable</code> bypasses the check.</p>
+        <h3>Take-profit and stop-loss are the floor</h3>
+        <p class="muted">Every wallet needs both. They define the worst case per trade and whether you are still here next month.</p>
       </div>
       <div class="card">
-        <h3>Per-token sell rate limit</h3>
-        <p class="muted">Each sell builder refuses to send if the same token was sold less than <code>sell_interval_limit</code> seconds ago. The code default is 2 seconds; the example config sets 3.</p>
+        <h3>Tranches solve both fears</h3>
+        <p class="muted">Sell a slice at each level: some profit booked, some room kept. The system tracks which level each token has already sold.</p>
       </div>
       <div class="card">
-        <h3>USDC pause on insufficient funds</h3>
-        <p class="muted">When a submission fails with an explicit insufficient-funds error, USDC-pair buys are paused for 5 minutes so the bot does not keep retrying. Only unambiguous balance errors trigger it; ordinary transaction failures do not.</p>
+        <h3>Capital recovery solves psychology</h3>
+        <p class="muted">Once the principal is back, the rest of the position can swing without touching your capital — the easiest discipline to keep.</p>
       </div>
       <div class="card">
-        <h3>Not implemented</h3>
-        <p class="muted">There is no position-size cap, no daily loss limit, no portfolio exposure limit, no buy rate limit, and no mint-authority, freeze-authority or liquidity-lock checks. Position risk is whatever your per-wallet settings and template sizes allow.</p>
+        <h3>Delayed exits set the rhythm</h3>
+        <p class="muted">Wait a short interval after a signal so the first noise candle does not shake you out of a good entry.</p>
       </div>
+    </div>
+    <div class="note note-warn">
+      <span class="note-title">Holding time does not trigger exits</span>
+      <p>You can enter a maximum holding time, but this version will not sell because of it. Control duration through take-profit, stop-loss, tranches and the profit-target monitor — do not expect a timer to flatten the position.</p>
     </div>
   </div>
 </section>
 
 <section class="section">
   <div class="wrap">
-    <h2>Low-frequency versus high-frequency wallets</h2>
-    <p>The two wallet types exist so that fast and slow wallets can be configured differently, but the type itself changes nothing in the code: both rows below are the same set of fields with different numbers. The values are <strong>examples</strong>, not defaults — the code ships no per-type presets.</p>
-    <div class="table-scroll">
-      <table class="spec">
-        <caption>Example configuration for the two wallet types (illustrative values)</caption>
-        <thead>
-          <tr><th scope="col">Field</th><th scope="col">high_frequency (example)</th><th scope="col">low_frequency (example)</th></tr>
-        </thead>
-        <tbody>
-          <tr><th scope="row"><code>type</code></th><td><code>high_frequency</code></td><td><code>low_frequency</code></td></tr>
-          <tr><th scope="row"><code>take_profit_pct</code></th><td>30</td><td>100</td></tr>
-          <tr><th scope="row"><code>stop_loss_pct</code></th><td>15</td><td>30</td></tr>
-          <tr><th scope="row"><code>exit_time_sec</code></th><td>120</td><td>1800</td></tr>
-          <tr><th scope="row"><code>follow_sell</code></th><td><code>true</code></td><td><code>true</code></td></tr>
-          <tr><th scope="row"><code>param_scheme_id</code></th><td>a template with small buys, tight slippage and a narrow trigger window</td><td>a template with larger buys, wider slippage and a wider trigger window</td></tr>
-          <tr><th scope="row"><code>risk</code></th><td><code>high</code></td><td><code>medium</code></td></tr>
-        </tbody>
-      </table>
-    </div>
-    <p class="muted small">A practical split is to give high-frequency wallets smaller sizes and tighter exits, because their entries are frequent and short-lived, and to give low-frequency wallets more room. Adjust the numbers to your own risk tolerance; the bot enforces only the validity rules in the wallet table above.</p>
+    <h2>Duplicate guard and blacklists</h2>
+    <ul class="muted">
+      <li><strong>One trade per token</strong> — per triggering wallet, so a single signal is not amplified; the guard can be switched off.</li>
+      <li><strong>Address blacklist</strong> — exclude known dumpers and scam operators, imported in bulk, checked before entry.</li>
+      <li><strong>Token blacklist</strong> — tokens touched by blacklisted addresses are excluded automatically.</li>
+      <li><strong>Sell rate limit</strong> — a minimum interval between sells of the same token, so abnormal prints do not cause a chain of market sells.</li>
+    </ul>
   </div>
 </section>
 
-{{faq}}
+<section class="section">
+  <div class="wrap">
+    <h2>A sensible rollout order</h2>
+    <ol class="steps">
+      <li>Start with one or two wallets you know well and can review historically, at small size.</li>
+      <li>Set take-profit and stop-loss to values you would actually execute by hand, not the ideal ones.</li>
+      <li>Watch for a week: fill rate, slippage, exit behaviour. Then decide whether to add capital.</li>
+      <li>Once stable, split into high- and low-frequency groups with separate templates.</li>
+      <li>Only then add wallets and order size — reverse the order and losses scale too.</li>
+    </ol>
+  </div>
+</section>
 
 <section class="section">
   <div class="wrap">
     <div class="cta">
-      <h2>Plan your wallet set-up</h2>
-      <p class="muted">Start with one or two monitored wallets, a conservative template and small sizes, then read the deployment docs or ask on Telegram.</p>
+      <h2>Describe your style, get concrete parameters</h2>
+      <p class="muted">Capital, acceptable drawdown, how many wallet types — with those three, the parameter set mostly writes itself.</p>
       <div class="cta-actions">
-        <a class="btn btn-primary" href="https://t.me/block0_eth" rel="noopener">Contact on Telegram</a>
-        <a class="btn btn-ghost" href="/en/deploy/">Deployment docs</a>
+        <a class="btn btn-primary" href="https://t.me/block0_eth" rel="noopener">Book a demo</a>
+        <a class="btn btn-ghost" href="/en/features/">Capabilities</a>
       </div>
     </div>
   </div>

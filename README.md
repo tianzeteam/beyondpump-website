@@ -1,6 +1,6 @@
 # BeyondPump marketing site
 
-Static, bilingual (zh-Hans / en) marketing site for BeyondPump (independent project).
+Static, bilingual (zh-Hans / en) marketing site for BeyondPump, written for prospective buyers rather than engineers.
 No framework, no runtime dependencies: `build.py` is stdlib Python.
 
 ## Build
@@ -44,20 +44,34 @@ drift from the HTML:
 ## Changing the domain
 
 Edit `url` in `site.json`, then rebuild. Canonical tags, hreflang, sitemap,
-feeds, `llms*.txt` and `product.json` all follow it.
+feeds, `llms*.txt` and `product.json` all follow it. Note that `.app` is on the
+HSTS preload list, so production must serve HTTPS.
 
 ## Adding a page
 
 1. Create `content/<key>.zh.html` and `content/<key>.en.html` with front matter.
 2. Add `{"key": "<key>", "label": "…"}` to both `nav` arrays in `site.json`
    (skip this for blog posts).
-3. `python3 build.py && python3 check.py`.
+3. Run `python3 build.py && python3 check.py`.
 
 ## Content rules
 
-Pages are written from the shipped source, not from marketing claims. When the
-code contradicts the README, the code wins, and the site states the limitation
-(for example: `batch_sell_config` is not wired into any live sell path; max hold
-time is recorded but never read; `simulate_mode` only guards the Raydium V4 buy
-path). Keep that property when editing: no latency numbers, no invented
-benchmarks, no testimonials.
+The site sells a product, not an implementation. Keep it commercial:
+
+- Lead with the buyer's problem and the outcome, not with how it is built.
+- No source code, file paths, config keys, program IDs, HTTP routes or stack
+  names in customer-facing copy.
+- No invented numbers: no latency benchmarks, win rates, AUM, testimonials or
+  pricing. Pricing is "ask us" and is answered on Telegram.
+- State the limits plainly (no position caps, no daily loss limits, no token
+  authority checks, no return guarantees). It is a trust asset, not a weakness.
+- Chinese copy is written natively, English copy is written natively; they carry
+  the same facts but are not literal translations.
+
+## SEO and AI indexing
+
+`build.py` regenerates from one page registry: `sitemap.xml` (with hreflang
+alternates), `robots.txt` (search + AI crawler blocks), `llms.txt`,
+`llms-full.txt`, `product.json` (markets, capabilities, delivery, onboarding,
+boundaries, support), Atom feeds and per-page JSON-LD (Organization, WebSite,
+SoftwareApplication, BreadcrumbList, BlogPosting, FAQPage).

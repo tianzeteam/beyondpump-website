@@ -1,0 +1,135 @@
+<!--meta {
+  "title": "服务与交付 — 自托管、代部署与策略调优",
+  "description": "BeyondPump 的三种交付方式：提供安装包自行部署、我们远程代部署并交付可用系统、按你的风格做策略调优；以及上线流程、日常运维与支持方式。",
+  "keywords": ["跟单系统部署", "代部署", "策略调优", "自托管交易软件", "上线流程", "技术支持"],
+  "nav_label": "服务与交付"
+} -->
+<section class="section">
+  <div class="wrap">
+    <h1>服务与交付</h1>
+    <p class="lead">软件怎么到你手里、多久能用起来、后面谁维护——这一页把交付方式和支持范围说清楚，避免签完才发现预期不一致。</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>三种交付方式</h2>
+    <div class="grid grid-3">
+      <div class="card">
+        <h3>自行部署</h3>
+        <p class="muted">交付安装包与部署手册。你在自己的 Linux 服务器上运行，数据、私钥与配置完全由你掌握。</p>
+        <p class="muted"><strong>适合：</strong>有运维能力、希望完全自主的团队。</p>
+      </div>
+      <div class="card">
+        <h3>代部署</h3>
+        <p class="muted">我们远程完成环境搭建、依赖安装、参数配置与小额试跑，交付可直接使用的系统与后台账号。</p>
+        <p class="muted"><strong>适合：</strong>想尽快跑起来、不想折腾环境的用户。</p>
+      </div>
+      <div class="card">
+        <h3>策略调优</h3>
+        <p class="muted">在部署基础上，按你的交易风格配置钱包分层、止盈止损、仓位与过滤条件，并一起做小规模实盘验证。</p>
+        <p class="muted"><strong>适合：</strong>有明确风格、需要把参数落到实处的用户。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>各自需要准备什么</h2>
+    <div class="table-scroll">
+      <table class="spec">
+        <caption>交付清单</caption>
+        <thead>
+          <tr><th scope="col">方式</th><th scope="col">你需要准备</th><th scope="col">我们提供</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">自行部署</th><td>一台 Linux 服务器、Solana 数据源、交易钱包</td><td>安装包、部署手册、配置说明</td></tr>
+          <tr><th scope="row">代部署</th><td>交易钱包与资金安排</td><td>服务器环境、系统安装、参数配置、试跑</td></tr>
+          <tr><th scope="row">策略调优</th><td>钱包清单、资金规模、可接受回撤</td><td>分层方案、参数模板、实盘验证与复盘</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted">数据源可以是公共节点，也可以是你自己购买的专用节点；后者通常更稳定，费用由你直接支付给服务商。</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>上线流程</h2>
+    <ol class="steps">
+      <li><strong>沟通目标。</strong>跟什么类型的钱包、预算区间、能接受多大回撤、希望多久上线。</li>
+      <li><strong>确定方案。</strong>自行部署还是代部署；服务器与数据源怎么安排。</li>
+      <li><strong>配置策略。</strong>钱包分层、止盈止损、仓位模板、过滤条件逐项落地。</li>
+      <li><strong>小额试跑。</strong>用最小仓位验证成交、滑点与退出逻辑，确认没有意外行为。</li>
+      <li><strong>放大运行。</strong>确认表现后提高单笔金额与跟单钱包数量，并按周复盘。</li>
+    </ol>
+    <div class="note">
+      <span class="note-title">时间预期</span>
+      <p>代部署通常在沟通确认后的一个工作日内可以跑通小额流程；策略调优需要更长时间，因为要陪跑一段真实行情才能看出参数是否合适。</p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>日常运维</h2>
+    <div class="table-scroll">
+      <table class="spec">
+        <caption>你需要做的与软件替你做的</caption>
+        <thead>
+          <tr><th scope="col">事项</th><th scope="col">说明</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">钱包与策略维护</th><td>在后台增删钱包、调整模板与止盈止损，改完即时生效</td></tr>
+          <tr><th scope="row">运行状态</th><td>后台查看进程是否在跑；异常时一键重启</td></tr>
+          <tr><th scope="row">日志</th><td>支持文本或结构化格式，可直接接入你自己的日志系统</td></tr>
+          <tr><th scope="row">资金核对</th><td>余额定时刷新，方便与链上记录对账</td></tr>
+          <tr><th scope="row">数据源续费</th><td>RPC 与实时数据节点由你持有并续费，避免依赖第三方额度</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>支持</h2>
+    <div class="grid grid-3">
+      <div class="card">
+        <h3>渠道</h3>
+        <p class="muted">Telegram 一对一，部署与参数问题都可以直接问。</p>
+      </div>
+      <div class="card">
+        <h3>语言</h3>
+        <p class="muted">中文与英文均可。</p>
+      </div>
+      <div class="card">
+        <h3>响应</h3>
+        <p class="muted">工作日响应，影响交易的问题优先处理。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-tight">
+  <div class="wrap">
+    <div class="note">
+      <span class="note-title">报价方式</span>
+      <p>不公开标价：交付方式、钱包数量与是否需要策略陪跑差别很大，统一价格对双方都不公平。说明你的情况后，我们会给出明确报价与排期，确认前不会有额外费用。</p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="cta">
+      <h2>先聊一次，再决定交付方式</h2>
+      <p class="muted">把你的钱包数量、资金规模与上线时间说一下，我们直接给方案和报价。</p>
+      <div class="cta-actions">
+        <a class="btn btn-primary" href="https://t.me/block0_eth" rel="noopener">预约演示</a>
+        <a class="btn btn-ghost" href="/security/">安全与风险</a>
+      </div>
+    </div>
+  </div>
+</section>

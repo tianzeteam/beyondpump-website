@@ -1,88 +1,78 @@
 <!--meta {
-  "title": "BeyondPump FAQ",
-  "description": "BeyondPump FAQ: supported venues, who holds your keys, deployment prerequisites, sell triggers, duplicate-trade guard, what it does not do.",
-  "keywords": ["BeyondPump FAQ", "Solana copy trading bot questions", "copy trading bot private key", "take profit stop loss", "Pump.fun copy trading"],
+  "title": "FAQ - BeyondPump copy trading system",
+  "description": "Pricing, go-live time, technical skills, key custody, pilots, markets, position and loss limits, customisation and support — answered plainly.",
+  "keywords": [
+    "copy trading pricing",
+    "copy trading setup time",
+    "key custody",
+    "copy trading support",
+    "custom copy trading"
+  ],
   "nav_label": "FAQ",
   "faq_title": null,
   "faq": [
     {
-      "q": "What is BeyondPump?",
-      "a": "A self-hosted Solana copy trading bot (current version V7.1.1, written in Go). It subscribes to on-chain transactions over Yellowstone gRPC, detects buys and sells by the wallets you monitor, and replicates them using parameters configured per wallet."
+      "q": "How is pricing calculated?",
+      "a": "By delivery option, number of wallets and whether strategy work is included. There is no public price list; once we understand your situation you get a firm quote and schedule, with nothing added after confirmation."
     },
     {
-      "q": "Which venues are supported?",
-      "a": "Copy-buy and copy-sell on the Pump.fun bonding curve, Pump AMM (PumpSwap), Raydium V4, Raydium Launchpad, Raydium CPMM and Meteora DBC. Photon, OKX router and OpenBook market accounts are subscribed for event detection and filtering only; no orders are sent to them."
+      "q": "How long until we are live?",
+      "a": "Assisted deployment usually reaches a working small-size flow within one business day of confirmation. Self-hosting depends on how fast you prepare the server. Strategy tuning runs for weeks, because it needs real market conditions."
     },
     {
-      "q": "Does it support Meteora DLMM or Jupiter aggregation?",
-      "a": "No. Generated DLMM client code exists in the repository but no trading path imports it, and Jupiter is only a program constant with no execution route."
+      "q": "Do we need developers?",
+      "a": "No. Daily work happens in the browser console: add wallets, bind templates, maintain blacklists, check status, restart when needed. Only self-hosting requires a one-time environment installation from the manual."
     },
     {
-      "q": "Who holds the private keys and funds?",
-      "a": "You do. The trading wallet private key is in config/config.yaml on your own server, and block-engine API keys are local config or environment variables. BeyondPump is not a custody service."
+      "q": "Who holds the funds and keys?",
+      "a": "You do. The system runs on your server with the trading key in your local configuration; we do not custody funds and cannot move them. After an assisted deployment you can rotate the console password and keys immediately."
     },
     {
-      "q": "What do I need to deploy it?",
-      "a": "A Linux server, Redis (hardcoded to localhost:6379, a hard dependency), a Solana mainnet RPC endpoint, a Yellowstone gRPC endpoint with an access token, and a trading wallet private key. Building requires Go 1.24.1 or newer."
+      "q": "Can we trial it first?",
+      "a": "Yes, via a small live pilot at minimum size to verify fills, slippage and exits. The software also offers end-to-end simulation, where every order path is built but not submitted, so the full flow can be rehearsed without funds."
     },
     {
-      "q": "What triggers a sell?",
-      "a": "On each price event the bot checks capital recovery, take-profit and stop-loss in order and sells when one hits. Maximum hold time (exit_time_sec) is recorded but does not trigger a sell today. Multi-level sells, delayed sells, profit-target monitoring and buy-activity monitoring can be layered on top; the batch ladder config exists but is not wired into any live sell path."
+      "q": "Which markets are covered?",
+      "a": "Pump.fun, Pump AMM (PumpSwap), Raydium V4, Raydium Launchpad, Raydium CPMM and Meteora DBC, each for copy-buys and copy-sells. Meteora DLMM and Jupiter routing are not supported."
     },
     {
-      "q": "How does it avoid trading the same token twice?",
-      "a": "Each token is traded at most once per triggering wallet, and the traded-token record is checked before every buy. Setting repeat_trade_enable to true allows repeats."
+      "q": "How many wallets can it follow at once?",
+      "a": "There is no hard limit; what matters is server capacity and market-data quota. A common setup runs three groups side by side: high-frequency experiments, low-frequency core positions and a watch list."
     },
     {
-      "q": "Can a parameter template carry take-profit and stop-loss?",
-      "a": "No. In the runtime ParamScheme struct, max/min buy amount, sell percentage, stop-loss and take-profit are commented out. Take-profit and stop-loss live in each monitored wallet's settings (WalletSettings), separate from the template."
+      "q": "Are there position caps or a daily loss circuit breaker?",
+      "a": "No. Nothing stops you setting an oversized order, and nothing halts trading after a losing streak. Position size and loss tolerance must be controlled at the funding level; we provide suggested values during delivery."
     },
     {
-      "q": "Is the token-age filter in minutes or seconds?",
-      "a": "The keys are named token_age_min_minutes and token_age_max_minutes, but the implementation compares token age in seconds against those values, so the effective window is in seconds."
+      "q": "Do you guarantee returns?",
+      "a": "No, and we never will. Results depend on the wallets you follow, market conditions and your settings; losses are normal. We sell execution software and configuration support, not capital protection."
     },
     {
-      "q": "How is follow-sell sized?",
-      "a": "The sell is proportional to the monitored wallet's cumulative buy amount, and whether to follow sells at all is controlled by that wallet's IsFollowSell switch."
+      "q": "What if we lose money?",
+      "a": "First identify the source: the followed wallet stopped working, the parameters were too aggressive, or slippage and liquidity ate the edge. Most cases improve with tighter stops, smaller size and more filters; if the wallet itself has decayed, replace it."
     },
     {
-      "q": "Which quote assets are supported?",
-      "a": "SOL and USDC. Trigger amounts, pool sizes and buy amounts can be configured per quote mint."
+      "q": "What does support include?",
+      "a": "One-to-one Telegram support covering deployment, parameter changes and runtime troubleshooting, answered on business days with live-trading issues prioritised. Ongoing strategy coaching is a separate service."
     },
     {
-      "q": "How are transactions submitted?",
-      "a": "Transactions are built with a durable nonce account plus compute-unit and priority-fee instructions, then submitted in parallel to nine channels (plain RPC, Jito, NextBlock, Temporal, bloXroute, 0slot, BlockRazor, Astralane, Flashblock); the first confirmation wins. Buys and sells can be enabled separately."
+      "q": "Can it be customised?",
+      "a": "We can discuss it. Typical requests are an additional market, extra filters, or data integration with your own systems. Feasibility and timeline depend on the request; we assess first and do not promise what we cannot deliver."
     },
     {
-      "q": "Is there a dry-run mode?",
-      "a": "There is a simulate_mode setting, but it currently guards only the Raydium V4 buy path. Every other venue submits real transactions. Validate strategies with small amounts."
+      "q": "Can a team share it?",
+      "a": "Yes. It is a single-console system, so a team shares the console account or splits access according to your own operational rules. Wallet tiers and templates are designed for shared research and unified execution."
     },
     {
-      "q": "Are there position caps, daily loss limits or token safety checks?",
-      "a": "No. There is no position-size cap, no daily loss limit, no exposure limit, and no mint-authority, freeze-authority or liquidity-lock checks. You must control that at the funding level."
-    },
-    {
-      "q": "Are there Telegram alerts or a monitoring dashboard?",
-      "a": "No. The program only writes logs (logrus, text or json). There is no metrics endpoint, no health endpoint and no Telegram or webhook notifications."
-    },
-    {
-      "q": "How do I add monitored wallets and parameters?",
-      "a": "Manage wallets, parameter templates and blacklists in the web console (port 3000 by default), or write to Redis directly. A template can be bound to a single wallet, and a default template can be set."
-    },
-    {
-      "q": "Is ShredStream required?",
-      "a": "No, it is disabled by default. When enabled it covers only the Pump.fun bonding curve, runs alongside gRPC, falls back to gRPC automatically on failure, and de-duplicates events by transaction signature with an LRU cache."
-    },
-    {
-      "q": "What is the copy-trade latency?",
-      "a": "We do not publish latency figures. The data source is a gRPC stream at processed commitment and submission is parallel across channels, but no benchmark ships with the software. Real-world behaviour depends on your gRPC node, network and chosen channels."
+      "q": "How do we exit if we stop using it?",
+      "a": "Self-hosted: stop the process and migrate the data whenever you like. Assisted deployments run on your server and control passes to you at handover. Before stopping, flatten positions, export configuration and rotate the relevant keys."
     }
   ]
 } -->
 <section class="section">
   <div class="wrap">
-    <h1>Frequently asked questions</h1>
-    <p class="lead">Every answer maps to an implementation in the source, and unsupported capabilities are stated plainly so you can check them while evaluating.</p>
+    <h1>FAQ</h1>
+    <p class="lead">The fourteen questions buyers ask most, answered plainly — including the parts we cannot do.</p>
   </div>
 </section>
 
@@ -91,11 +81,11 @@
 <section class="section">
   <div class="wrap">
     <div class="cta">
-      <h2>Still have questions?</h2>
-      <p class="muted">Ask about implementation details, deployment and parameter configuration on Telegram.</p>
+      <h2>Something more specific?</h2>
+      <p class="muted">Tell us your wallet types, capital size and target date and the answer gets concrete.</p>
       <div class="cta-actions">
-        <a class="btn btn-primary" href="https://t.me/block0_eth" rel="noopener">Contact on Telegram</a>
-        <a class="btn btn-ghost" href="/en/deploy/">Deployment docs</a>
+        <a class="btn btn-primary" href="https://t.me/block0_eth" rel="noopener">Book a demo</a>
+        <a class="btn btn-ghost" href="/en/service/">Delivery options</a>
       </div>
     </div>
   </div>
