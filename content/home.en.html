@@ -26,7 +26,7 @@
     },
     {
       "q": "What triggers a sell?",
-      "a": "Take-profit, stop-loss and maximum hold time, any one of which triggers an exit. Multi-level sells, delayed sells, capital recovery, profit-target monitoring and buy-activity monitoring can be layered on top; the batch ladder config exists but is not wired into the live sell paths."
+      "a": "On each price event the bot checks capital recovery, take-profit and stop-loss in order and sells when one hits; maximum hold time (exit_time_sec) is recorded but does not trigger a sell today. Multi-level sells, delayed sells, capital recovery, profit-target monitoring and buy-activity monitoring can be layered on top; the batch ladder config exists but is not wired into the live sell paths."
     },
     {
       "q": "Is there a dry-run mode?",

@@ -42,7 +42,7 @@
         <tr><th scope="row">2 解析</th><td>按平台解析器把原始指令还原成买卖事件</td><td>Pump.fun、Pump AMM、Raydium V4、Raydium Launchpad、Raydium CPMM、Meteora DBC 各有独立解析与卖出处理函数</td></tr>
         <tr><th scope="row">3 过滤</th><td>判断这笔交易是否值得跟</td><td>是否监控钱包且启用 → 绑定模板 → quote mint（SOL / USDC）金额与池子区间 → 代币创建时间窗口 → 黑名单 → 是否已跟过该代币</td></tr>
         <tr><th scope="row">4 执行</th><td>构造并提交买入交易</td><td>durable nonce 取代 blockhash，计算单元与优先费指令，9 条提交通道并行、先确认者胜出，整体超时 30 秒</td></tr>
-        <tr><th scope="row">5 退出监控</th><td>每秒检查一次价格与退出条件</td><td>止盈、止损、最长持仓时间任一触发即卖；可叠加本金抽回、盈利目标监控、买单活跃度监控、跟卖、开发者卖出跟随</td></tr>
+        <tr><th scope="row">5 退出监控</th><td>价格事件到达时检查退出条件</td><td>本金抽回、止盈、止损命中即卖；最长持仓时间只记录不触发。可叠加盈利目标监控、买单活跃度监控、跟卖、开发者卖出跟随</td></tr>
       </tbody>
     </table>
   </div>

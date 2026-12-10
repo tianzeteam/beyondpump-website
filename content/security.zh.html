@@ -42,7 +42,7 @@
           <tr><th scope="row">触发金额区间</th><td>原始买单金额低于下限或高于上限则不跟，按报价币（SOL / USDC）分别配置</td></tr>
           <tr><th scope="row">池子大小区间</th><td>池子规模不在区间内则不跟</td></tr>
           <tr><th scope="row">代币年龄窗口</th><td>按创建时间过滤，可排除刚创建或过旧的代币；注意实现把代币年龄（秒）与 <code>token_age_min_minutes</code> / <code>token_age_max_minutes</code> 直接比较，实际窗口以秒计</td></tr>
-          <tr><th scope="row">止盈 / 止损 / 持仓时间</th><td>三者任一触发即卖出，每个监控钱包独立配置</td></tr>
+          <tr><th scope="row">止盈 / 止损</th><td>价格事件到达时检查，命中即卖出，每个监控钱包独立配置；最长持仓时间不参与触发</td></tr>
           <tr><th scope="row">本金抽回</th><td>涨幅达到设定比例时先卖出回收本金</td></tr>
           <tr><th scope="row">防重复交易</th><td>同一代币对每个触发钱包只跟一次；<code>repeat_trade_enable</code> 可放开</td></tr>
           <tr><th scope="row">卖出频率限制</th><td>每个代币的卖出间隔下限，默认 2 秒</td></tr>
@@ -120,6 +120,9 @@
           <tr><th scope="row">默认模板</th><td>不会自动创建默认参数模板</td></tr>
           <tr><th scope="row">代币年龄过滤</th><td>字段名是分钟，比较时用的是秒</td></tr>
           <tr><th scope="row">流健康检查</th><td>健康检查函数恒返回 true，不会触发重启；只有 ping 失败或通道关闭才会重连</td></tr>
+          <tr><th scope="row">最长持仓时间</th><td><code>exit_time_sec</code> 会校验并写入 <code>ExitDeadline</code>，但该字段从未被读取，不会触发卖出</td></tr>
+          <tr><th scope="row"><code>sell_mode</code></th><td>只在未被调用的策略构造函数与后台配置更新里读取，运行时不改变卖出行为</td></tr>
+          <tr><th scope="row">退出检查时机</th><td>依赖价格事件；某个代币没有新的价格更新时，止盈与止损不会被评估</td></tr>
         </tbody>
       </table>
     </div>

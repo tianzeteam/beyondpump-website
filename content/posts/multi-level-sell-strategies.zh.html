@@ -106,7 +106,7 @@ multi_sell_levels:
 
   <h2>还有哪些通用约束</h2>
   <ul>
-    <li>止盈、止损、最长持仓时间是每个被监控钱包自己的设置，三者任一触发即卖出，与上面的策略并行存在。</li>
+    <li>止盈与止损是每个被监控钱包自己的设置，价格事件到达时检查，命中即卖出；最长持仓时间同样可配，但代码只把它写成退出截止时间、从不读取，因此不会触发卖出。</li>
     <li>每个代币有卖出频率限制，<code>sell_interval_limit</code> 控制最小间隔，限流器默认 2 秒。</li>
     <li>Web 后台的 <code>POST /api/config</code> 只持久化 <code>sell_mode</code> 与 <code>multi_sell_levels</code> 两项，其余卖出相关字段需要改配置文件后重启。</li>
   </ul>

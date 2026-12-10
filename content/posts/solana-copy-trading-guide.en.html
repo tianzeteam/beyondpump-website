@@ -41,7 +41,7 @@
         <tr><th scope="row">2 Parse</th><td>Per-venue parsers turn raw instructions into buy/sell events</td><td>Pump.fun, Pump AMM, Raydium V4, Raydium Launchpad, Raydium CPMM and Meteora DBC each have their own parser and sell handler</td></tr>
         <tr><th scope="row">3 Filter</th><td>Decide whether the event is worth following</td><td>Monitored and enabled → bound template → quote-mint (SOL / USDC) amount and pool-size ranges → token-age window → blacklist → already traded?</td></tr>
         <tr><th scope="row">4 Execute</th><td>Build and submit the buy</td><td>Durable nonce instead of a blockhash, compute-unit and priority-fee instructions, nine submission channels in parallel with first confirmation winning, 30-second overall timeout</td></tr>
-        <tr><th scope="row">5 Exit</th><td>Price and exit conditions are checked once per second</td><td>Take-profit, stop-loss or maximum hold time, whichever fires first; capital recovery, profit-target monitoring, buy-activity monitoring, follow-sell and dev-sell can be layered on top</td></tr>
+        <tr><th scope="row">5 Exit</th><td>Exit conditions are checked when a price event arrives</td><td>Capital recovery, take-profit and stop-loss, checked in that order; maximum hold time is recorded but never read. Also: profit-target monitoring, buy-activity monitoring, follow-sell and dev-sell can be layered on top</td></tr>
       </tbody>
     </table>
   </div>

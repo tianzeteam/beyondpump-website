@@ -42,7 +42,7 @@
           <tr><th scope="row">Trigger-amount range</th><td>Skip the trade when the triggering buy is below the minimum or above the maximum, configured per quote mint (SOL / USDC)</td></tr>
           <tr><th scope="row">Pool-size range</th><td>Skip the trade when pool size falls outside the configured range</td></tr>
           <tr><th scope="row">Token-age window</th><td>Filter by creation time to exclude freshly created or stale tokens; note that the implementation compares token age in seconds against <code>token_age_min_minutes</code> / <code>token_age_max_minutes</code>, so the effective window is in seconds</td></tr>
-          <tr><th scope="row">Take-profit / stop-loss / hold time</th><td>Any one of the three triggers a sell, configured independently per monitored wallet</td></tr>
+          <tr><th scope="row">Take-profit / stop-loss</th><td>Checked on each price event and sold when one hits, configured independently per monitored wallet; max hold time does not participate</td></tr>
           <tr><th scope="row">Capital recovery</th><td>Sell enough to recover principal once the configured gain is reached</td></tr>
           <tr><th scope="row">Duplicate-trade guard</th><td>One trade per token per triggering wallet; <code>repeat_trade_enable</code> opts out</td></tr>
           <tr><th scope="row">Sell rate limit</th><td>Minimum interval between sells of the same token, 2 seconds by default</td></tr>
@@ -120,6 +120,9 @@
           <tr><th scope="row">Default template</th><td>No default parameter template is created automatically</td></tr>
           <tr><th scope="row">Token-age filter</th><td>The fields are named in minutes but compared against seconds</td></tr>
           <tr><th scope="row">Stream health check</th><td>The health check returns true unconditionally and never triggers a restart; only ping failure or channel closure reconnects</td></tr>
+          <tr><th scope="row">Max hold time</th><td><code>exit_time_sec</code> is validated and written to <code>ExitDeadline</code>, but that field is never read, so no hold-time exit fires</td></tr>
+          <tr><th scope="row"><code>sell_mode</code></th><td>Read only by an uncalled strategy constructor and by the console config update; it does not change sell behaviour at runtime</td></tr>
+          <tr><th scope="row">When exits are checked</th><td>Exits are price-event driven; without a new price update for a token, take-profit and stop-loss are not evaluated</td></tr>
         </tbody>
       </table>
     </div>

@@ -106,7 +106,7 @@ multi_sell_levels:
 
   <h2>Constraints that apply to all of them</h2>
   <ul>
-    <li>Take-profit, stop-loss and maximum hold time are per-wallet settings; any one of them triggers an exit, in parallel with the strategies above.</li>
+    <li>Take-profit and stop-loss are per-wallet settings, checked when a price event arrives and sold when one hits. Maximum hold time is configurable too, but the code only writes it into an exit deadline and never reads it, so it does not trigger a sell.</li>
     <li>Each token has a sell rate limit: <code>sell_interval_limit</code> sets the minimum gap, and the limiter defaults to 2 seconds.</li>
     <li><code>POST /api/config</code> in the web console persists only <code>sell_mode</code> and <code>multi_sell_levels</code>; every other sell-related field requires editing the config file and restarting.</li>
   </ul>

@@ -53,6 +53,7 @@ body {
 }
 
 h1, h2, h3, h4 { line-height: 1.25; margin: 0 0 .6em; font-weight: 700; letter-spacing: -.01em; }
+h1, h2 { text-wrap: balance; }
 h1 { font-size: clamp(2rem, 4.4vw, 3.1rem); }
 h2 { font-size: clamp(1.5rem, 2.6vw, 2.1rem); margin-top: 0; }
 h3 { font-size: 1.15rem; }
@@ -137,7 +138,7 @@ table.spec caption { text-align: left; padding: .8rem 1rem; color: var(--muted);
 table.spec th, table.spec td { text-align: left; padding: .65rem 1rem; border-bottom: 1px solid var(--border); vertical-align: top; }
 table.spec thead th { background: var(--surface-2); font-weight: 650; white-space: nowrap; }
 table.spec tbody tr:last-child th, table.spec tbody tr:last-child td { border-bottom: 0; }
-table.spec td code { white-space: nowrap; }
+table.spec td code, table.spec th code { white-space: nowrap; }
 
 /* Definition lists */
 .kv { display: grid; grid-template-columns: minmax(140px, 260px) 1fr; gap: .35rem 1.2rem; margin: 0 0 1.4em; }
@@ -163,7 +164,10 @@ table.spec td code { white-space: nowrap; }
 .post-card h3 { margin: .2rem 0 .4rem; font-size: 1.1rem; }
 .post-card p { margin: 0; color: var(--muted); }
 .post-meta { color: var(--muted); font-size: .88rem; margin-bottom: 2rem; }
-.post-body { max-width: 74ch; }
+main > .post-body { max-width: var(--wrap); margin: 0 auto; padding: 3.5rem 1.25rem 0; }
+.post-body h1 { max-width: 26ch; overflow-wrap: anywhere; }
+.post-body > p, .post-body > ul, .post-body > ol, .post-body > h2, .post-body > h3, .post-body > h4,
+.post-body > pre, .post-body > .note, .post-body > table, .post-body > .table-scroll { max-width: 74ch; }
 .post-body h2 { margin-top: 2.2rem; }
 .post-body h3 { margin-top: 1.6rem; }
 .post-body table.spec { font-size: .9rem; }

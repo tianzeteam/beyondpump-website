@@ -27,7 +27,7 @@
     },
     {
       "q": "What triggers a sell?",
-      "a": "Take-profit, stop-loss and maximum hold time, any one of which triggers an exit. Multi-level sells, delayed sells, capital recovery, profit-target monitoring and buy-activity monitoring can be layered on top; the batch ladder config exists but is not wired into any live sell path."
+      "a": "On each price event the bot checks capital recovery, take-profit and stop-loss in order and sells when one hits. Maximum hold time (exit_time_sec) is recorded but does not trigger a sell today. Multi-level sells, delayed sells, profit-target monitoring and buy-activity monitoring can be layered on top; the batch ladder config exists but is not wired into any live sell path."
     },
     {
       "q": "How does it avoid trading the same token twice?",
@@ -35,7 +35,7 @@
     },
     {
       "q": "Can a parameter template carry take-profit and stop-loss?",
-      "a": "No. In the runtime ParamScheme struct, max/min buy amount, sell percentage, stop-loss and take-profit are commented out. Take-profit, stop-loss and max hold time live in each monitored wallet's settings (WalletSettings), separate from the template."
+      "a": "No. In the runtime ParamScheme struct, max/min buy amount, sell percentage, stop-loss and take-profit are commented out. Take-profit and stop-loss live in each monitored wallet's settings (WalletSettings), separate from the template."
     },
     {
       "q": "Is the token-age filter in minutes or seconds?",
