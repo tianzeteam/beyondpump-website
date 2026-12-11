@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>From pilot to scale: the right rollout order</title>
+  <meta name="description" content="Do not go live at full size. Five stages — single wallet at minimum size, verify fills, split into tiers, add wallets, then scale — with a pass criterion for each.">
+  <meta name="author" content="BeyondPump">
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+  <meta name="theme-color" content="#0a0f1f">
+  <link rel="canonical" href="https://beyondpump.app/en/blog/rollout-order/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://beyondpump.app/blog/rollout-order/">
+    <link rel="alternate" hreflang="en" href="https://beyondpump.app/en/blog/rollout-order/">
+    <link rel="alternate" hreflang="x-default" href="https://beyondpump.app/blog/rollout-order/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="BeyondPump">
+  <meta property="og:title" content="From pilot to scale: the right rollout order">
+  <meta property="og:description" content="Do not go live at full size. Five stages — single wallet at minimum size, verify fills, split into tiers, add wallets, then scale — with a pass criterion for each.">
+  <meta property="og:url" content="https://beyondpump.app/en/blog/rollout-order/">
+  <meta property="og:image" content="https://beyondpump.app/static/img/covers/rollout-order.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="BeyondPump — Solana smart-wallet copy trading">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="article:published_time" content="2026-11-26">
+<meta property="article:modified_time" content="2026-12-11">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="From pilot to scale: the right rollout order">
+  <meta name="twitter:description" content="Do not go live at full size. Five stages — single wallet at minimum size, verify fills, split into tiers, add wallets, then scale — with a pass criterion for each.">
+  <meta name="twitter:image" content="https://beyondpump.app/static/img/covers/rollout-order.jpg">
+  <link rel="icon" href="/static/img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/static/img/icon-512.png">
+  <link rel="manifest" href="/static/manifest.webmanifest">
+  <link rel="alternate" type="application/atom+xml" title="BeyondPump blog" href="/feed.xml">
+  <link rel="stylesheet" href="/static/css/site.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://beyondpump.app/#organization",
+      "name": "BeyondPump",
+      "url": "https://beyondpump.app/",
+      "logo": "https://beyondpump.app/static/img/logo.svg",
+      "description": "Solana 聪明钱包跟单系统 / Solana smart-wallet copy trading",
+      "sameAs": [
+        "https://t.me/block0_eth"
+      ],
+      "contactPoint": {
+        "@type": "ContactPoint",
+        "contactType": "customer support",
+        "url": "https://t.me/block0_eth",
+        "availableLanguage": [
+          "zh-Hans",
+          "en"
+        ]
+      }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://beyondpump.app/#website",
+      "url": "https://beyondpump.app/",
+      "name": "BeyondPump",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://beyondpump.app/#organization"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "BeyondPump - Solana Smart-Wallet Copy Trading",
+          "item": "https://beyondpump.app/en/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Insights",
+          "item": "https://beyondpump.app/en/blog/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "From pilot to scale",
+          "item": "https://beyondpump.app/en/blog/rollout-order/"
+        }
+      ]
+    },
+    {
+      "@type": "BlogPosting",
+      "@id": "https://beyondpump.app/en/blog/rollout-order/#article",
+      "headline": "From pilot to scale: the right rollout order",
+      "description": "Do not go live at full size. Five stages — single wallet at minimum size, verify fills, split into tiers, add wallets, then scale — with a pass criterion for each.",
+      "datePublished": "2026-11-26",
+      "dateModified": "2026-12-11",
+      "inLanguage": "en",
+      "author": {
+        "@id": "https://beyondpump.app/#organization"
+      },
+      "publisher": {
+        "@id": "https://beyondpump.app/#organization"
+      },
+      "mainEntityOfPage": "https://beyondpump.app/en/blog/rollout-order/",
+      "image": "https://beyondpump.app/static/img/og.png",
+      "articleSection": "Solana copy trading insights",
+      "keywords": [
+        "copy trading rollout",
+        "pilot trading",
+        "live validation",
+        "scaling position size",
+        "deployment"
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/en/" aria-label="BeyondPump">
+        <svg class="brand-mark" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true" focusable="false">
+          <path d="M4 24 12 15l5 4L27 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="27" cy="8" r="3.4" fill="currentColor"/>
+        </svg>
+        <span class="brand-name">BeyondPump</span>
+      </a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+<li><a href="/en/">Home</a></li>
+<li><a href="/en/features/">Capabilities</a></li>
+<li><a href="/en/markets/">Markets</a></li>
+<li><a href="/en/strategies/">Strategies</a></li>
+<li><a href="/en/service/">Delivery</a></li>
+<li><a href="/en/security/">Risk</a></li>
+<li><a href="/en/about/">About</a></li>
+<li><a href="/en/blog/">Insights</a></li>
+<li><a href="/en/faq/">FAQ</a></li>
+        </ul>
+      </nav>
+      <div class="header-actions">
+        <a class="lang-switch" href="/blog/rollout-order/" hreflang="zh-Hans">中文</a>
+        <a class="btn btn-primary btn-sm" href="https://t.me/block0_eth" rel="noopener">Book a demo</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+<article class="post-body">
+  <h1>From pilot to scale: the right rollout order</h1>
+  <p class="post-meta"><time datetime="2026-11-26">2026-11-26</time> · BeyondPump</p>
+<img class="post-hero-cover" src="/static/img/covers/rollout-order.jpg" alt="From pilot to scale: the right rollout order" loading="lazy" width="1200" height="630">
+<div class="note post-summary"><span class="note-title">TL;DR</span><p>Do not go live at full size. Five stages — single wallet at minimum size, verify fills, split into tiers, add wallets, then scale — with a pass criterion for each.</p></div>
+
+  <p>Most copy trading accounts are not destroyed by one bad market — they are destroyed by reaching full size before execution was ever validated. Scaling is the last step, not the first.</p>
+
+  <h2>Five stages</h2>
+  <div class="table-scroll">
+    <table class="spec">
+      <caption>Rollout order and pass criteria</caption>
+      <thead>
+        <tr><th scope="col">Stage</th><th scope="col">What you do</th><th scope="col">Pass criterion</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">1. One wallet, minimum size</th><td>Follow a single address you know well, smallest order</td><td>Fills reliably; the console shows complete records</td></tr>
+        <tr><th scope="row">2. Verify execution</th><td>Compare signal price with fill price; watch exits</td><td>Deviation acceptable, exits trigger as configured</td></tr>
+        <tr><th scope="row">3. Split into tiers</th><td>Separate high- and low-frequency playbooks</td><td>The two groups no longer interfere; parameters hold</td></tr>
+        <tr><th scope="row">4. Add wallets</th><td>Introduce addresses gradually at unchanged size</td><td>Total exposure stays controlled, no accidental concentration</td></tr>
+        <tr><th scope="row">5. Increase size</th><td>Raise order size until liquidity starts to bite</td><td>Fill deviation remains tolerable</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Stage one: prove it runs</h2>
+  <p>The first goal is not profit, it is a working chain: signal detected, order sent, position taken over, exit triggered. Losing a little here is normal — treat it as testing cost.</p>
+
+  <h2>Stage two: measure the gap</h2>
+  <p>Record the signal price and the fill price for every trade and average the difference. That number decides how much size you can carry: the wider the gap, the smaller the order or the deeper the pool — check which markets offer that depth on the <a href="/en/markets/">markets page</a>.</p>
+
+  <h2>Stage three: split, do not stack parameters</h2>
+  <p>Many people pour every wallet into one parameter set and then micro-tune it. The correct move is to <a href="/en/strategies/">group into tiers first</a> — scalping in one group, trend in another, each with its own template. Only then does tuning mean anything.</p>
+
+  <h2>Stage four: add wallets by exposure, not by count</h2>
+  <p>More wallets means more overlapping positions. Before adding one, ask: if all of them buy at once, what is my total exposure and worst-case drawdown?</p>
+
+  <h2>Stage five: scale until liquidity objects</h2>
+  <p>Your size limit is not your capital, it is the pool. When fills start deviating or an exit needs several tranches to complete, you are already too big.</p>
+  <div class="note note-warn">
+    <span class="note-title">Two things not to skip</span>
+    <p>Simulation mode: every order path can be built without submission, so the flow is verified without funds. And the stop-loss: set it at every stage before talking about scaling.</p>
+  </div>
+
+  <h2>Three questions every week</h2>
+  <ol>
+    <li>Has the followed wallet's performance changed?</li>
+    <li>Is the fill deviation widening?</li>
+    <li>At current size, how much would the worst day cost?</li>
+  </ol>
+  <p>Answer those clearly and you may add size. If you cannot, hold where you are and keep watching.</p>
+
+  <h2>Keep one checkable record per stage</h2>
+  <ul>
+    <li>A deviation sheet: signal, fill and exit price per trade, averaged weekly.</li>
+    <li>A wallet roster: date added, style group and date removed, so drift is visible at a glance.</li>
+    <li>A total-exposure cap: write one number — the worst case if every wallet buys at once — and add no wallet beyond it.</li>
+  </ul>
+  <p>The bookkeeping can stay simple; what matters is that every step has a number behind it. Scaling without records is just sizing by feel.</p>
+</article>
+
+<section class="section"><div class="wrap">
+<h2>Related pages</h2>
+<ul class="post-list">
+<li class="post-card"><h3><a href="/en/service/">Delivery</a></h3><p>Three delivery options — self-hosted package, assisted deployment, or strategy tuning — with onboarding steps, daily operations and support terms.</p></li>
+<li class="post-card"><h3><a href="/en/strategies/">Strategies</a></h3><p>A copy trading strategy that survives live markets: wallet tiers, templates for size and fees, exits with stops, tranches and capital recovery.</p></li>
+</ul>
+<h2>More insights</h2>
+<ul class="post-list">
+<li class="post-card"><img class="post-cover" src="/static/img/covers/choosing-copy-trading-software.jpg" alt="" loading="lazy" width="1200" height="630"><span class="badge post-cat">Solana copy trading bot</span><time datetime="2026-12-10">2026-12-10</time><h3><a href="/en/blog/choosing-copy-trading-software/">How to choose a Solana copy trading bot: self-hosted, assisted or hosted</a></h3><p>Choose a Solana copy trading bot on key custody, market coverage, exit logic and stated limits — self-hosted, assisted and hosted compared.</p></li>
+<li class="post-card"><img class="post-cover" src="/static/img/covers/solana-markets-compared.jpg" alt="" loading="lazy" width="1200" height="630"><span class="badge post-cat">Pump.fun copy trading</span><time datetime="2026-12-08">2026-12-08</time><h3><a href="/en/blog/solana-markets-compared/">Copy trading Pump.fun, PumpSwap, Raydium and Meteora: what differs</a></h3><p>Six Solana markets compared for copy trading: curve, AMM, launchpad and CPMM liquidity, and what to watch on each venue before you follow.</p></li>
+<li class="post-card"><img class="post-cover" src="/static/img/covers/copy-trading-parameters.jpg" alt="" loading="lazy" width="1200" height="630"><span class="badge post-cat">copy trading parameters</span><time datetime="2026-12-05">2026-12-05</time><h3><a href="/en/blog/copy-trading-parameters/">Setting Solana copy trading parameters: slippage, priority fees and tips</a></h3><p>What slippage, priority fees and tips each buy, how to tier them by market and congestion, and how to tune parameters from two weeks of fill-deviation data.</p></li>
+</ul>
+<div class="cta">
+<h2>Want to apply this to your own wallets?</h2>
+<p>Tell us your wallet types, budget and target markets first, then choose how to take delivery.</p>
+<div class="cta-actions">
+<a class="btn btn-primary" href="https://t.me/block0_eth" rel="noopener">Book a demo</a>
+<a class="btn btn-ghost" href="/en/service/">Delivery options</a>
+</div></div>
+</div></section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div>
+        <p class="footer-brand">BeyondPump</p>
+        <p class="muted">Self-hosted trading software · trading carries risk</p>
+        <p class="muted">Telegram: <a href="https://t.me/block0_eth" rel="noopener">@block0_eth</a></p>
+      </div>
+      <div>
+        <p class="footer-title">Machine-readable index</p>
+        <ul class="footer-links">
+          <li><a href="/llms.txt">llms.txt</a></li>
+          <li><a href="/llms-full.txt">llms-full.txt</a></li>
+          <li><a href="/product.json">product.json</a></li>
+          <li><a href="/sitemap.xml">sitemap.xml</a></li>
+          <li><a href="/robots.txt">robots.txt</a></li>
+          <li><a href="/feed.xml">feed.xml</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="footer-title">BeyondPump</p>
+        <ul class="footer-links">
+          <li><a href="/en/service/">Delivery options</a></li>
+          <li><a href="https://t.me/block0_eth" rel="noopener">Book a demo</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="wrap footer-bottom">
+      <p class="muted">&copy; 2026 BeyondPump. Trading digital assets carries substantial risk of loss. Nothing here is financial advice.</p>
+    </div>
+  </footer>
+  <a class="float-cta" href="https://t.me/block0_eth" rel="noopener"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4Z"/></svg>Book a demo</a>
+</body>
+</html>

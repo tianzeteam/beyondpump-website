@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>常见问题 — BeyondPump 跟单系统</title>
+  <meta name="description" content="关于 BeyondPump 的常见问题：报价方式、上线周期、是否需要技术能力、私钥与资金归属、试用与售后、支持市场、仓位与亏损控制、是否可以定制和多人共用。">
+  <meta name="author" content="BeyondPump">
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+  <meta name="theme-color" content="#0a0f1f">
+  <link rel="canonical" href="https://beyondpump.app/faq/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://beyondpump.app/faq/">
+    <link rel="alternate" hreflang="en" href="https://beyondpump.app/en/faq/">
+    <link rel="alternate" hreflang="x-default" href="https://beyondpump.app/faq/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BeyondPump">
+  <meta property="og:title" content="常见问题 — BeyondPump 跟单系统">
+  <meta property="og:description" content="关于 BeyondPump 的常见问题：报价方式、上线周期、是否需要技术能力、私钥与资金归属、试用与售后、支持市场、仓位与亏损控制、是否可以定制和多人共用。">
+  <meta property="og:url" content="https://beyondpump.app/faq/">
+  <meta property="og:image" content="https://beyondpump.app/static/img/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="BeyondPump — Solana 聪明钱包跟单系统">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:locale:alternate" content="en_US">
+  
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="常见问题 — BeyondPump 跟单系统">
+  <meta name="twitter:description" content="关于 BeyondPump 的常见问题：报价方式、上线周期、是否需要技术能力、私钥与资金归属、试用与售后、支持市场、仓位与亏损控制、是否可以定制和多人共用。">
+  <meta name="twitter:image" content="https://beyondpump.app/static/img/og.png">
+  <link rel="icon" href="/static/img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/static/img/icon-512.png">
+  <link rel="manifest" href="/static/manifest.webmanifest">
+  <link rel="alternate" type="application/atom+xml" title="BeyondPump blog" href="/feed.xml">
+  <link rel="stylesheet" href="/static/css/site.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://beyondpump.app/#organization",
+      "name": "BeyondPump",
+      "url": "https://beyondpump.app/",
+      "logo": "https://beyondpump.app/static/img/logo.svg",
+      "description": "Solana 聪明钱包跟单系统 / Solana smart-wallet copy trading",
+      "sameAs": [
+        "https://t.me/block0_eth"
+      ],
+      "contactPoint": {
+        "@type": "ContactPoint",
+        "contactType": "customer support",
+        "url": "https://t.me/block0_eth",
+        "availableLanguage": [
+          "zh-Hans",
+          "en"
+        ]
+      }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://beyondpump.app/#website",
+      "url": "https://beyondpump.app/",
+      "name": "BeyondPump",
+      "inLanguage": "zh-Hans",
+      "publisher": {
+        "@id": "https://beyondpump.app/#organization"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "BeyondPump — Solana 聪明钱包跟单系统",
+          "item": "https://beyondpump.app/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "FAQ",
+          "item": "https://beyondpump.app/faq/"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://beyondpump.app/faq/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "价格怎么算？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "按交付方式、跟单钱包数量和是否包含策略陪跑报价，不公开标价。说明你的情况后会给到明确报价与排期，确认前不产生额外费用。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "多久能上线？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "代部署通常在确认后的一个工作日内跑通小额流程；自行部署取决于你的服务器准备速度；策略调优需要陪跑一段真实行情，通常按周计算。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "需要会写代码吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "不需要。日常操作都在浏览器后台：添加钱包、绑定策略模板、维护黑名单、查看状态、必要时重启。只有自行部署需要通过文档完成一次环境安装。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "资金和私钥由谁保管？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "你。系统运行在你自己的服务器上，交易钱包私钥保存在本地配置里，我们不托管资金，也没有权限动用账户。选择代部署时，交付后你可以立即更换后台密码与相关密钥。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "可以先试用吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "可以先做小额试跑：用最小仓位验证成交、滑点与退出逻辑。软件也提供全链路模拟模式，所有下单路径只构造不提交，可以在不动用资金的情况下走完整流程。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "支持哪些市场？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Pump.fun 内盘、Pump AMM（PumpSwap）、Raydium V4、Raydium Launchpad、Raydium CPMM、Meteora DBC，六个市场都支持跟买与跟卖。Meteora DLMM 与 Jupiter 聚合路由不在支持范围。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "能同时跟多少个钱包？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "没有硬性上限，实际取决于你的服务器性能与数据源额度。常见配置是三类钱包并行：高频试错、低频主仓、观察名单。钱包越多，越需要分层与模板管理。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "有仓位上限或单日亏损熔断吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "没有。软件不会阻止你把单笔金额设得过大，也不会在连续亏损后自动停机。仓位与亏损承受能力需要你在资金层面自己控制，我们在交付时会给出建议值。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "能保证收益吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "不能，也不会这样承诺。跟单效果取决于被跟钱包的质量、市场环境与你的参数设置，亏损是常态风险。我们提供执行工具与配置支持，不提供任何形式的保本或保收益。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "如果亏损了怎么办？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "先看亏损来自哪里：是被跟钱包本身失效、参数过激，还是滑点与流动性问题。多数情况可以通过收紧止损、降低单笔金额、增加过滤条件改善；如果钱包本身失效，就该换掉它。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "售后支持包含什么？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Telegram 一对一沟通，覆盖部署、参数调整与运行异常排查。工作日响应，影响交易的问题优先处理。持续的策略陪跑属于单独的服务项。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "可以根据我的需求定制吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "可以讨论。常见定制包括新增市场接入、额外的过滤规则、与自有系统的数据对接。是否可行与工期取决于具体需求，我们会先评估再答复，不做无法兑现的承诺。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "团队多人使用可以吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "可以。系统是单实例后台，多人共用同一个管理账号或按你们的运维规范分配访问方式；钱包与策略分层本身就是为多人研究、统一执行设计的。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "不想用了怎么退出？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "自托管随时可以停止进程并迁移数据；代部署的系统在你的服务器上，交付后控制权归你。停止使用前建议先清空持仓、导出配置并轮换相关密钥。"
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/" aria-label="BeyondPump">
+        <svg class="brand-mark" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true" focusable="false">
+          <path d="M4 24 12 15l5 4L27 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="27" cy="8" r="3.4" fill="currentColor"/>
+        </svg>
+        <span class="brand-name">BeyondPump</span>
+      </a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+<li><a href="/">首页</a></li>
+<li><a href="/features/">能力</a></li>
+<li><a href="/markets/">支持市场</a></li>
+<li><a href="/strategies/">跟单策略</a></li>
+<li><a href="/service/">服务与交付</a></li>
+<li><a href="/security/">安全与风险</a></li>
+<li><a href="/about/">关于我们</a></li>
+<li><a href="/blog/">洞察</a></li>
+<li><a href="/faq/" class="active">FAQ</a></li>
+        </ul>
+      </nav>
+      <div class="header-actions">
+        <a class="lang-switch" href="/en/faq/" hreflang="en">English</a>
+        <a class="btn btn-primary btn-sm" href="https://t.me/block0_eth" rel="noopener">预约演示</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+<section class="section">
+  <div class="wrap">
+    <h1>常见问题</h1>
+    <p class="lead">采购前最常被问到的十四个问题。答案尽量直白，包括我们做不到的部分。</p>
+  </div>
+</section>
+
+<section class="section" id="faq">
+<div class="wrap">
+<p class="faq-nav"><a class="badge faq-chip" href="#faq-1">价格怎么算？</a><a class="badge faq-chip" href="#faq-2">多久能上线？</a><a class="badge faq-chip" href="#faq-3">需要会写代码吗？</a><a class="badge faq-chip" href="#faq-4">资金和私钥由谁保管？</a><a class="badge faq-chip" href="#faq-5">可以先试用吗？</a><a class="badge faq-chip" href="#faq-6">支持哪些市场？</a><a class="badge faq-chip" href="#faq-7">能同时跟多少个钱包？</a><a class="badge faq-chip" href="#faq-8">有仓位上限或单日亏损熔断吗？</a><a class="badge faq-chip" href="#faq-9">能保证收益吗？</a><a class="badge faq-chip" href="#faq-10">如果亏损了怎么办？</a><a class="badge faq-chip" href="#faq-11">售后支持包含什么？</a><a class="badge faq-chip" href="#faq-12">可以根据我的需求定制吗？</a><a class="badge faq-chip" href="#faq-13">团队多人使用可以吗？</a><a class="badge faq-chip" href="#faq-14">不想用了怎么退出？</a></p>
+<details class="faq-item" id="faq-1" open><summary>价格怎么算？</summary><div class="faq-answer"><p>按交付方式、跟单钱包数量和是否包含策略陪跑报价，不公开标价。说明你的情况后会给到明确报价与排期，确认前不产生额外费用。</p></div></details>
+<details class="faq-item" id="faq-2"><summary>多久能上线？</summary><div class="faq-answer"><p>代部署通常在确认后的一个工作日内跑通小额流程；自行部署取决于你的服务器准备速度；策略调优需要陪跑一段真实行情，通常按周计算。</p></div></details>
+<details class="faq-item" id="faq-3"><summary>需要会写代码吗？</summary><div class="faq-answer"><p>不需要。日常操作都在浏览器后台：添加钱包、绑定策略模板、维护黑名单、查看状态、必要时重启。只有自行部署需要通过文档完成一次环境安装。</p></div></details>
+<details class="faq-item" id="faq-4"><summary>资金和私钥由谁保管？</summary><div class="faq-answer"><p>你。系统运行在你自己的服务器上，交易钱包私钥保存在本地配置里，我们不托管资金，也没有权限动用账户。选择代部署时，交付后你可以立即更换后台密码与相关密钥。</p></div></details>
+<details class="faq-item" id="faq-5"><summary>可以先试用吗？</summary><div class="faq-answer"><p>可以先做小额试跑：用最小仓位验证成交、滑点与退出逻辑。软件也提供全链路模拟模式，所有下单路径只构造不提交，可以在不动用资金的情况下走完整流程。</p></div></details>
+<details class="faq-item" id="faq-6"><summary>支持哪些市场？</summary><div class="faq-answer"><p>Pump.fun 内盘、Pump AMM（PumpSwap）、Raydium V4、Raydium Launchpad、Raydium CPMM、Meteora DBC，六个市场都支持跟买与跟卖。Meteora DLMM 与 Jupiter 聚合路由不在支持范围。</p></div></details>
+<details class="faq-item" id="faq-7"><summary>能同时跟多少个钱包？</summary><div class="faq-answer"><p>没有硬性上限，实际取决于你的服务器性能与数据源额度。常见配置是三类钱包并行：高频试错、低频主仓、观察名单。钱包越多，越需要分层与模板管理。</p></div></details>
+<details class="faq-item" id="faq-8"><summary>有仓位上限或单日亏损熔断吗？</summary><div class="faq-answer"><p>没有。软件不会阻止你把单笔金额设得过大，也不会在连续亏损后自动停机。仓位与亏损承受能力需要你在资金层面自己控制，我们在交付时会给出建议值。</p></div></details>
+<details class="faq-item" id="faq-9"><summary>能保证收益吗？</summary><div class="faq-answer"><p>不能，也不会这样承诺。跟单效果取决于被跟钱包的质量、市场环境与你的参数设置，亏损是常态风险。我们提供执行工具与配置支持，不提供任何形式的保本或保收益。</p></div></details>
+<details class="faq-item" id="faq-10"><summary>如果亏损了怎么办？</summary><div class="faq-answer"><p>先看亏损来自哪里：是被跟钱包本身失效、参数过激，还是滑点与流动性问题。多数情况可以通过收紧止损、降低单笔金额、增加过滤条件改善；如果钱包本身失效，就该换掉它。</p></div></details>
+<details class="faq-item" id="faq-11"><summary>售后支持包含什么？</summary><div class="faq-answer"><p>Telegram 一对一沟通，覆盖部署、参数调整与运行异常排查。工作日响应，影响交易的问题优先处理。持续的策略陪跑属于单独的服务项。</p></div></details>
+<details class="faq-item" id="faq-12"><summary>可以根据我的需求定制吗？</summary><div class="faq-answer"><p>可以讨论。常见定制包括新增市场接入、额外的过滤规则、与自有系统的数据对接。是否可行与工期取决于具体需求，我们会先评估再答复，不做无法兑现的承诺。</p></div></details>
+<details class="faq-item" id="faq-13"><summary>团队多人使用可以吗？</summary><div class="faq-answer"><p>可以。系统是单实例后台，多人共用同一个管理账号或按你们的运维规范分配访问方式；钱包与策略分层本身就是为多人研究、统一执行设计的。</p></div></details>
+<details class="faq-item" id="faq-14"><summary>不想用了怎么退出？</summary><div class="faq-answer"><p>自托管随时可以停止进程并迁移数据；代部署的系统在你的服务器上，交付后控制权归你。停止使用前建议先清空持仓、导出配置并轮换相关密钥。</p></div></details>
+</div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="cta">
+      <h2>还有具体问题？</h2>
+      <p class="muted">把你的钱包类型、资金规模与上线时间说一下，我们能给出更具体的答复。</p>
+      <div class="cta-actions">
+        <a class="btn btn-primary" href="https://t.me/block0_eth" rel="noopener">预约演示</a>
+        <a class="btn btn-ghost" href="/service/">服务与交付</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div>
+        <p class="footer-brand">BeyondPump</p>
+        <p class="muted">自托管交易软件 · 交易有风险</p>
+        <p class="muted">Telegram: <a href="https://t.me/block0_eth" rel="noopener">@block0_eth</a></p>
+      </div>
+      <div>
+        <p class="footer-title">机器可读索引</p>
+        <ul class="footer-links">
+          <li><a href="/llms.txt">llms.txt</a></li>
+          <li><a href="/llms-full.txt">llms-full.txt</a></li>
+          <li><a href="/product.json">product.json</a></li>
+          <li><a href="/sitemap.xml">sitemap.xml</a></li>
+          <li><a href="/robots.txt">robots.txt</a></li>
+          <li><a href="/feed.xml">feed.xml</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="footer-title">BeyondPump</p>
+        <ul class="footer-links">
+          <li><a href="/service/">服务与交付</a></li>
+          <li><a href="https://t.me/block0_eth" rel="noopener">预约演示</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="wrap footer-bottom">
+      <p class="muted">&copy; 2026 BeyondPump. Trading digital assets carries substantial risk of loss. Nothing here is financial advice.</p>
+    </div>
+  </footer>
+  <a class="float-cta" href="https://t.me/block0_eth" rel="noopener"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4Z"/></svg>预约演示</a>
+</body>
+</html>

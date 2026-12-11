@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" role="img" aria-label="BeyondPump copy trading flow diagram">
+  <rect x="0" y="0" width="1200" height="300" rx="16" fill="#0d1526"/>
+  <g font-family="'Segoe UI',Helvetica,Arial,sans-serif" text-anchor="middle">
+    <g>
+      <rect x="30" y="65" width="200" height="150" rx="12" fill="#131e33" stroke="#2dd4bf" stroke-width="2"/>
+      <text x="130" y="112" font-size="23" font-weight="700" fill="#e8ecf5">Follow wallets</text>
+      <text x="130" y="147" font-size="16" fill="#9aa7c2">Addresses you choose</text>
+      <text x="130" y="175" font-size="16" fill="#9aa7c2">Signals detected live</text>
+      <text x="130" y="202" font-size="14" fill="#2dd4bf">STEP 1</text>
+    </g>
+    <g>
+      <rect x="260" y="65" width="200" height="150" rx="12" fill="#131e33" stroke="#3b82f6" stroke-width="2"/>
+      <text x="360" y="112" font-size="23" font-weight="700" fill="#e8ecf5">Filter signals</text>
+      <text x="360" y="147" font-size="16" fill="#9aa7c2">Blacklists · pool filters</text>
+      <text x="360" y="175" font-size="16" fill="#9aa7c2">Duplicate guard</text>
+      <text x="360" y="202" font-size="14" fill="#3b82f6">STEP 2</text>
+    </g>
+    <g>
+      <rect x="490" y="65" width="200" height="150" rx="12" fill="#131e33" stroke="#a78bfa" stroke-width="2"/>
+      <text x="590" y="112" font-size="23" font-weight="700" fill="#e8ecf5">Execute by template</text>
+      <text x="590" y="147" font-size="16" fill="#9aa7c2">Size · slippage · priority fee</text>
+      <text x="590" y="175" font-size="16" fill="#9aa7c2">Tip and trigger range</text>
+      <text x="590" y="202" font-size="14" fill="#a78bfa">STEP 3</text>
+    </g>
+    <g>
+      <rect x="720" y="65" width="200" height="150" rx="12" fill="#131e33" stroke="#f59e0b" stroke-width="2"/>
+      <text x="820" y="112" font-size="23" font-weight="700" fill="#e8ecf5">Hold and exit</text>
+      <text x="820" y="147" font-size="16" fill="#9aa7c2">Stops · staged take-profit</text>
+      <text x="820" y="175" font-size="16" fill="#9aa7c2">Capital recovery</text>
+      <text x="820" y="202" font-size="14" fill="#f59e0b">STEP 4</text>
+    </g>
+    <g>
+      <rect x="950" y="65" width="200" height="150" rx="12" fill="#131e33" stroke="#34d399" stroke-width="2"/>
+      <text x="1050" y="112" font-size="23" font-weight="700" fill="#e8ecf5">Follow-sells, review</text>
+      <text x="1050" y="147" font-size="16" fill="#9aa7c2">Proportional sell mirroring</text>
+      <text x="1050" y="175" font-size="16" fill="#9aa7c2">Log fill deviation</text>
+      <text x="1050" y="202" font-size="14" fill="#34d399">STEP 5</text>
+    </g>
+    <g stroke="#64748b" stroke-width="3" fill="none">
+      <path d="M232 140 H254 M248 134 L256 140 L248 146"/>
+      <path d="M462 140 H484 M478 134 L486 140 L478 146"/>
+      <path d="M692 140 H714 M708 134 L716 140 L708 146"/>
+      <path d="M922 140 H944 M938 134 L946 140 L938 146"/>
+    </g>
+    <text x="600" y="265" font-size="17" fill="#9aa7c2">Per-wallet take-profit, stop-loss and exit rules — no interference between wallets</text>
+  </g>
+</svg>

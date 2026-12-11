@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FAQ - BeyondPump copy trading system</title>
+  <meta name="description" content="Pricing, go-live time, technical skills, key custody, pilots, markets, position and loss limits, customisation and support — answered plainly.">
+  <meta name="author" content="BeyondPump">
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+  <meta name="theme-color" content="#0a0f1f">
+  <link rel="canonical" href="https://beyondpump.app/en/faq/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://beyondpump.app/faq/">
+    <link rel="alternate" hreflang="en" href="https://beyondpump.app/en/faq/">
+    <link rel="alternate" hreflang="x-default" href="https://beyondpump.app/faq/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BeyondPump">
+  <meta property="og:title" content="FAQ - BeyondPump copy trading system">
+  <meta property="og:description" content="Pricing, go-live time, technical skills, key custody, pilots, markets, position and loss limits, customisation and support — answered plainly.">
+  <meta property="og:url" content="https://beyondpump.app/en/faq/">
+  <meta property="og:image" content="https://beyondpump.app/static/img/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="BeyondPump — Solana smart-wallet copy trading">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="zh_CN">
+  
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="FAQ - BeyondPump copy trading system">
+  <meta name="twitter:description" content="Pricing, go-live time, technical skills, key custody, pilots, markets, position and loss limits, customisation and support — answered plainly.">
+  <meta name="twitter:image" content="https://beyondpump.app/static/img/og.png">
+  <link rel="icon" href="/static/img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/static/img/icon-512.png">
+  <link rel="manifest" href="/static/manifest.webmanifest">
+  <link rel="alternate" type="application/atom+xml" title="BeyondPump blog" href="/feed.xml">
+  <link rel="stylesheet" href="/static/css/site.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://beyondpump.app/#organization",
+      "name": "BeyondPump",
+      "url": "https://beyondpump.app/",
+      "logo": "https://beyondpump.app/static/img/logo.svg",
+      "description": "Solana 聪明钱包跟单系统 / Solana smart-wallet copy trading",
+      "sameAs": [
+        "https://t.me/block0_eth"
+      ],
+      "contactPoint": {
+        "@type": "ContactPoint",
+        "contactType": "customer support",
+        "url": "https://t.me/block0_eth",
+        "availableLanguage": [
+          "zh-Hans",
+          "en"
+        ]
+      }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://beyondpump.app/#website",
+      "url": "https://beyondpump.app/",
+      "name": "BeyondPump",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://beyondpump.app/#organization"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "BeyondPump - Solana Smart-Wallet Copy Trading",
+          "item": "https://beyondpump.app/en/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "FAQ",
+          "item": "https://beyondpump.app/en/faq/"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://beyondpump.app/en/faq/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How is pricing calculated?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "By delivery option, number of wallets and whether strategy work is included. There is no public price list; once we understand your situation you get a firm quote and schedule, with nothing added after confirmation."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How long until we are live?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Assisted deployment usually reaches a working small-size flow within one business day of confirmation. Self-hosting depends on how fast you prepare the server. Strategy tuning runs for weeks, because it needs real market conditions."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do we need developers?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Daily work happens in the browser console: add wallets, bind templates, maintain blacklists, check status, restart when needed. Only self-hosting requires a one-time environment installation from the manual."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Who holds the funds and keys?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "You do. The system runs on your server with the trading key in your local configuration; we do not custody funds and cannot move them. After an assisted deployment you can rotate the console password and keys immediately."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can we trial it first?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, via a small live pilot at minimum size to verify fills, slippage and exits. The software also offers end-to-end simulation, where every order path is built but not submitted, so the full flow can be rehearsed without funds."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which markets are covered?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Pump.fun, Pump AMM (PumpSwap), Raydium V4, Raydium Launchpad, Raydium CPMM and Meteora DBC, each for copy-buys and copy-sells. Meteora DLMM and Jupiter routing are not supported."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How many wallets can it follow at once?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "There is no hard limit; what matters is server capacity and market-data quota. A common setup runs three groups side by side: high-frequency experiments, low-frequency core positions and a watch list."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Are there position caps or a daily loss circuit breaker?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Nothing stops you setting an oversized order, and nothing halts trading after a losing streak. Position size and loss tolerance must be controlled at the funding level; we provide suggested values during delivery."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do you guarantee returns?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No, and we never will. Results depend on the wallets you follow, market conditions and your settings; losses are normal. We sell execution software and configuration support, not capital protection."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What if we lose money?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "First identify the source: the followed wallet stopped working, the parameters were too aggressive, or slippage and liquidity ate the edge. Most cases improve with tighter stops, smaller size and more filters; if the wallet itself has decayed, replace it."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What does support include?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "One-to-one Telegram support covering deployment, parameter changes and runtime troubleshooting, answered on business days with live-trading issues prioritised. Ongoing strategy coaching is a separate service."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can it be customised?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "We can discuss it. Typical requests are an additional market, extra filters, or data integration with your own systems. Feasibility and timeline depend on the request; we assess first and do not promise what we cannot deliver."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can a team share it?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. It is a single-console system, so a team shares the console account or splits access according to your own operational rules. Wallet tiers and templates are designed for shared research and unified execution."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do we exit if we stop using it?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Self-hosted: stop the process and migrate the data whenever you like. Assisted deployments run on your server and control passes to you at handover. Before stopping, flatten positions, export configuration and rotate the relevant keys."
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/en/" aria-label="BeyondPump">
+        <svg class="brand-mark" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true" focusable="false">
+          <path d="M4 24 12 15l5 4L27 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="27" cy="8" r="3.4" fill="currentColor"/>
+        </svg>
+        <span class="brand-name">BeyondPump</span>
+      </a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+<li><a href="/en/">Home</a></li>
+<li><a href="/en/features/">Capabilities</a></li>
+<li><a href="/en/markets/">Markets</a></li>
+<li><a href="/en/strategies/">Strategies</a></li>
+<li><a href="/en/service/">Delivery</a></li>
+<li><a href="/en/security/">Risk</a></li>
+<li><a href="/en/about/">About</a></li>
+<li><a href="/en/blog/">Insights</a></li>
+<li><a href="/en/faq/" class="active">FAQ</a></li>
+        </ul>
+      </nav>
+      <div class="header-actions">
+        <a class="lang-switch" href="/faq/" hreflang="zh-Hans">中文</a>
+        <a class="btn btn-primary btn-sm" href="https://t.me/block0_eth" rel="noopener">Book a demo</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+<section class="section">
+  <div class="wrap">
+    <h1>FAQ</h1>
+    <p class="lead">The fourteen questions buyers ask most, answered plainly — including the parts we cannot do.</p>
+  </div>
+</section>
+
+<section class="section" id="faq">
+<div class="wrap">
+<p class="faq-nav"><a class="badge faq-chip" href="#faq-1">How is pricing calculated?</a><a class="badge faq-chip" href="#faq-2">How long until we are live?</a><a class="badge faq-chip" href="#faq-3">Do we need developers?</a><a class="badge faq-chip" href="#faq-4">Who holds the funds and keys?</a><a class="badge faq-chip" href="#faq-5">Can we trial it first?</a><a class="badge faq-chip" href="#faq-6">Which markets are covered?</a><a class="badge faq-chip" href="#faq-7">How many wallets can it follow at once?</a><a class="badge faq-chip" href="#faq-8">Are there position caps or a daily loss circuit breaker?</a><a class="badge faq-chip" href="#faq-9">Do you guarantee returns?</a><a class="badge faq-chip" href="#faq-10">What if we lose money?</a><a class="badge faq-chip" href="#faq-11">What does support include?</a><a class="badge faq-chip" href="#faq-12">Can it be customised?</a><a class="badge faq-chip" href="#faq-13">Can a team share it?</a><a class="badge faq-chip" href="#faq-14">How do we exit if we stop using it?</a></p>
+<details class="faq-item" id="faq-1" open><summary>How is pricing calculated?</summary><div class="faq-answer"><p>By delivery option, number of wallets and whether strategy work is included. There is no public price list; once we understand your situation you get a firm quote and schedule, with nothing added after confirmation.</p></div></details>
+<details class="faq-item" id="faq-2"><summary>How long until we are live?</summary><div class="faq-answer"><p>Assisted deployment usually reaches a working small-size flow within one business day of confirmation. Self-hosting depends on how fast you prepare the server. Strategy tuning runs for weeks, because it needs real market conditions.</p></div></details>
+<details class="faq-item" id="faq-3"><summary>Do we need developers?</summary><div class="faq-answer"><p>No. Daily work happens in the browser console: add wallets, bind templates, maintain blacklists, check status, restart when needed. Only self-hosting requires a one-time environment installation from the manual.</p></div></details>
+<details class="faq-item" id="faq-4"><summary>Who holds the funds and keys?</summary><div class="faq-answer"><p>You do. The system runs on your server with the trading key in your local configuration; we do not custody funds and cannot move them. After an assisted deployment you can rotate the console password and keys immediately.</p></div></details>
+<details class="faq-item" id="faq-5"><summary>Can we trial it first?</summary><div class="faq-answer"><p>Yes, via a small live pilot at minimum size to verify fills, slippage and exits. The software also offers end-to-end simulation, where every order path is built but not submitted, so the full flow can be rehearsed without funds.</p></div></details>
+<details class="faq-item" id="faq-6"><summary>Which markets are covered?</summary><div class="faq-answer"><p>Pump.fun, Pump AMM (PumpSwap), Raydium V4, Raydium Launchpad, Raydium CPMM and Meteora DBC, each for copy-buys and copy-sells. Meteora DLMM and Jupiter routing are not supported.</p></div></details>
+<details class="faq-item" id="faq-7"><summary>How many wallets can it follow at once?</summary><div class="faq-answer"><p>There is no hard limit; what matters is server capacity and market-data quota. A common setup runs three groups side by side: high-frequency experiments, low-frequency core positions and a watch list.</p></div></details>
+<details class="faq-item" id="faq-8"><summary>Are there position caps or a daily loss circuit breaker?</summary><div class="faq-answer"><p>No. Nothing stops you setting an oversized order, and nothing halts trading after a losing streak. Position size and loss tolerance must be controlled at the funding level; we provide suggested values during delivery.</p></div></details>
+<details class="faq-item" id="faq-9"><summary>Do you guarantee returns?</summary><div class="faq-answer"><p>No, and we never will. Results depend on the wallets you follow, market conditions and your settings; losses are normal. We sell execution software and configuration support, not capital protection.</p></div></details>
+<details class="faq-item" id="faq-10"><summary>What if we lose money?</summary><div class="faq-answer"><p>First identify the source: the followed wallet stopped working, the parameters were too aggressive, or slippage and liquidity ate the edge. Most cases improve with tighter stops, smaller size and more filters; if the wallet itself has decayed, replace it.</p></div></details>
+<details class="faq-item" id="faq-11"><summary>What does support include?</summary><div class="faq-answer"><p>One-to-one Telegram support covering deployment, parameter changes and runtime troubleshooting, answered on business days with live-trading issues prioritised. Ongoing strategy coaching is a separate service.</p></div></details>
+<details class="faq-item" id="faq-12"><summary>Can it be customised?</summary><div class="faq-answer"><p>We can discuss it. Typical requests are an additional market, extra filters, or data integration with your own systems. Feasibility and timeline depend on the request; we assess first and do not promise what we cannot deliver.</p></div></details>
+<details class="faq-item" id="faq-13"><summary>Can a team share it?</summary><div class="faq-answer"><p>Yes. It is a single-console system, so a team shares the console account or splits access according to your own operational rules. Wallet tiers and templates are designed for shared research and unified execution.</p></div></details>
+<details class="faq-item" id="faq-14"><summary>How do we exit if we stop using it?</summary><div class="faq-answer"><p>Self-hosted: stop the process and migrate the data whenever you like. Assisted deployments run on your server and control passes to you at handover. Before stopping, flatten positions, export configuration and rotate the relevant keys.</p></div></details>
+</div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="cta">
+      <h2>Something more specific?</h2>
+      <p class="muted">Tell us your wallet types, capital size and target date and the answer gets concrete.</p>
+      <div class="cta-actions">
+        <a class="btn btn-primary" href="https://t.me/block0_eth" rel="noopener">Book a demo</a>
+        <a class="btn btn-ghost" href="/en/service/">Delivery options</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div>
+        <p class="footer-brand">BeyondPump</p>
+        <p class="muted">Self-hosted trading software · trading carries risk</p>
+        <p class="muted">Telegram: <a href="https://t.me/block0_eth" rel="noopener">@block0_eth</a></p>
+      </div>
+      <div>
+        <p class="footer-title">Machine-readable index</p>
+        <ul class="footer-links">
+          <li><a href="/llms.txt">llms.txt</a></li>
+          <li><a href="/llms-full.txt">llms-full.txt</a></li>
+          <li><a href="/product.json">product.json</a></li>
+          <li><a href="/sitemap.xml">sitemap.xml</a></li>
+          <li><a href="/robots.txt">robots.txt</a></li>
+          <li><a href="/feed.xml">feed.xml</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="footer-title">BeyondPump</p>
+        <ul class="footer-links">
+          <li><a href="/en/service/">Delivery options</a></li>
+          <li><a href="https://t.me/block0_eth" rel="noopener">Book a demo</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="wrap footer-bottom">
+      <p class="muted">&copy; 2026 BeyondPump. Trading digital assets carries substantial risk of loss. Nothing here is financial advice.</p>
+    </div>
+  </footer>
+  <a class="float-cta" href="https://t.me/block0_eth" rel="noopener"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4Z"/></svg>Book a demo</a>
+</body>
+</html>

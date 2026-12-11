@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Markets - Pump.fun, Raydium and Meteora</title>
+  <meta name="description" content="Six Solana markets covered for copy-buys and copy-sells: Pump.fun, Pump AMM, Raydium V4, Launchpad, CPMM and Meteora DBC. DLMM and Jupiter excluded.">
+  <meta name="author" content="BeyondPump">
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+  <meta name="theme-color" content="#0a0f1f">
+  <link rel="canonical" href="https://beyondpump.app/en/markets/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://beyondpump.app/markets/">
+    <link rel="alternate" hreflang="en" href="https://beyondpump.app/en/markets/">
+    <link rel="alternate" hreflang="x-default" href="https://beyondpump.app/markets/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BeyondPump">
+  <meta property="og:title" content="Markets - Pump.fun, Raydium and Meteora">
+  <meta property="og:description" content="Six Solana markets covered for copy-buys and copy-sells: Pump.fun, Pump AMM, Raydium V4, Launchpad, CPMM and Meteora DBC. DLMM and Jupiter excluded.">
+  <meta property="og:url" content="https://beyondpump.app/en/markets/">
+  <meta property="og:image" content="https://beyondpump.app/static/img/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="BeyondPump — Solana smart-wallet copy trading">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="zh_CN">
+  
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Markets - Pump.fun, Raydium and Meteora">
+  <meta name="twitter:description" content="Six Solana markets covered for copy-buys and copy-sells: Pump.fun, Pump AMM, Raydium V4, Launchpad, CPMM and Meteora DBC. DLMM and Jupiter excluded.">
+  <meta name="twitter:image" content="https://beyondpump.app/static/img/og.png">
+  <link rel="icon" href="/static/img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/static/img/icon-512.png">
+  <link rel="manifest" href="/static/manifest.webmanifest">
+  <link rel="alternate" type="application/atom+xml" title="BeyondPump blog" href="/feed.xml">
+  <link rel="stylesheet" href="/static/css/site.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://beyondpump.app/#organization",
+      "name": "BeyondPump",
+      "url": "https://beyondpump.app/",
+      "logo": "https://beyondpump.app/static/img/logo.svg",
+      "description": "Solana 聪明钱包跟单系统 / Solana smart-wallet copy trading",
+      "sameAs": [
+        "https://t.me/block0_eth"
+      ],
+      "contactPoint": {
+        "@type": "ContactPoint",
+        "contactType": "customer support",
+        "url": "https://t.me/block0_eth",
+        "availableLanguage": [
+          "zh-Hans",
+          "en"
+        ]
+      }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://beyondpump.app/#website",
+      "url": "https://beyondpump.app/",
+      "name": "BeyondPump",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://beyondpump.app/#organization"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "BeyondPump - Solana Smart-Wallet Copy Trading",
+          "item": "https://beyondpump.app/en/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Markets",
+          "item": "https://beyondpump.app/en/markets/"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://beyondpump.app/en/markets/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Which markets are supported?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Pump.fun (bonding curve), Pump AMM (PumpSwap), Raydium V4, Raydium Launchpad, Raydium CPMM and Meteora DBC — all six support copy-buys and copy-sells."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why are Meteora DLMM and Jupiter routing excluded?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The current version does not support either venue. If your wallets trade mainly on DLMM or through Jupiter routing, confirm coverage before deciding; we do not promise vague future support."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can all six markets be followed at once?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes — a wallet's signal executes on the market where it traded. Pool depth differs sharply by venue, so order size and slippage should be templated per market and wallet style."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is the source of truth for new markets?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The markets page and the machine-readable product.json. Until a venue is listed there, do not plan your copy trading around it."
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/en/" aria-label="BeyondPump">
+        <svg class="brand-mark" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true" focusable="false">
+          <path d="M4 24 12 15l5 4L27 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="27" cy="8" r="3.4" fill="currentColor"/>
+        </svg>
+        <span class="brand-name">BeyondPump</span>
+      </a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+<li><a href="/en/">Home</a></li>
+<li><a href="/en/features/">Capabilities</a></li>
+<li><a href="/en/markets/" class="active">Markets</a></li>
+<li><a href="/en/strategies/">Strategies</a></li>
+<li><a href="/en/service/">Delivery</a></li>
+<li><a href="/en/security/">Risk</a></li>
+<li><a href="/en/about/">About</a></li>
+<li><a href="/en/blog/">Insights</a></li>
+<li><a href="/en/faq/">FAQ</a></li>
+        </ul>
+      </nav>
+      <div class="header-actions">
+        <a class="lang-switch" href="/markets/" hreflang="zh-Hans">中文</a>
+        <a class="btn btn-primary btn-sm" href="https://t.me/block0_eth" rel="noopener">Book a demo</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+<section class="section">
+  <div class="wrap">
+    <h1>Markets</h1>
+    <p class="lead">A wallet you follow can trade anywhere. BeyondPump covers the six main Solana venues, for both copy-buys and copy-sells, managed from the same console.</p>
+    <figure class="flow-figure page-hero-img">
+      <img src="/static/img/markets-main.jpg" alt="Six trading venues connected by luminous bridges, illustration" width="1254" height="1254" loading="lazy">
+      <figcaption>Six markets, one console (illustration)</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>Six markets, six situations</h2>
+    <div class="grid grid-2">
+      <div class="card">
+        <h3>Pump.fun (bonding curve)</h3>
+        <p class="muted">Tokens that were just created and still sit on the curve. Earliest opportunity, widest swings — the right fit for tight stops and high-frequency logic.</p>
+      </div>
+      <div class="card">
+        <h3>Pump AMM (PumpSwap)</h3>
+        <p class="muted">Where tokens trade after migration. Deeper liquidity suits trend-following wallets, and position size can be larger than on the curve.</p>
+      </div>
+      <div class="card">
+        <h3>Raydium V4</h3>
+        <p class="muted">Solana's classic AMM and home to most established pairs. Good for following addresses that trade mature tokens.</p>
+      </div>
+      <div class="card">
+        <h3>Raydium Launchpad</h3>
+        <p class="muted">New issues and launch pools. The rhythm is set by the launch mechanics, so exits need to be faster.</p>
+      </div>
+      <div class="card">
+        <h3>Raydium CPMM</h3>
+        <p class="muted">Concentrated liquidity pools with a different price curve. More slippage-sensitive, so order size should be adjusted down.</p>
+      </div>
+      <div class="card">
+        <h3>Meteora DBC</h3>
+        <p class="muted">Dynamic curves. Covering it means a wallet that trades mostly on Meteora does not produce signals your system cannot act on.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>Copy-buy and copy-sell everywhere</h2>
+    <div class="table-scroll">
+      <table class="spec">
+        <caption>Capability matrix</caption>
+        <thead>
+          <tr><th scope="col">Market</th><th scope="col">Type</th><th scope="col">Copy-buy</th><th scope="col">Copy-sell</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Pump.fun</th><td>Bonding curve</td><td>Yes</td><td>Yes</td></tr>
+          <tr><th scope="row">Pump AMM (PumpSwap)</th><td>Secondary AMM</td><td>Yes</td><td>Yes</td></tr>
+          <tr><th scope="row">Raydium V4</th><td>Classic AMM</td><td>Yes</td><td>Yes</td></tr>
+          <tr><th scope="row">Raydium Launchpad</th><td>New issues</td><td>Yes</td><td>Yes</td></tr>
+          <tr><th scope="row">Raydium CPMM</th><td>Concentrated liquidity</td><td>Yes</td><td>Yes</td></tr>
+          <tr><th scope="row">Meteora DBC</th><td>Dynamic curve</td><td>Yes</td><td>Yes</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted">Each market has its own on/off switch, so you only follow the venues you care about.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>Why these six together</h2>
+    <p class="lead">Because a wallet's path is usually continuous: build on the curve, add on the secondary market, take a launch allocation, rotate on Meteora. Cover one leg only, and the copy strategy breaks exactly when it matters.</p>
+    <div class="grid grid-3">
+      <div class="card">
+        <h3>No missing legs</h3>
+        <p class="muted">When the wallet changes venue, your strategy does not need manual switching.</p>
+      </div>
+      <div class="card">
+        <h3>One exit policy</h3>
+        <p class="muted">Wherever the position was opened, take-profit, stop-loss and staged exits use the same rules.</p>
+      </div>
+      <div class="card">
+        <h3>Costs under control</h3>
+        <p class="muted">Order size and fees can differ per market, so curve-size orders never leak into secondary trades.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-tight">
+  <div class="wrap">
+    <div class="note note-warn">
+      <span class="note-title">Explicitly out of scope</span>
+      <p><strong>Meteora DLMM</strong> and <strong>Jupiter routing</strong> are not supported. If that is where your wallets mostly trade, decide with that in mind — we will not paper over it with a "coming soon".</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="faq">
+<div class="wrap">
+<h2>Market questions</h2>
+<details class="faq-item" id="faq-1" open><summary>Which markets are supported?</summary><div class="faq-answer"><p>Pump.fun (bonding curve), Pump AMM (PumpSwap), Raydium V4, Raydium Launchpad, Raydium CPMM and Meteora DBC — all six support copy-buys and copy-sells.</p></div></details>
+<details class="faq-item" id="faq-2"><summary>Why are Meteora DLMM and Jupiter routing excluded?</summary><div class="faq-answer"><p>The current version does not support either venue. If your wallets trade mainly on DLMM or through Jupiter routing, confirm coverage before deciding; we do not promise vague future support.</p></div></details>
+<details class="faq-item" id="faq-3"><summary>Can all six markets be followed at once?</summary><div class="faq-answer"><p>Yes — a wallet&#x27;s signal executes on the market where it traded. Pool depth differs sharply by venue, so order size and slippage should be templated per market and wallet style.</p></div></details>
+<details class="faq-item" id="faq-4"><summary>What is the source of truth for new markets?</summary><div class="faq-answer"><p>The markets page and the machine-readable product.json. Until a venue is listed there, do not plan your copy trading around it.</p></div></details>
+</div>
+</section>
+<section class="section">
+  <div class="wrap">
+    <div class="cta">
+      <h2>Not sure where your wallets trade?</h2>
+      <p class="muted">Send us the addresses and we will check the venue mix before deciding whether coverage is complete.</p>
+      <div class="cta-actions">
+        <a class="btn btn-primary" href="https://t.me/block0_eth" rel="noopener">Book a demo</a>
+        <a class="btn btn-ghost" href="/en/strategies/">Strategies</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div>
+        <p class="footer-brand">BeyondPump</p>
+        <p class="muted">Self-hosted trading software · trading carries risk</p>
+        <p class="muted">Telegram: <a href="https://t.me/block0_eth" rel="noopener">@block0_eth</a></p>
+      </div>
+      <div>
+        <p class="footer-title">Machine-readable index</p>
+        <ul class="footer-links">
+          <li><a href="/llms.txt">llms.txt</a></li>
+          <li><a href="/llms-full.txt">llms-full.txt</a></li>
+          <li><a href="/product.json">product.json</a></li>
+          <li><a href="/sitemap.xml">sitemap.xml</a></li>
+          <li><a href="/robots.txt">robots.txt</a></li>
+          <li><a href="/feed.xml">feed.xml</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="footer-title">BeyondPump</p>
+        <ul class="footer-links">
+          <li><a href="/en/service/">Delivery options</a></li>
+          <li><a href="https://t.me/block0_eth" rel="noopener">Book a demo</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="wrap footer-bottom">
+      <p class="muted">&copy; 2026 BeyondPump. Trading digital assets carries substantial risk of loss. Nothing here is financial advice.</p>
+    </div>
+  </footer>
+  <a class="float-cta" href="https://t.me/block0_eth" rel="noopener"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4Z"/></svg>Book a demo</a>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="zh-Hans">
+  <title>BeyondPump blog</title>
+  <link rel="self" type="application/atom+xml" href="https://beyondpump.app/feed.xml"/>
+  <link rel="alternate" type="text/html" href="https://beyondpump.app/blog/"/>
+  <id>https://beyondpump.app/blog/</id>
+  <updated>2026-12-11</updated>
+  <entry>
+    <title>Solana 跟单机器人怎么选：自托管、代部署与托管服务的区别</title>
+    <link rel="alternate" type="text/html" href="https://beyondpump.app/blog/choosing-copy-trading-software/"/>
+    <id>https://beyondpump.app/blog/choosing-copy-trading-software/</id>
+    <updated>2026-12-11</updated>
+    <published>2026-12-10</published>
+    <summary>选跟单系统先看四件事：私钥归属、支持市场与退出逻辑、风控边界、售后支持。对比自托管、代部署与全托管服务各自适合谁。</summary>
+  </entry>
+  <entry>
+    <title>Pump.fun、PumpSwap、Raydium、Meteora 跟单有什么不同</title>
+    <link rel="alternate" type="text/html" href="https://beyondpump.app/blog/solana-markets-compared/"/>
+    <id>https://beyondpump.app/blog/solana-markets-compared/</id>
+    <updated>2026-12-11</updated>
+    <published>2026-12-08</published>
+    <summary>六个 Solana 市场的交易机制不同，跟单难度也不同。这篇对比内盘、AMM、Launchpad 与曲线市场的流动性特点，以及各自的跟买跟卖注意事项。</summary>
+  </entry>
+  <entry>
+    <title>Solana 跟单参数怎么设：滑点、优先费与小费</title>
+    <link rel="alternate" type="text/html" href="https://beyondpump.app/blog/copy-trading-parameters/"/>
+    <id>https://beyondpump.app/blog/copy-trading-parameters/</id>
+    <updated>2026-12-11</updated>
+    <published>2026-12-05</published>
+    <summary>跟单参数决定成交质量。讲清滑点、优先费与小费各自影响什么、内盘与外盘怎么分档设置，以及用两周成交偏差反推参数的方法。</summary>
+  </entry>
+  <entry>
+    <title>如何寻找聪明钱包：从筛选到验证</title>
+    <link rel="alternate" type="text/html" href="https://beyondpump.app/blog/finding-smart-wallets/"/>
+    <id>https://beyondpump.app/blog/finding-smart-wallets/</id>
+    <updated>2026-12-11</updated>
+    <published>2026-12-03</published>
+    <summary>讲清找聪明钱包的完整路径：用胜率、盈亏比、持仓与换手四类数据初筛，排除项目方与速度型地址，再用两周小额试跑验证成交偏差。</summary>
+  </entry>
+  <entry>
+    <title>从试跑到放大：跟单上线的正确顺序</title>
+    <link rel="alternate" type="text/html" href="https://beyondpump.app/blog/rollout-order/"/>
+    <id>https://beyondpump.app/blog/rollout-order/</id>
+    <updated>2026-12-11</updated>
+    <published>2026-11-26</published>
+    <summary>跟单不该一上线就重仓。这篇给出五个阶段的上线顺序：单钱包小额、验证成交、分层、扩钱包、放大金额，以及每个阶段的检查清单。</summary>
+  </entry>
+  <entry>
+    <title>跟单亏钱的五个常见原因</title>
+    <link rel="alternate" type="text/html" href="https://beyondpump.app/blog/why-copy-trading-loses/"/>
+    <id>https://beyondpump.app/blog/why-copy-trading-loses/</id>
+    <updated>2026-12-11</updated>
+    <published>2026-11-19</published>
+    <summary>跟单亏损很少是因为「系统不好用」，多数来自买得太晚、仓位过大、不止损、跟错钱包和忽视流动性。逐条给出可执行的修正动作。</summary>
+  </entry>
+  <entry>
+    <title>退出方式怎么组合：止盈止损、分批与本金抽回</title>
+    <link rel="alternate" type="text/html" href="https://beyondpump.app/blog/exit-strategy/"/>
+    <id>https://beyondpump.app/blog/exit-strategy/</id>
+    <updated>2026-12-11</updated>
+    <published>2026-11-12</published>
+    <summary>买入只完成一半。这篇对比一次性止盈、分批止盈与本金抽回三种退出方式的适用场景，并给出「先保住本金、再谈收益」的参数组合思路。</summary>
+  </entry>
+  <entry>
+    <title>如何挑选值得跟单的钱包</title>
+    <link rel="alternate" type="text/html" href="https://beyondpump.app/blog/choosing-wallets/"/>
+    <id>https://beyondpump.app/blog/choosing-wallets/</id>
+    <updated>2026-12-11</updated>
+    <published>2026-11-05</published>
+    <summary>选钱包比调参数更重要。这篇讲清四个可验证的观察维度、三种常见陷阱，以及为什么「分散跟五个钱包」通常比「重仓跟一个」更稳。</summary>
+  </entry>
+</feed>

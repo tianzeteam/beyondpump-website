@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>安全与风险 — 资金自持、风控边界与操作建议</title>
+  <meta name="description" content="BeyondPump 的资金与私钥由你自己掌握。这一页说明软件能做的风控、明确不做的部分（仓位上限、代币安全检查等）、后台安全建议，以及必须正视的交易风险。">
+  <meta name="author" content="BeyondPump">
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+  <meta name="theme-color" content="#0a0f1f">
+  <link rel="canonical" href="https://beyondpump.app/security/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://beyondpump.app/security/">
+    <link rel="alternate" hreflang="en" href="https://beyondpump.app/en/security/">
+    <link rel="alternate" hreflang="x-default" href="https://beyondpump.app/security/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BeyondPump">
+  <meta property="og:title" content="安全与风险 — 资金自持、风控边界与操作建议">
+  <meta property="og:description" content="BeyondPump 的资金与私钥由你自己掌握。这一页说明软件能做的风控、明确不做的部分（仓位上限、代币安全检查等）、后台安全建议，以及必须正视的交易风险。">
+  <meta property="og:url" content="https://beyondpump.app/security/">
+  <meta property="og:image" content="https://beyondpump.app/static/img/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="BeyondPump — Solana 聪明钱包跟单系统">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:locale:alternate" content="en_US">
+  
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="安全与风险 — 资金自持、风控边界与操作建议">
+  <meta name="twitter:description" content="BeyondPump 的资金与私钥由你自己掌握。这一页说明软件能做的风控、明确不做的部分（仓位上限、代币安全检查等）、后台安全建议，以及必须正视的交易风险。">
+  <meta name="twitter:image" content="https://beyondpump.app/static/img/og.png">
+  <link rel="icon" href="/static/img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/static/img/icon-512.png">
+  <link rel="manifest" href="/static/manifest.webmanifest">
+  <link rel="alternate" type="application/atom+xml" title="BeyondPump blog" href="/feed.xml">
+  <link rel="stylesheet" href="/static/css/site.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://beyondpump.app/#organization",
+      "name": "BeyondPump",
+      "url": "https://beyondpump.app/",
+      "logo": "https://beyondpump.app/static/img/logo.svg",
+      "description": "Solana 聪明钱包跟单系统 / Solana smart-wallet copy trading",
+      "sameAs": [
+        "https://t.me/block0_eth"
+      ],
+      "contactPoint": {
+        "@type": "ContactPoint",
+        "contactType": "customer support",
+        "url": "https://t.me/block0_eth",
+        "availableLanguage": [
+          "zh-Hans",
+          "en"
+        ]
+      }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://beyondpump.app/#website",
+      "url": "https://beyondpump.app/",
+      "name": "BeyondPump",
+      "inLanguage": "zh-Hans",
+      "publisher": {
+        "@id": "https://beyondpump.app/#organization"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "BeyondPump — Solana 聪明钱包跟单系统",
+          "item": "https://beyondpump.app/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "安全与风险",
+          "item": "https://beyondpump.app/security/"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://beyondpump.app/security/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "私钥和资金由谁保管？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "由你保管。系统运行在你自己的服务器上，私钥保存在本地配置里，我们不托管资金，也没有权限动用你的账户。选择代部署时，交付后应立即更换后台密码与相关密钥。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "有仓位上限或单日亏损熔断吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "没有，这是明确的产品边界，资金层面的风控需要你自己把握。单笔金额、止损和连续止损的承受次数请在参数阶段就定好。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "软件会检查代币安全吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "不会检查代币增发、冻结权限与流动性锁定。软件提供的是地址与代币黑名单、池子过滤等信号层过滤，不能替代代币本身的安全检查。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "亏损了软件负责吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "不负责，也不提供收益承诺。历史表现不代表未来结果；系统提供执行工具与策略配置支持，交易风险由你自行承担。"
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/" aria-label="BeyondPump">
+        <svg class="brand-mark" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true" focusable="false">
+          <path d="M4 24 12 15l5 4L27 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="27" cy="8" r="3.4" fill="currentColor"/>
+        </svg>
+        <span class="brand-name">BeyondPump</span>
+      </a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+<li><a href="/">首页</a></li>
+<li><a href="/features/">能力</a></li>
+<li><a href="/markets/">支持市场</a></li>
+<li><a href="/strategies/">跟单策略</a></li>
+<li><a href="/service/">服务与交付</a></li>
+<li><a href="/security/" class="active">安全与风险</a></li>
+<li><a href="/about/">关于我们</a></li>
+<li><a href="/blog/">洞察</a></li>
+<li><a href="/faq/">FAQ</a></li>
+        </ul>
+      </nav>
+      <div class="header-actions">
+        <a class="lang-switch" href="/en/security/" hreflang="en">English</a>
+        <a class="btn btn-primary btn-sm" href="https://t.me/block0_eth" rel="noopener">预约演示</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+<section class="section">
+  <div class="wrap">
+    <h1>安全与风险</h1>
+    <p class="lead">先讲结论：软件不碰你的资金，也不替你兜底。它把纪律变成代码，但仓位、杠杆和亏损承受能力仍然是你自己的责任。</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>资金与私钥在你手里</h2>
+    <ul class="muted">
+      <li>系统运行在你自己的服务器上，交易钱包私钥保存在本地配置文件里，我们不托管资金、也没有权限动用账户。</li>
+      <li>实时行情、RPC 与区块引擎的密钥同样由你持有，服务商额度与费用直接结算给你。</li>
+      <li>选择代部署时，我们只在部署与配置阶段接触服务器；交付后你可以立即更换后台密码与相关密钥。</li>
+    </ul>
+    <div class="arch" role="img" aria-label="资金边界图：私钥在你的服务器上，我们不经手资金">
+      <div class="arch-title">资金边界 <span>钥匙在哪里，钱就在哪里</span></div>
+      <div class="pipe">
+        <div class="pipe-node"><span class="pipe-num">1</span><div><h4>你的服务器</h4><p>交易钱包私钥保存在本地配置，只存在于你的机器上</p></div><span class="pipe-tag">私钥在此</span></div>
+        <div class="pipe-arrow">↓</div>
+        <div class="pipe-node"><span class="pipe-num">2</span><div><h4>Solana 链上市场</h4><p>订单在本地签名后直接上链成交，资金在钱包之间流转</p></div><span class="pipe-tag">链上成交</span></div>
+        <div class="pipe-arrow">↓</div>
+        <div class="pipe-end"><h4>✕ 我们不经手</h4><p>不托管资金、没有权限动用你的账户；代部署只在交付阶段接触服务器，交付后应立即更换后台密码与相关密钥</p></div>
+      </div>
+    </div>
+    <div class="note note-warn">
+      <span class="note-title">最基本的建议</span>
+      <p>用专门的低余额钱包做跟单，只放准备投入的金额；长期持仓的钱包不要和交易钱包共用。</p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>软件能做的风控</h2>
+    <div class="table-scroll">
+      <table class="spec">
+        <caption>内建的控制项</caption>
+        <thead>
+          <tr><th scope="col">控制项</th><th scope="col">作用</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">止盈 / 止损</th><td>每个钱包独立设置，价格触发即卖出，不依赖你的临场判断</td></tr>
+          <tr><th scope="row">本金抽回</th><td>涨幅达标先收回本金，剩余仓位用利润承担波动</td></tr>
+          <tr><th scope="row">分批止盈</th><td>按档位兑现，降低一次性卖飞或全部回吐的概率</td></tr>
+          <tr><th scope="row">触发金额与池子过滤</th><td>只跟有意义的买单，避开流动性过薄的池子</td></tr>
+          <tr><th scope="row">代币上线时长</th><td>跳过刚创建几秒的代币，降低被狙击的概率</td></tr>
+          <tr><th scope="row">地址与代币黑名单</th><td>永久排除已知砸盘地址及其涉及代币，支持批量导入</td></tr>
+          <tr><th scope="row">防重复交易</th><td>同一代币对同一钱包只跟一次，避免信号被反复放大</td></tr>
+          <tr><th scope="row">卖出频率限制</th><td>同一代币的卖出有最小间隔，避免异常行情下连环砸盘</td></tr>
+          <tr><th scope="row">全链路模拟模式</th><td>所有下单路径只构造不提交，可在不动用资金的情况下走完整流程</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>软件不做的风控</h2>
+    <p class="lead">这些需要你在资金与流程层面自己设定，不要假设软件会拦住你。</p>
+    <div class="table-scroll">
+      <table class="spec">
+        <caption>明确不提供的能力</caption>
+        <thead>
+          <tr><th scope="col">能力</th><th scope="col">现状</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">单笔 / 总仓位上限</th><td><span class="badge badge-warn">不提供</span> 单笔金额由你的模板决定，但系统不会阻止你设得过大</td></tr>
+          <tr><th scope="row">单日亏损上限</th><td><span class="badge badge-warn">不提供</span> 没有亏损熔断，连续亏损时不会自动停机</td></tr>
+          <tr><th scope="row">总敞口限制</th><td><span class="badge badge-warn">不提供</span> 同时持有多少仓位由你控制</td></tr>
+          <tr><th scope="row">代币权限检查</th><td><span class="badge badge-warn">不提供</span> 不检查增发、冻结权限</td></tr>
+          <tr><th scope="row">流动性锁定验证</th><td><span class="badge badge-warn">不提供</span> 不验证 LP 是否锁定</td></tr>
+          <tr><th scope="row">收益承诺</th><td><span class="badge badge-warn">不提供</span> 任何形式的保本或保收益承诺都不存在</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>后台与操作安全</h2>
+    <ol class="steps">
+      <li>把管理后台放在反向代理之后并启用 HTTPS，仅允许你固定的网络访问。</li>
+      <li>首次登录后立即修改管理员密码，不要保留任何默认凭据。</li>
+      <li>定期轮换数据源与区块引擎的密钥；怀疑泄露时先停用再更换。</li>
+      <li>不要在公共仓库或聊天记录里粘贴私钥、配置文件与后台截图。</li>
+      <li>开启日志留存，出现异常成交时能回看当次触发条件。</li>
+      <li>先小额试跑，再放大金额——这条比任何参数都重要。</li>
+    </ol>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>你必须正视的交易风险</h2>
+    <ul class="muted">
+      <li><strong>跟单不是复制收益：</strong>被跟钱包也会亏，甚至可能在你的跟单中反向出货。</li>
+      <li><strong>滑点与成交失败：</strong>极端行情下成交价可能明显偏离信号价，或交易直接失败。</li>
+      <li><strong>流动性风险：</strong>池子太薄时，买入容易、卖出困难，账面盈利未必能兑现。</li>
+      <li><strong>项目方风险：</strong>增发、冻结、撤池等行为可能在几秒内发生，软件不做这类检查。</li>
+      <li><strong>合规与地区限制：</strong>数字资产交易在部分地区受限，使用前请自行确认当地法规。</li>
+    </ul>
+    <div class="note note-warn">
+      <span class="note-title">风险声明</span>
+      <p>本软件是交易执行工具，不是投资产品。我们不提供投资建议，也不对交易结果负责。请只使用可承受完全损失的资金。</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="faq">
+<div class="wrap">
+<h2>安全与风险常见问题</h2>
+<details class="faq-item" id="faq-1" open><summary>私钥和资金由谁保管？</summary><div class="faq-answer"><p>由你保管。系统运行在你自己的服务器上，私钥保存在本地配置里，我们不托管资金，也没有权限动用你的账户。选择代部署时，交付后应立即更换后台密码与相关密钥。</p></div></details>
+<details class="faq-item" id="faq-2"><summary>有仓位上限或单日亏损熔断吗？</summary><div class="faq-answer"><p>没有，这是明确的产品边界，资金层面的风控需要你自己把握。单笔金额、止损和连续止损的承受次数请在参数阶段就定好。</p></div></details>
+<details class="faq-item" id="faq-3"><summary>软件会检查代币安全吗？</summary><div class="faq-answer"><p>不会检查代币增发、冻结权限与流动性锁定。软件提供的是地址与代币黑名单、池子过滤等信号层过滤，不能替代代币本身的安全检查。</p></div></details>
+<details class="faq-item" id="faq-4"><summary>亏损了软件负责吗？</summary><div class="faq-answer"><p>不负责，也不提供收益承诺。历史表现不代表未来结果；系统提供执行工具与策略配置支持，交易风险由你自行承担。</p></div></details>
+</div>
+</section>
+<section class="section">
+  <div class="wrap">
+    <div class="cta">
+      <h2>想确认这些边界是否适合你？</h2>
+      <p class="muted">把你的资金规模与风险偏好说清楚，我们会直接告诉你哪里需要额外控制。</p>
+      <div class="cta-actions">
+        <a class="btn btn-primary" href="https://t.me/block0_eth" rel="noopener">预约演示</a>
+        <a class="btn btn-ghost" href="/service/">服务与交付</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div>
+        <p class="footer-brand">BeyondPump</p>
+        <p class="muted">自托管交易软件 · 交易有风险</p>
+        <p class="muted">Telegram: <a href="https://t.me/block0_eth" rel="noopener">@block0_eth</a></p>
+      </div>
+      <div>
+        <p class="footer-title">机器可读索引</p>
+        <ul class="footer-links">
+          <li><a href="/llms.txt">llms.txt</a></li>
+          <li><a href="/llms-full.txt">llms-full.txt</a></li>
+          <li><a href="/product.json">product.json</a></li>
+          <li><a href="/sitemap.xml">sitemap.xml</a></li>
+          <li><a href="/robots.txt">robots.txt</a></li>
+          <li><a href="/feed.xml">feed.xml</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="footer-title">BeyondPump</p>
+        <ul class="footer-links">
+          <li><a href="/service/">服务与交付</a></li>
+          <li><a href="https://t.me/block0_eth" rel="noopener">预约演示</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="wrap footer-bottom">
+      <p class="muted">&copy; 2026 BeyondPump. Trading digital assets carries substantial risk of loss. Nothing here is financial advice.</p>
+    </div>
+  </footer>
+  <a class="float-cta" href="https://t.me/block0_eth" rel="noopener"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4Z"/></svg>预约演示</a>
+</body>
+</html>

@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" role="img" aria-label="BeyondPump 跟单流程示意图">
+  <rect x="0" y="0" width="1200" height="300" rx="16" fill="#0d1526"/>
+  <g font-family="'PingFang SC','Microsoft YaHei',sans-serif" text-anchor="middle">
+    <g>
+      <rect x="30" y="65" width="200" height="150" rx="12" fill="#131e33" stroke="#2dd4bf" stroke-width="2"/>
+      <text x="130" y="115" font-size="24" font-weight="700" fill="#e8ecf5">跟踪钱包</text>
+      <text x="130" y="150" font-size="16" fill="#9aa7c2">你指定的地址</text>
+      <text x="130" y="178" font-size="16" fill="#9aa7c2">信号实时识别</text>
+      <text x="130" y="202" font-size="14" fill="#2dd4bf">STEP 1</text>
+    </g>
+    <g>
+      <rect x="260" y="65" width="200" height="150" rx="12" fill="#131e33" stroke="#3b82f6" stroke-width="2"/>
+      <text x="360" y="115" font-size="24" font-weight="700" fill="#e8ecf5">信号过滤</text>
+      <text x="360" y="150" font-size="16" fill="#9aa7c2">黑名单 · 池子过滤</text>
+      <text x="360" y="178" font-size="16" fill="#9aa7c2">防重复下单</text>
+      <text x="360" y="202" font-size="14" fill="#3b82f6">STEP 2</text>
+    </g>
+    <g>
+      <rect x="490" y="65" width="200" height="150" rx="12" fill="#131e33" stroke="#a78bfa" stroke-width="2"/>
+      <text x="590" y="115" font-size="24" font-weight="700" fill="#e8ecf5">按模板执行</text>
+      <text x="590" y="150" font-size="16" fill="#9aa7c2">金额 · 滑点 · 优先费</text>
+      <text x="590" y="178" font-size="16" fill="#9aa7c2">小费与触发区间</text>
+      <text x="590" y="202" font-size="14" fill="#a78bfa">STEP 3</text>
+    </g>
+    <g>
+      <rect x="720" y="65" width="200" height="150" rx="12" fill="#131e33" stroke="#f59e0b" stroke-width="2"/>
+      <text x="820" y="115" font-size="24" font-weight="700" fill="#e8ecf5">持仓与退出</text>
+      <text x="820" y="150" font-size="16" fill="#9aa7c2">止损 · 分批止盈</text>
+      <text x="820" y="178" font-size="16" fill="#9aa7c2">本金抽回</text>
+      <text x="820" y="202" font-size="14" fill="#f59e0b">STEP 4</text>
+    </g>
+    <g>
+      <rect x="950" y="65" width="200" height="150" rx="12" fill="#131e33" stroke="#34d399" stroke-width="2"/>
+      <text x="1050" y="115" font-size="24" font-weight="700" fill="#e8ecf5">跟卖与复盘</text>
+      <text x="1050" y="150" font-size="16" fill="#9aa7c2">按比例跟随卖出</text>
+      <text x="1050" y="178" font-size="16" fill="#9aa7c2">记录成交偏差</text>
+      <text x="1050" y="202" font-size="14" fill="#34d399">STEP 5</text>
+    </g>
+    <g stroke="#64748b" stroke-width="3" fill="none">
+      <path d="M232 140 H254 M248 134 L256 140 L248 146"/>
+      <path d="M462 140 H484 M478 134 L486 140 L478 146"/>
+      <path d="M692 140 H714 M708 134 L716 140 L708 146"/>
+      <path d="M922 140 H944 M938 134 L946 140 L938 146"/>
+    </g>
+    <text x="600" y="265" font-size="17" fill="#9aa7c2">每个钱包独立设置止盈、止损与退出规则，互不干扰</text>
+  </g>
+</svg>

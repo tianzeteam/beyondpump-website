@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 48" role="img" aria-label="BeyondPump">
+  <rect width="220" height="48" rx="10" fill="#0a0f1f"/>
+  <path d="M14 34 22 25l5 4 10-11" fill="none" stroke="#6c9bff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="37" cy="18" r="3.6" fill="#6c9bff"/>
+  <text x="52" y="32" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="22" font-weight="700" fill="#e9edfb">BeyondPump</text>
+</svg>

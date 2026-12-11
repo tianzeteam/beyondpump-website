@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>支持市场 — Pump.fun、Raydium、Meteora 跟单</title>
+  <meta name="description" content="BeyondPump 覆盖 Solana 六个主流市场：Pump.fun 内盘、Pump AMM、Raydium V4、Launchpad、CPMM 与 Meteora DBC，均支持跟买跟卖。">
+  <meta name="author" content="BeyondPump">
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+  <meta name="theme-color" content="#0a0f1f">
+  <link rel="canonical" href="https://beyondpump.app/markets/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://beyondpump.app/markets/">
+    <link rel="alternate" hreflang="en" href="https://beyondpump.app/en/markets/">
+    <link rel="alternate" hreflang="x-default" href="https://beyondpump.app/markets/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BeyondPump">
+  <meta property="og:title" content="支持市场 — Pump.fun、Raydium、Meteora 跟单">
+  <meta property="og:description" content="BeyondPump 覆盖 Solana 六个主流市场：Pump.fun 内盘、Pump AMM、Raydium V4、Launchpad、CPMM 与 Meteora DBC，均支持跟买跟卖。">
+  <meta property="og:url" content="https://beyondpump.app/markets/">
+  <meta property="og:image" content="https://beyondpump.app/static/img/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="BeyondPump — Solana 聪明钱包跟单系统">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:locale:alternate" content="en_US">
+  
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="支持市场 — Pump.fun、Raydium、Meteora 跟单">
+  <meta name="twitter:description" content="BeyondPump 覆盖 Solana 六个主流市场：Pump.fun 内盘、Pump AMM、Raydium V4、Launchpad、CPMM 与 Meteora DBC，均支持跟买跟卖。">
+  <meta name="twitter:image" content="https://beyondpump.app/static/img/og.png">
+  <link rel="icon" href="/static/img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/static/img/icon-512.png">
+  <link rel="manifest" href="/static/manifest.webmanifest">
+  <link rel="alternate" type="application/atom+xml" title="BeyondPump blog" href="/feed.xml">
+  <link rel="stylesheet" href="/static/css/site.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://beyondpump.app/#organization",
+      "name": "BeyondPump",
+      "url": "https://beyondpump.app/",
+      "logo": "https://beyondpump.app/static/img/logo.svg",
+      "description": "Solana 聪明钱包跟单系统 / Solana smart-wallet copy trading",
+      "sameAs": [
+        "https://t.me/block0_eth"
+      ],
+      "contactPoint": {
+        "@type": "ContactPoint",
+        "contactType": "customer support",
+        "url": "https://t.me/block0_eth",
+        "availableLanguage": [
+          "zh-Hans",
+          "en"
+        ]
+      }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://beyondpump.app/#website",
+      "url": "https://beyondpump.app/",
+      "name": "BeyondPump",
+      "inLanguage": "zh-Hans",
+      "publisher": {
+        "@id": "https://beyondpump.app/#organization"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "BeyondPump — Solana 聪明钱包跟单系统",
+          "item": "https://beyondpump.app/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "支持市场",
+          "item": "https://beyondpump.app/markets/"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://beyondpump.app/markets/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "支持哪些市场？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Pump.fun 内盘、Pump AMM（PumpSwap）、Raydium V4、Raydium Launchpad、Raydium CPMM 与 Meteora DBC，六个市场都支持跟买与跟卖。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "为什么 Meteora DLMM 和 Jupiter 不在支持范围？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "当前版本明确不支持这两个场所。如果你的钱包主要在 DLMM 或 Jupiter 路由交易，请先确认覆盖范围再决定；我们不会含糊地承诺即将支持。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "六个市场可以同时跟吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "可以，同一钱包的信号会按其成交所在的市场执行。注意不同市场的池子深度差异很大，单笔金额与滑点参数应按市场和钱包风格分模板设置。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "新增市场以什么为准？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "以本站支持市场页和机器可读的 product.json 更新为准。在正式列入支持范围之前，不要按已支持来规划你的跟单方案。"
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/" aria-label="BeyondPump">
+        <svg class="brand-mark" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true" focusable="false">
+          <path d="M4 24 12 15l5 4L27 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="27" cy="8" r="3.4" fill="currentColor"/>
+        </svg>
+        <span class="brand-name">BeyondPump</span>
+      </a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+<li><a href="/">首页</a></li>
+<li><a href="/features/">能力</a></li>
+<li><a href="/markets/" class="active">支持市场</a></li>
+<li><a href="/strategies/">跟单策略</a></li>
+<li><a href="/service/">服务与交付</a></li>
+<li><a href="/security/">安全与风险</a></li>
+<li><a href="/about/">关于我们</a></li>
+<li><a href="/blog/">洞察</a></li>
+<li><a href="/faq/">FAQ</a></li>
+        </ul>
+      </nav>
+      <div class="header-actions">
+        <a class="lang-switch" href="/en/markets/" hreflang="en">English</a>
+        <a class="btn btn-primary btn-sm" href="https://t.me/block0_eth" rel="noopener">预约演示</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+<section class="section">
+  <div class="wrap">
+    <h1>支持市场</h1>
+    <p class="lead">跟单要覆盖被跟钱包可能出现的每一个交易场所。BeyondPump 覆盖 Solana 上最主要的六个市场，跟买与跟卖都支持，同一个后台统一管理。</p>
+    <figure class="flow-figure page-hero-img">
+      <img src="/static/img/markets-main.jpg" alt="六个交易市场通过发光桥梁连接的示意图" width="1254" height="1254" loading="lazy">
+      <figcaption>六个市场，同一个后台（示意图）</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>六个市场，六种场景</h2>
+    <div class="grid grid-2">
+      <div class="card">
+        <h3>Pump.fun（内盘）</h3>
+        <p class="muted">代币刚创建、还在 bonding curve 上的阶段。机会最早期，波动也最大，适合跟得紧、止损狠的高频逻辑。</p>
+      </div>
+      <div class="card">
+        <h3>Pump AMM（PumpSwap）</h3>
+        <p class="muted">内盘迁移到外盘之后的主战场。流动性更稳定，适合跟趋势型钱包，仓位可以放得比内盘大一些。</p>
+      </div>
+      <div class="card">
+        <h3>Raydium V4</h3>
+        <p class="muted">Solana 最经典的 AMM。存量代币与主流交易对大多在这里，适合跟偏成熟的地址。</p>
+      </div>
+      <div class="card">
+        <h3>Raydium Launchpad</h3>
+        <p class="muted">新币发行与打新池。节奏由发行机制决定，适合有明确打新策略的钱包，退出要更快。</p>
+      </div>
+      <div class="card">
+        <h3>Raydium CPMM</h3>
+        <p class="muted">集中流动性池。价格曲线与经典 AMM 不同，滑点敏感度更高，单笔金额需要相应收敛。</p>
+      </div>
+      <div class="card">
+        <h3>Meteora DBC</h3>
+        <p class="muted">动态曲线市场。适合覆盖以 Meteora 为主要交易场所的地址，避免「钱包在这里买、系统却跟不了」。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>跟买与跟卖都支持</h2>
+    <div class="table-scroll">
+      <table class="spec">
+        <caption>能力矩阵</caption>
+        <thead>
+          <tr><th scope="col">市场</th><th scope="col">类型</th><th scope="col">跟买</th><th scope="col">跟卖</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Pump.fun</th><td>内盘 / bonding curve</td><td>支持</td><td>支持</td></tr>
+          <tr><th scope="row">Pump AMM（PumpSwap）</th><td>外盘 AMM</td><td>支持</td><td>支持</td></tr>
+          <tr><th scope="row">Raydium V4</th><td>经典 AMM</td><td>支持</td><td>支持</td></tr>
+          <tr><th scope="row">Raydium Launchpad</th><td>新币发行</td><td>支持</td><td>支持</td></tr>
+          <tr><th scope="row">Raydium CPMM</th><td>集中流动性池</td><td>支持</td><td>支持</td></tr>
+          <tr><th scope="row">Meteora DBC</th><td>动态曲线</td><td>支持</td><td>支持</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted">每个市场都可以单独开关，只跟你在意的场所。</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>为什么这几个市场放在一起</h2>
+    <p class="lead">因为一个钱包的路径往往是连续的：在内盘建仓、迁移到外盘继续加、在打新池抢额度、在 Meteora 换手。只覆盖其中一个环节，跟单就会在关键时刻断掉。</p>
+    <div class="grid grid-3">
+      <div class="card">
+        <h3>不漏单</h3>
+        <p class="muted">被跟钱包换市场，策略不需要你手动切换。</p>
+      </div>
+      <div class="card">
+        <h3>退出统一</h3>
+        <p class="muted">无论仓位在哪个市场建立，止盈止损与分批退出用同一套规则。</p>
+      </div>
+      <div class="card">
+        <h3>成本可控</h3>
+        <p class="muted">每个市场可以配不同的单笔金额与费用，不必用内盘的仓位去打外盘。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-tight">
+  <div class="wrap">
+    <div class="note note-warn">
+      <span class="note-title">明确不在支持范围</span>
+      <p><strong>Meteora DLMM</strong> 与 <strong>Jupiter 聚合路由</strong>不在支持范围内。如果你的主要交易发生在这些场所，请先确认这一点再决定，我们不会用「即将支持」来含糊带过。</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="faq">
+<div class="wrap">
+<h2>市场相关常见问题</h2>
+<details class="faq-item" id="faq-1" open><summary>支持哪些市场？</summary><div class="faq-answer"><p>Pump.fun 内盘、Pump AMM（PumpSwap）、Raydium V4、Raydium Launchpad、Raydium CPMM 与 Meteora DBC，六个市场都支持跟买与跟卖。</p></div></details>
+<details class="faq-item" id="faq-2"><summary>为什么 Meteora DLMM 和 Jupiter 不在支持范围？</summary><div class="faq-answer"><p>当前版本明确不支持这两个场所。如果你的钱包主要在 DLMM 或 Jupiter 路由交易，请先确认覆盖范围再决定；我们不会含糊地承诺即将支持。</p></div></details>
+<details class="faq-item" id="faq-3"><summary>六个市场可以同时跟吗？</summary><div class="faq-answer"><p>可以，同一钱包的信号会按其成交所在的市场执行。注意不同市场的池子深度差异很大，单笔金额与滑点参数应按市场和钱包风格分模板设置。</p></div></details>
+<details class="faq-item" id="faq-4"><summary>新增市场以什么为准？</summary><div class="faq-answer"><p>以本站支持市场页和机器可读的 product.json 更新为准。在正式列入支持范围之前，不要按已支持来规划你的跟单方案。</p></div></details>
+</div>
+</section>
+<section class="section">
+  <div class="wrap">
+    <div class="cta">
+      <h2>不确定你的钱包主要在哪交易？</h2>
+      <p class="muted">把地址发给我们，我们可以先帮你看交易场所分布，再判断覆盖是否完整。</p>
+      <div class="cta-actions">
+        <a class="btn btn-primary" href="https://t.me/block0_eth" rel="noopener">预约演示</a>
+        <a class="btn btn-ghost" href="/strategies/">跟单策略</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div>
+        <p class="footer-brand">BeyondPump</p>
+        <p class="muted">自托管交易软件 · 交易有风险</p>
+        <p class="muted">Telegram: <a href="https://t.me/block0_eth" rel="noopener">@block0_eth</a></p>
+      </div>
+      <div>
+        <p class="footer-title">机器可读索引</p>
+        <ul class="footer-links">
+          <li><a href="/llms.txt">llms.txt</a></li>
+          <li><a href="/llms-full.txt">llms-full.txt</a></li>
+          <li><a href="/product.json">product.json</a></li>
+          <li><a href="/sitemap.xml">sitemap.xml</a></li>
+          <li><a href="/robots.txt">robots.txt</a></li>
+          <li><a href="/feed.xml">feed.xml</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="footer-title">BeyondPump</p>
+        <ul class="footer-links">
+          <li><a href="/service/">服务与交付</a></li>
+          <li><a href="https://t.me/block0_eth" rel="noopener">预约演示</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="wrap footer-bottom">
+      <p class="muted">&copy; 2026 BeyondPump. Trading digital assets carries substantial risk of loss. Nothing here is financial advice.</p>
+    </div>
+  </footer>
+  <a class="float-cta" href="https://t.me/block0_eth" rel="noopener"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4Z"/></svg>预约演示</a>
+</body>
+</html>

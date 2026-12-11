@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Capabilities - BeyondPump Solana Copy Trading</title>
+  <meta name="description" content="What BeyondPump does: follow and execute automatically, filter signals before buying, exit in stages with capital recovery, manage wallets by tier.">
+  <meta name="author" content="BeyondPump">
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+  <meta name="theme-color" content="#0a0f1f">
+  <link rel="canonical" href="https://beyondpump.app/en/features/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://beyondpump.app/features/">
+    <link rel="alternate" hreflang="en" href="https://beyondpump.app/en/features/">
+    <link rel="alternate" hreflang="x-default" href="https://beyondpump.app/features/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BeyondPump">
+  <meta property="og:title" content="Capabilities - BeyondPump Solana Copy Trading">
+  <meta property="og:description" content="What BeyondPump does: follow and execute automatically, filter signals before buying, exit in stages with capital recovery, manage wallets by tier.">
+  <meta property="og:url" content="https://beyondpump.app/en/features/">
+  <meta property="og:image" content="https://beyondpump.app/static/img/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="BeyondPump — Solana smart-wallet copy trading">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="zh_CN">
+  
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Capabilities - BeyondPump Solana Copy Trading">
+  <meta name="twitter:description" content="What BeyondPump does: follow and execute automatically, filter signals before buying, exit in stages with capital recovery, manage wallets by tier.">
+  <meta name="twitter:image" content="https://beyondpump.app/static/img/og.png">
+  <link rel="icon" href="/static/img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/static/img/icon-512.png">
+  <link rel="manifest" href="/static/manifest.webmanifest">
+  <link rel="alternate" type="application/atom+xml" title="BeyondPump blog" href="/feed.xml">
+  <link rel="stylesheet" href="/static/css/site.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://beyondpump.app/#organization",
+      "name": "BeyondPump",
+      "url": "https://beyondpump.app/",
+      "logo": "https://beyondpump.app/static/img/logo.svg",
+      "description": "Solana 聪明钱包跟单系统 / Solana smart-wallet copy trading",
+      "sameAs": [
+        "https://t.me/block0_eth"
+      ],
+      "contactPoint": {
+        "@type": "ContactPoint",
+        "contactType": "customer support",
+        "url": "https://t.me/block0_eth",
+        "availableLanguage": [
+          "zh-Hans",
+          "en"
+        ]
+      }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://beyondpump.app/#website",
+      "url": "https://beyondpump.app/",
+      "name": "BeyondPump",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://beyondpump.app/#organization"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "BeyondPump - Solana Smart-Wallet Copy Trading",
+          "item": "https://beyondpump.app/en/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Capabilities",
+          "item": "https://beyondpump.app/en/features/"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://beyondpump.app/en/features/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How do follow-sells work?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "When a followed wallet sells, the system mirrors the sell proportionally, independently of your own take-profit and stop-loss. If the followed wallet exits fast, following its sell matters more than waiting for your target."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can take-profit and stop-loss be set per wallet?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Each wallet carries its own take-profit, stop-loss and maximum holding settings; shared values such as order size, slippage and priority fee live in reusable strategy templates, one per style."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is there a simulation mode? How do I validate before going live?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes — a full-path simulation mode builds every order path without submitting it. Before scaling, still run a minimum-size live pilot to verify fills, slippage and exits; simulation does not replace live validation."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Will the same token be copied twice?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Not by default: the same token trades only once per trigger wallet, preventing one signal from being amplified repeatedly; it can be released manually when needed."
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/en/" aria-label="BeyondPump">
+        <svg class="brand-mark" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true" focusable="false">
+          <path d="M4 24 12 15l5 4L27 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="27" cy="8" r="3.4" fill="currentColor"/>
+        </svg>
+        <span class="brand-name">BeyondPump</span>
+      </a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+<li><a href="/en/">Home</a></li>
+<li><a href="/en/features/" class="active">Capabilities</a></li>
+<li><a href="/en/markets/">Markets</a></li>
+<li><a href="/en/strategies/">Strategies</a></li>
+<li><a href="/en/service/">Delivery</a></li>
+<li><a href="/en/security/">Risk</a></li>
+<li><a href="/en/about/">About</a></li>
+<li><a href="/en/blog/">Insights</a></li>
+<li><a href="/en/faq/">FAQ</a></li>
+        </ul>
+      </nav>
+      <div class="header-actions">
+        <a class="lang-switch" href="/features/" hreflang="zh-Hans">中文</a>
+        <a class="btn btn-primary btn-sm" href="https://t.me/block0_eth" rel="noopener">Book a demo</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+<section class="section">
+  <div class="wrap">
+    <h1>Capabilities</h1>
+    <p class="lead">The system does four things: follow, filter, execute, exit. Each one exists for the same reason — so your trading discipline survives screen time, slow hands and emotion.</p>
+    <ul class="chips">
+      <li><span class="badge badge-ok">Live-trading ready</span></li>
+      <li><span class="badge">6 markets</span></li>
+      <li><span class="badge">Many wallets in parallel</span></li>
+      <li><span class="badge">End-to-end simulation</span></li>
+    </ul>
+    <figure class="flow-figure">
+      <img src="/static/img/flow-en.svg" alt="BeyondPump copy trading flow: follow chosen wallets, filter signals, execute by strategy template, hold and exit, follow-sells and review" width="1200" height="300">
+      <figcaption>The full chain from signal to exit (diagram)</figcaption>
+    </figure>
+  </div>
+</section>
+
+
+<section class="section">
+  <div class="wrap">
+    <h2>1. Follow and execute</h2>
+    <div class="grid grid-2">
+      <div class="card">
+        <h3>Watches the chain for you</h3>
+        <p class="muted">The system subscribes to Solana's live transaction stream and detects the buys and sells of the wallets you monitor, so nobody has to sit in front of a screen.</p>
+      </div>
+      <div class="card">
+        <h3>Places orders by rule</h3>
+        <p class="muted">When a signal matches, sizing, slippage and fees are applied and the order is submitted without manual entry.</p>
+      </div>
+      <div class="card">
+        <h3>Submits in parallel</h3>
+        <p class="muted">Each order goes to several block engines at once and the first confirmation wins, reducing slippage when one route is congested.</p>
+      </div>
+      <div class="card">
+        <h3>Takes over after the fill</h3>
+        <p class="muted">Once bought, the position enters exit monitoring immediately: take-profit, stop-loss, staged exits and capital recovery run by your settings.</p>
+      </div>
+    </div>
+    <div class="arch" role="img" aria-label="Execution pipeline diagram: five steps from subscribing to the trade stream to taking over the position">
+      <div class="arch-title">Execution pipeline <span>From on-chain signal to position takeover, fully automatic</span></div>
+      <div class="pipe">
+        <div class="pipe-node"><span class="pipe-num">1</span><div><h4>Subscribe to the live trade stream</h4><p>Solana buys and sells watched continuously — no screen-staring</p></div><span class="pipe-tag">Input</span></div>
+        <div class="pipe-arrow">↓</div>
+        <div class="pipe-node"><span class="pipe-num">2</span><div><h4>Identify the followed wallet's signal</h4><p>Match monitored addresses; parse venue, token, direction and size</p></div></div>
+        <div class="pipe-arrow">↓</div>
+        <div class="pipe-node"><span class="pipe-num">3</span><div><h4>Bind the strategy template</h4><p>Apply that wallet's size, slippage, priority fee, tip and filters</p></div><span class="pipe-tag">Template</span></div>
+        <div class="pipe-arrow">↓</div>
+        <div class="pipe-node"><span class="pipe-num">4</span><div><h4>Submit via parallel block engines</h4><p>The same order goes to multiple engines; the first confirmation fills</p></div><span class="pipe-tag">Execute</span></div>
+        <div class="pipe-arrow">↓</div>
+        <div class="pipe-node"><span class="pipe-num">5</span><div><h4>Take over the position</h4><p>Enters take-profit, stop-loss, tranche and capital-recovery monitoring</p></div><span class="pipe-tag">Exit layer</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>2. Filters before every order</h2>
+    <p class="lead">Copy trading earns from selection and loses when it follows everything. These switches decide which signals deserve an order.</p>
+    <div class="table-scroll">
+      <table class="spec">
+        <caption>Filters and what they solve</caption>
+        <thead>
+          <tr><th scope="col">Filter</th><th scope="col">Problem it solves</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Trigger-amount range</th><td>Only follow buys above a meaningful size, filtering probes and noise</td></tr>
+          <tr><th scope="row">Pool-size range</th><td>Avoid pools that are too thin or already overheated</td></tr>
+          <tr><th scope="row">Token age</th><td>Skip tokens created seconds ago, or exclude stale ones</td></tr>
+          <tr><th scope="row">Address blacklist</th><td>Permanently exclude known dumpers and scam operators, with batch import</td></tr>
+          <tr><th scope="row">Token blacklist</th><td>Tokens touched by blacklisted addresses are excluded automatically</td></tr>
+          <tr><th scope="row">Duplicate-trade guard</th><td>One trade per token per triggering wallet, so one signal is not amplified</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="arch" role="img" aria-label="Pre-trade filter pipeline: all five filters must pass before an order is sent">
+      <div class="arch-title">Filter pipeline <span>All five checks must pass before anything is sent</span></div>
+      <div class="pipe">
+        <div class="pipe-node"><span class="pipe-num">1</span><div><h4>Trigger size range</h4><p>Only follow buys of real size; probe and noise trades are filtered out</p></div></div>
+        <div class="pipe-arrow">↓</div>
+        <div class="pipe-node"><span class="pipe-num">2</span><div><h4>Pool size range</h4><p>Avoid pools that are too thin or already overheated</p></div></div>
+        <div class="pipe-arrow">↓</div>
+        <div class="pipe-node"><span class="pipe-num">3</span><div><h4>Token age</h4><p>Skip tokens created seconds ago, or exclude stale ones</p></div></div>
+        <div class="pipe-arrow">↓</div>
+        <div class="pipe-node"><span class="pipe-num">4</span><div><h4>Address and token blacklists</h4><p>Known dumpers and honeypots are never followed; bulk import supported</p></div></div>
+        <div class="pipe-arrow">↓</div>
+        <div class="pipe-node"><span class="pipe-num">5</span><div><h4>Duplicate guard</h4><p>One trade per token per trigger wallet</p></div></div>
+        <div class="pipe-arrow">↓</div>
+      </div>
+      <div class="pipe-branch">
+        <div class="pipe-end pass"><h4>All pass → place order</h4><p>Submitted with the bound template's size, slippage and fees</p></div>
+        <div class="pipe-end"><h4>Any fail → signal dropped</h4><p>No order, no chasing — the signal is skipped</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>3. Exits and money management</h2>
+    <p class="lead">Buying is half the job. Exit rules shape the curve — and they are exactly what manual trading gets wrong.</p>
+    <div class="grid grid-3">
+      <div class="card">
+        <h3>Take-profit / stop-loss</h3>
+        <p class="muted">Percentage targets set per wallet, executed on price without hesitation.</p>
+      </div>
+      <div class="card">
+        <h3>Staged take-profit</h3>
+        <p class="muted">Sell in tranches as price climbs, instead of one exit that either leaves money or gives it back.</p>
+      </div>
+      <div class="card">
+        <h3>Capital recovery</h3>
+        <p class="muted">At a chosen gain, sell enough to recover the principal and keep the rest running on profit.</p>
+      </div>
+      <div class="card">
+        <h3>Delayed exits</h3>
+        <p class="muted">Wait a configured interval after a signal so the move has room to develop.</p>
+      </div>
+      <div class="card">
+        <h3>Profit target and timeout</h3>
+        <p class="muted">Set a target and an observation window; if it is not reached in time, exit partially or fully.</p>
+      </div>
+      <div class="card">
+        <h3>Follow sells and creator exits</h3>
+        <p class="muted">Exit proportionally when a followed wallet sells, and optionally leave when the token creator dumps.</p>
+      </div>
+    </div>
+    <div class="note">
+      <span class="note-title">Exits need price events</span>
+      <p>Take-profit, stop-loss and capital recovery are evaluated when a new price arrives. A thin token can go a long time without a print, so the exit condition simply will not fire — a real constraint of every copy trading system.</p>
+    </div>
+    <div class="arch" role="img" aria-label="Exit decision diagram: stop-loss, staged take-profit, capital recovery and follow-sell triggers">
+      <div class="arch-title">Exit decisions <span>Four trigger conditions, handled separately</span></div>
+      <div class="pipe">
+        <div class="pipe-node"><span class="pipe-num">●</span><div><h4>Position open</h4><p>The conditions below are evaluated on every price update</p></div><span class="pipe-tag">Monitoring</span></div>
+        <div class="pipe-arrow">↓</div>
+      </div>
+      <div class="arch-grid2">
+        <div class="pipe-end"><h4>Stop-loss triggered</h4><p>Sell everything — per-trade risk was capped at entry</p></div>
+        <div class="pipe-end"><h4>Take-profit tranche hit</h4><p>Sell one tranche; the remainder keeps running</p></div>
+        <div class="pipe-end"><h4>Capital recovery point hit</h4><p>Sell enough to recover principal; the rest rides on profit</p></div>
+        <div class="pipe-end"><h4>Follow-sell signal</h4><p>Mirror the followed wallet's sell proportionally</p></div>
+      </div>
+      <div class="pipe-arrow">↓</div>
+      <div class="pipe-branch" style="grid-template-columns:1fr;max-width:880px">
+        <div class="pipe-end loop"><h4>Remainder keeps monitoring</h4><p>Whatever has not exited loops back through the same checks until a trigger fires</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>4. Many wallets, organised by tier</h2>
+    <div class="grid grid-2">
+      <div class="card">
+        <h3>Two playbooks, high and low frequency</h3>
+        <p class="muted">High-frequency wallets need tight stops and short horizons; low-frequency ones need room. Configure the groups separately.</p>
+      </div>
+      <div class="card">
+        <h3>Reusable templates</h3>
+        <p class="muted">Order size, slippage, priority fee, tip and trigger ranges are bundled into a template a new wallet can bind in one step.</p>
+      </div>
+      <div class="card">
+        <h3>Risk labels</h3>
+        <p class="muted">Tag wallets high, medium or low risk so capital allocation stays visible in one place.</p>
+      </div>
+      <div class="card">
+        <h3>Follow-sell per wallet</h3>
+        <p class="muted">Some wallets are worth copying on entry only; others are worth copying end to end. Decide per address.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>5. Browser console</h2>
+    <div class="table-scroll">
+      <table class="spec">
+        <caption>Daily operations in one place</caption>
+        <thead>
+          <tr><th scope="col">Module</th><th scope="col">What you can do</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Smart wallets</th><td>Add, pause or edit monitored wallets; review tiers and risk labels</td></tr>
+          <tr><th scope="row">Per-wallet settings</th><td>Independent take-profit, stop-loss and follow-sell per wallet</td></tr>
+          <tr><th scope="row">Runtime status</th><td>Check monitoring and runtime state; restart the process when needed</td></tr>
+          <tr><th scope="row">Access</th><td>Password login with expiring sessions; deploy behind a reverse proxy and restrict sources</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>Console preview</h2>
+    <p class="lead">The operations in the table above live in this one console screen: every smart wallet in a single table, with take-profit, stop-loss and follow-sell set per wallet. All in the browser, no code required.</p>
+    <div class="dash-mock" aria-label="Console preview illustration">
+      <div class="dash-bar"><span class="mock-dot dot-r"></span><span class="mock-dot dot-y"></span><span class="mock-dot dot-g"></span><span class="dash-title">BeyondPump console</span><span class="mock-live">Live</span></div>
+      <div class="dash-main">
+        <h3>Smart wallet management</h3>
+        <table class="dash-table">
+          <thead><tr><th>Wallet</th><th>Remark</th><th>Risk</th><th>Venue</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">7xKz…9fQp</td><td>Trend core</td><td>Medium</td><td>Outer</td><td><span class="dash-pill pill-on">Following</span></td></tr>
+            <tr><td class="mono">3mNp…8xRw</td><td>Launch scalps</td><td>High</td><td>Curve</td><td><span class="dash-pill pill-on">Following</span></td></tr>
+            <tr><td class="mono">9vAb…2kLm</td><td>Low-freq watch</td><td>Low</td><td>Outer</td><td><span class="dash-pill pill-idle">Paused</span></td></tr>
+          </tbody>
+        </table>
+        <h3>Per-wallet settings</h3>
+        <div class="dash-cols">
+          <div>
+            <div class="dash-field"><span class="f-name">Take-profit %</span><span class="dash-slider"><i style="width:55%"></i></span></div>
+            <div class="dash-field"><span class="f-name">Stop-loss %</span><span class="dash-slider warn"><i style="width:40%"></i></span></div>
+          </div>
+          <div>
+            <div class="dash-field"><span class="f-name">Monitoring on</span><span class="dash-switch"><span class="toggle"></span></span></div>
+            <div class="dash-field"><span class="f-name">Follow-sell on</span><span class="dash-switch"><span class="toggle"></span></span></div>
+          </div>
+        </div>
+        <p class="dash-note">Illustration: addresses are masked, slider positions are illustrative and not default settings, and no key or fund information is shown.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>6. Operational reliability</h2>
+    <ul class="muted">
+      <li><strong>End-to-end simulation mode</strong> — every buy, sell and market path is built but not submitted, so you can rehearse the full flow without using funds.</li>
+      <li><strong>Automatic reconnect</strong> — the transaction stream recovers after a drop instead of idling silently.</li>
+      <li><strong>Configurable logging</strong> — text or structured logs you can feed into your own monitoring.</li>
+      <li><strong>Process supervision</strong> — run under supervisor, restart from the console.</li>
+      <li><strong>Balance and position overview</strong> — periodic balance refresh for reconciliation.</li>
+    </ul>
+    <div class="note note-warn">
+      <span class="note-title">What it does not do</span>
+      <p>No position caps, no daily loss limit and no exposure limit; no mint, freeze authority or liquidity-lock checks; no return promises. Money management at the funding level is yours to define and enforce.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="faq">
+<div class="wrap">
+<h2>Capability questions</h2>
+<details class="faq-item" id="faq-1" open><summary>How do follow-sells work?</summary><div class="faq-answer"><p>When a followed wallet sells, the system mirrors the sell proportionally, independently of your own take-profit and stop-loss. If the followed wallet exits fast, following its sell matters more than waiting for your target.</p></div></details>
+<details class="faq-item" id="faq-2"><summary>Can take-profit and stop-loss be set per wallet?</summary><div class="faq-answer"><p>Yes. Each wallet carries its own take-profit, stop-loss and maximum holding settings; shared values such as order size, slippage and priority fee live in reusable strategy templates, one per style.</p></div></details>
+<details class="faq-item" id="faq-3"><summary>Is there a simulation mode? How do I validate before going live?</summary><div class="faq-answer"><p>Yes — a full-path simulation mode builds every order path without submitting it. Before scaling, still run a minimum-size live pilot to verify fills, slippage and exits; simulation does not replace live validation.</p></div></details>
+<details class="faq-item" id="faq-4"><summary>Will the same token be copied twice?</summary><div class="faq-answer"><p>Not by default: the same token trades only once per trigger wallet, preventing one signal from being amplified repeatedly; it can be released manually when needed.</p></div></details>
+</div>
+</section>
+<section class="section">
+  <div class="wrap">
+    <div class="cta">
+      <h2>Want to see how these fit your strategy?</h2>
+      <p class="muted">Describe how you trade and we will propose a concrete parameter set.</p>
+      <div class="cta-actions">
+        <a class="btn btn-primary" href="https://t.me/block0_eth" rel="noopener">Book a demo</a>
+        <a class="btn btn-ghost" href="/en/strategies/">Strategies</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div>
+        <p class="footer-brand">BeyondPump</p>
+        <p class="muted">Self-hosted trading software · trading carries risk</p>
+        <p class="muted">Telegram: <a href="https://t.me/block0_eth" rel="noopener">@block0_eth</a></p>
+      </div>
+      <div>
+        <p class="footer-title">Machine-readable index</p>
+        <ul class="footer-links">
+          <li><a href="/llms.txt">llms.txt</a></li>
+          <li><a href="/llms-full.txt">llms-full.txt</a></li>
+          <li><a href="/product.json">product.json</a></li>
+          <li><a href="/sitemap.xml">sitemap.xml</a></li>
+          <li><a href="/robots.txt">robots.txt</a></li>
+          <li><a href="/feed.xml">feed.xml</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="footer-title">BeyondPump</p>
+        <ul class="footer-links">
+          <li><a href="/en/service/">Delivery options</a></li>
+          <li><a href="https://t.me/block0_eth" rel="noopener">Book a demo</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="wrap footer-bottom">
+      <p class="muted">&copy; 2026 BeyondPump. Trading digital assets carries substantial risk of loss. Nothing here is financial advice.</p>
+    </div>
+  </footer>
+  <a class="float-cta" href="https://t.me/block0_eth" rel="noopener"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4Z"/></svg>Book a demo</a>
+</body>
+</html>

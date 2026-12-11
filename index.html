@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BeyondPump — Solana 聪明钱包跟单系统</title>
+  <meta name="description" content="BeyondPump 帮你在 Solana 上自动跟随指定的聪明钱包：选好钱包、设好止盈止损，买入与卖出自动执行。覆盖六大市场，自托管交付，私钥由你自己掌握。">
+  <meta name="author" content="BeyondPump">
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+  <meta name="theme-color" content="#0a0f1f">
+  <link rel="canonical" href="https://beyondpump.app/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://beyondpump.app/">
+    <link rel="alternate" hreflang="en" href="https://beyondpump.app/en/">
+    <link rel="alternate" hreflang="x-default" href="https://beyondpump.app/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BeyondPump">
+  <meta property="og:title" content="BeyondPump — Solana 聪明钱包跟单系统">
+  <meta property="og:description" content="BeyondPump 帮你在 Solana 上自动跟随指定的聪明钱包：选好钱包、设好止盈止损，买入与卖出自动执行。覆盖六大市场，自托管交付，私钥由你自己掌握。">
+  <meta property="og:url" content="https://beyondpump.app/">
+  <meta property="og:image" content="https://beyondpump.app/static/img/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="BeyondPump — Solana 聪明钱包跟单系统">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:locale:alternate" content="en_US">
+  
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="BeyondPump — Solana 聪明钱包跟单系统">
+  <meta name="twitter:description" content="BeyondPump 帮你在 Solana 上自动跟随指定的聪明钱包：选好钱包、设好止盈止损，买入与卖出自动执行。覆盖六大市场，自托管交付，私钥由你自己掌握。">
+  <meta name="twitter:image" content="https://beyondpump.app/static/img/og.png">
+  <link rel="icon" href="/static/img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/static/img/icon-512.png">
+  <link rel="manifest" href="/static/manifest.webmanifest">
+  <link rel="alternate" type="application/atom+xml" title="BeyondPump blog" href="/feed.xml">
+  <link rel="stylesheet" href="/static/css/site.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://beyondpump.app/#organization",
+      "name": "BeyondPump",
+      "url": "https://beyondpump.app/",
+      "logo": "https://beyondpump.app/static/img/logo.svg",
+      "description": "Solana 聪明钱包跟单系统 / Solana smart-wallet copy trading",
+      "sameAs": [
+        "https://t.me/block0_eth"
+      ],
+      "contactPoint": {
+        "@type": "ContactPoint",
+        "contactType": "customer support",
+        "url": "https://t.me/block0_eth",
+        "availableLanguage": [
+          "zh-Hans",
+          "en"
+        ]
+      }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://beyondpump.app/#website",
+      "url": "https://beyondpump.app/",
+      "name": "BeyondPump",
+      "inLanguage": "zh-Hans",
+      "publisher": {
+        "@id": "https://beyondpump.app/#organization"
+      }
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://beyondpump.app/#software",
+      "name": "BeyondPump 聪明钱包跟单系统",
+      "applicationCategory": "FinanceApplication",
+      "applicationSubCategory": "Copy Trading Software",
+      "operatingSystem": "Linux",
+      "softwareVersion": "V7.1.1",
+      "programmingLanguage": "Go",
+      "description": "面向 Solana 的聪明钱包跟单系统：实时跟踪你指定的钱包，按每个钱包独立设置的止盈、止损与仓位规则自动买入和卖出，覆盖 Pump.fun、Pump AMM、Raydium 与 Meteora 主流市场，并配备浏览器管理后台。",
+      "featureList": [
+        "按钱包独立的止盈、止损与最长持仓设置",
+        "可复用的策略模板：单笔金额、滑点、优先费、小费、触发区间与池子过滤",
+        "本金抽回：涨幅达标先收回本金，剩余仓位继续持有",
+        "多档位分批止盈与延迟卖出",
+        "跟卖：被监控钱包卖出时按比例跟随",
+        "防重复：同一代币对同一触发钱包只交易一次，可手动放开",
+        "地址与代币黑名单，支持批量导入",
+        "多家区块引擎并行提交，先确认者成交",
+        "浏览器管理后台：钱包、策略、黑名单、运行状态"
+      ],
+      "url": "https://beyondpump.app/",
+      "inLanguage": "zh-Hans",
+      "publisher": {
+        "@id": "https://beyondpump.app/#organization"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://beyondpump.app/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "BeyondPump 解决什么问题？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "把「盯盘、判断、下单、卖出」这一整套动作自动化：你只需要选定值得跟的地址并设置好止盈止损，系统在你的服务器上持续跟踪，出现信号就按规则买入，达到条件就按规则卖出。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "需要会写代码吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "不需要。日常操作都在浏览器后台完成：添加钱包、绑定策略模板、维护黑名单、查看运行状态。只有选择自行部署时，才需要准备一台 Linux 服务器。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "支持哪些市场？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Pump.fun 内盘、Pump AMM（PumpSwap）、Raydium V4、Raydium Launchpad、Raydium CPMM、Meteora DBC，六个市场都支持跟买与跟卖。Meteora DLMM 与 Jupiter 聚合路由不在支持范围内。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "资金和私钥由谁保管？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "你。系统运行在你自己的服务器上，交易钱包私钥保存在本地配置里，我们不托管资金，也没有权限动用你的账户。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "能保证盈利吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "不能，也不会这样承诺。跟单的效果取决于被跟钱包的质量、市场环境与你的参数设置，亏损是常态风险。我们提供的是执行工具与策略配置支持，不提供收益保证。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "怎么开始？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "先在 Telegram 沟通你的目标与预算区间，我们给出方案建议；确认后完成部署与策略配置，用小额仓位试跑，验证成交与退出逻辑，再逐步放大。"
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/" aria-label="BeyondPump">
+        <svg class="brand-mark" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true" focusable="false">
+          <path d="M4 24 12 15l5 4L27 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="27" cy="8" r="3.4" fill="currentColor"/>
+        </svg>
+        <span class="brand-name">BeyondPump</span>
+      </a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+<li><a href="/" class="active">首页</a></li>
+<li><a href="/features/">能力</a></li>
+<li><a href="/markets/">支持市场</a></li>
+<li><a href="/strategies/">跟单策略</a></li>
+<li><a href="/service/">服务与交付</a></li>
+<li><a href="/security/">安全与风险</a></li>
+<li><a href="/about/">关于我们</a></li>
+<li><a href="/blog/">洞察</a></li>
+<li><a href="/faq/">FAQ</a></li>
+        </ul>
+      </nav>
+      <div class="header-actions">
+        <a class="lang-switch" href="/en/" hreflang="en">English</a>
+        <a class="btn btn-primary btn-sm" href="https://t.me/block0_eth" rel="noopener">预约演示</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+<section class="hero">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <span class="eyebrow">Solana · 自托管 · V7.1.1</span>
+        <h1>跟着聪明钱交易，让执行自动发生</h1>
+        <p class="lead">选定值得跟的地址，设好止盈止损，剩下的交给系统：实时跟踪链上买卖，按你为每个钱包定下的规则自动下单、自动退出。资金和私钥始终在你自己手里。</p>
+        <ul class="hero-points">
+          <li>实时发现聪明钱包的买卖信号，不用盯盘</li>
+          <li>止盈止损与分批规则预先设定，触发自动执行</li>
+          <li>六个市场跟买跟卖，同一后台统一管理</li>
+          <li>私钥留在你的服务器上，资金完全自持</li>
+        </ul>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="https://t.me/block0_eth" rel="noopener">预约演示</a>
+          <a class="btn btn-ghost" href="/service/">服务与交付</a>
+        </div>
+      </div>
+      <figure class="hero-visual">
+        <img src="/static/img/hero-main.jpg" alt="聪明钱包信号汇入执行核心的示意图" width="1254" height="1254" fetchpriority="high">
+      </figure>
+    </div>
+    <div class="grid grid-4">
+      <div class="card"><div class="stat">6</div><div class="stat-label">个可跟单的主流市场</div></div>
+      <div class="card"><div class="stat">3</div><div class="stat-label">层设置：钱包 / 策略 / 退出</div></div>
+      <div class="card"><div class="stat">9</div><div class="stat-label">家区块引擎并行提交</div></div>
+      <div class="card"><div class="stat">1</div><div class="stat-label">个浏览器后台统一管理</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>手动跟单，卡在这四件事上</h2>
+    <div class="grid grid-2">
+      <div class="card">
+        <h3>盯不过来</h3>
+        <p class="muted">值得跟的地址不止一个，行情也不只在白天。人不可能 24 小时盯着几十个钱包的每一笔交易。</p>
+      </div>
+      <div class="card">
+        <h3>手速不够</h3>
+        <p class="muted">看到信号再打开钱包、输入金额、确认滑点，等交易发出去，价格往往已经换了一个位置。</p>
+      </div>
+      <div class="card">
+        <h3>情绪干扰</h3>
+        <p class="muted">该止损时想再等等，该止盈时想再拿一会儿。规则一旦靠临场判断，就很难稳定执行。</p>
+      </div>
+      <div class="card">
+        <h3>多钱包难管</h3>
+        <p class="muted">高频钱包和低频钱包需要完全不同的参数，混在一套设置里，结果往往两边都不理想。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>手动跟单 vs 自动跟单</h2>
+    <p class="lead">差别不在「跟谁」，在执行的每一步。下面按真实发生的环节逐项对比。</p>
+    <div class="table-scroll">
+      <table class="spec">
+        <caption>逐项对比</caption>
+        <thead>
+          <tr><th scope="col">环节</th><th scope="col">手动跟单</th><th scope="col">BeyondPump</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">发现信号</th><td>人工盯盘，行情一热就容易错过</td><td>系统订阅实时交易流，信号出现即识别</td></tr>
+          <tr><th scope="row">下单执行</th><td>打开钱包、输金额、确认滑点，价格往往已变</td><td>按模板自动提交，多引擎并行，先确认者成交</td></tr>
+          <tr><th scope="row">止盈止损</th><td>临场判断，该走时常因犹豫走形</td><td>条件预先设定，达到即自动卖出</td></tr>
+          <tr><th scope="row">多钱包管理</th><td>多套参数混用，不同风格互相干扰</td><td>每钱包独立设置、独立模板</td></tr>
+          <tr><th scope="row">资金与私钥</th><td>在你手里</td><td>在你手里——自托管部署，不托管资金</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>三步跑起来</h2>
+    <ol class="steps">
+      <li><strong>选定钱包。</strong>把你认可的地址加入监控列表，按交易风格分成高频与低频两类——它们可以用完全不同的参数。</li>
+      <li><strong>配置策略。</strong>为每类钱包设定单笔金额、止盈、止损、分批退出方式与过滤条件（触发金额、池子大小、代币上线时长、黑名单）。</li>
+      <li><strong>自动执行。</strong>系统持续跟踪链上买卖，出现信号按规则买入，达到止盈、止损或分批条件自动卖出；你在后台看结果、调参数。</li>
+    </ol>
+    <figure class="flow-figure">
+      <img src="/static/img/flow-zh.svg" alt="BeyondPump 跟单流程：跟踪指定钱包、过滤信号、按策略模板执行、持仓退出、跟卖与复盘" width="1200" height="300">
+      <figcaption>从信号到退出的完整链路（示意图）</figcaption>
+    </figure>
+    <div class="note">
+      <span class="note-title">一个代币只跟一次</span>
+      <p>同一个代币对同一个触发钱包只交易一次，避免同一个信号被反复放大；需要时可以手动放开。</p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>覆盖的市场</h2>
+    <p class="lead">从内盘早期到外盘、打新池与动态曲线，同一个后台统一管理。每个市场的详细说明见<a href="/markets/">支持市场</a>。</p>
+    <div class="table-scroll">
+      <table class="spec">
+        <caption>可跟单市场</caption>
+        <thead>
+          <tr><th scope="col">市场</th><th scope="col">类型</th><th scope="col">能力</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Pump.fun</th><td>内盘 / bonding curve</td><td>跟买 + 跟卖</td></tr>
+          <tr><th scope="row">Pump AMM（PumpSwap）</th><td>外盘 AMM</td><td>跟买 + 跟卖</td></tr>
+          <tr><th scope="row">Raydium V4</th><td>经典 AMM</td><td>跟买 + 跟卖</td></tr>
+          <tr><th scope="row">Raydium Launchpad</th><td>新币发行</td><td>跟买 + 跟卖</td></tr>
+          <tr><th scope="row">Raydium CPMM</th><td>集中流动性池</td><td>跟买 + 跟卖</td></tr>
+          <tr><th scope="row">Meteora DBC</th><td>动态曲线</td><td>跟买 + 跟卖</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted small">Meteora DLMM 与 Jupiter 聚合路由不在支持范围内。</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>核心能力</h2>
+    <div class="grid grid-3">
+      <div class="card">
+        <h3>每个钱包独立策略</h3>
+        <p class="muted">止盈、止损、是否跟卖、风险等级、绑定哪套策略模板，一个钱包一套设置，互不干扰。</p>
+      </div>
+      <div class="card">
+        <h3>策略模板复用</h3>
+        <p class="muted">把单笔金额、滑点、优先费、小费、触发区间、池子过滤打包成模板，一次配好，多个钱包复用。</p>
+      </div>
+      <div class="card">
+        <h3>分批退出</h3>
+        <p class="muted">按涨幅分档卖出，或先抽回本金再让利润奔跑；也可以设置延迟卖出等待行情发酵。</p>
+      </div>
+      <div class="card">
+        <h3>跟卖与跟庄退出</h3>
+        <p class="muted">被跟钱包卖出时按比例跟随；检测到代币创建者出货时可以选择同步退出。</p>
+      </div>
+      <div class="card">
+        <h3>过滤与黑名单</h3>
+        <p class="muted">按触发金额、池子大小、代币上线时长筛选机会；地址与代币黑名单支持批量导入。</p>
+      </div>
+      <div class="card">
+        <h3>多通道提交</h3>
+        <p class="muted">交易同时提交给多家区块引擎，先确认者成交，降低因单一通道拥堵错过价格的概率。</p>
+      </div>
+    </div>
+    <p class="flow-top"><a href="/features/">查看能力详解 →</a> · <a href="/strategies/">跟单策略怎么设 →</a></p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>适合谁</h2>
+    <div class="grid grid-3">
+      <div class="card">
+        <h3>个人交易者</h3>
+        <p class="muted">已经有自己认可的钱包，想把执行自动化，避免盯盘和情绪化操作。</p>
+      </div>
+      <div class="card">
+        <h3>交易团队</h3>
+        <p class="muted">多人研究、统一执行：一套后台管理多组钱包与策略，参数集中维护。</p>
+      </div>
+      <div class="card">
+        <h3>策略研究者</h3>
+        <p class="muted">需要稳定的执行层来验证钱包筛选与退出规则，而不是把时间花在手动下单上。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>交付方式</h2>
+    <div class="grid grid-3">
+      <div class="card">
+        <h3>自行部署</h3>
+        <p class="muted">交付安装包与部署手册，你在一台 Linux 服务器上运行，数据与私钥完全自持。</p>
+      </div>
+      <div class="card">
+        <h3>代部署</h3>
+        <p class="muted">我们远程完成环境搭建、参数配置与小额试跑，交付可直接使用的系统与后台账号。</p>
+      </div>
+      <div class="card">
+        <h3>策略调优</h3>
+        <p class="muted">按你的交易风格配置钱包分层、止盈止损与仓位模板，并一起做小规模实盘验证。</p>
+      </div>
+    </div>
+    <p class="flow-top">具体方案与报价请<a href="https://t.me/block0_eth" rel="noopener">在 Telegram 沟通</a>。</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>上线流程</h2>
+    <ol class="steps">
+      <li><strong>沟通目标。</strong>跟什么类型的钱包、预算区间、能接受多大回撤。</li>
+      <li><strong>确定方案。</strong>自行部署还是代部署，服务器与数据源怎么准备。</li>
+      <li><strong>配置策略。</strong>钱包分层、止盈止损、仓位与过滤条件逐项落地。</li>
+      <li><strong>小额试跑。</strong>用最小仓位验证成交、滑点与退出是否符合预期。</li>
+      <li><strong>放大运行。</strong>确认表现后，再提高单笔金额与跟单钱包数量。</li>
+    </ol>
+  </div>
+</section>
+
+<section class="section section-tight">
+  <div class="wrap">
+    <div class="note note-warn">
+      <span class="note-title">先说清楚边界</span>
+      <p>软件不托管资金，也不替你判断代币安全性：没有仓位上限、单日亏损上限、代币权限与流动性检查。它是一套执行工具，不是收益产品；历史表现不代表未来结果，请用可承受损失的资金参与。</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="faq">
+<div class="wrap">
+<h2>常见问题</h2>
+<details class="faq-item" id="faq-1" open><summary>BeyondPump 解决什么问题？</summary><div class="faq-answer"><p>把「盯盘、判断、下单、卖出」这一整套动作自动化：你只需要选定值得跟的地址并设置好止盈止损，系统在你的服务器上持续跟踪，出现信号就按规则买入，达到条件就按规则卖出。</p></div></details>
+<details class="faq-item" id="faq-2"><summary>需要会写代码吗？</summary><div class="faq-answer"><p>不需要。日常操作都在浏览器后台完成：添加钱包、绑定策略模板、维护黑名单、查看运行状态。只有选择自行部署时，才需要准备一台 Linux 服务器。</p></div></details>
+<details class="faq-item" id="faq-3"><summary>支持哪些市场？</summary><div class="faq-answer"><p>Pump.fun 内盘、Pump AMM（PumpSwap）、Raydium V4、Raydium Launchpad、Raydium CPMM、Meteora DBC，六个市场都支持跟买与跟卖。Meteora DLMM 与 Jupiter 聚合路由不在支持范围内。</p></div></details>
+<details class="faq-item" id="faq-4"><summary>资金和私钥由谁保管？</summary><div class="faq-answer"><p>你。系统运行在你自己的服务器上，交易钱包私钥保存在本地配置里，我们不托管资金，也没有权限动用你的账户。</p></div></details>
+<details class="faq-item" id="faq-5"><summary>能保证盈利吗？</summary><div class="faq-answer"><p>不能，也不会这样承诺。跟单的效果取决于被跟钱包的质量、市场环境与你的参数设置，亏损是常态风险。我们提供的是执行工具与策略配置支持，不提供收益保证。</p></div></details>
+<details class="faq-item" id="faq-6"><summary>怎么开始？</summary><div class="faq-answer"><p>先在 Telegram 沟通你的目标与预算区间，我们给出方案建议；确认后完成部署与策略配置，用小额仓位试跑，验证成交与退出逻辑，再逐步放大。</p></div></details>
+</div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>先学会找钱包，再谈跟单</h2>
+    <p class="lead">跟得对不对，一半在选钱包。我们的交易洞察里有完整的筛选与验证方法：</p>
+    <div class="grid grid-3">
+      <div class="card">
+        <h3>四类数据初筛</h3>
+        <p class="muted">胜率、盈亏比、持仓时长与换手集中度，先缩小候选范围。</p>
+        <p><a href="/blog/finding-smart-wallets/">寻找聪明钱包的完整路径 →</a></p>
+      </div>
+      <div class="card">
+        <h3>排除假聪明钱</h3>
+        <p class="muted">项目方关联地址与纯速度型地址，先排除再验证。</p>
+        <p><a href="/blog/choosing-wallets/">如何挑选值得跟的钱包 →</a></p>
+      </div>
+      <div class="card">
+        <h3>小额试跑验证</h3>
+        <p class="muted">用最小仓位跑一到两周，记录成交偏差，达标再放大。</p>
+        <p><a href="/blog/rollout-order/">从试跑到放大的正确顺序 →</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>交易洞察</h2>
+    <ul class="post-list">
+<li class="post-card"><img class="post-cover" src="/static/img/covers/choosing-copy-trading-software.jpg" alt="" loading="lazy" width="1200" height="630"><span class="badge post-cat">Solana 跟单机器人</span><time datetime="2026-12-10">2026-12-10</time><h3><a href="/blog/choosing-copy-trading-software/">Solana 跟单机器人怎么选：自托管、代部署与托管服务的区别</a></h3><p>选跟单系统先看四件事：私钥归属、支持市场与退出逻辑、风控边界、售后支持。对比自托管、代部署与全托管服务各自适合谁。</p></li>
+<li class="post-card"><img class="post-cover" src="/static/img/covers/solana-markets-compared.jpg" alt="" loading="lazy" width="1200" height="630"><span class="badge post-cat">Pump.fun 跟单</span><time datetime="2026-12-08">2026-12-08</time><h3><a href="/blog/solana-markets-compared/">Pump.fun、PumpSwap、Raydium、Meteora 跟单有什么不同</a></h3><p>六个 Solana 市场的交易机制不同，跟单难度也不同。这篇对比内盘、AMM、Launchpad 与曲线市场的流动性特点，以及各自的跟买跟卖注意事项。</p></li>
+<li class="post-card"><img class="post-cover" src="/static/img/covers/copy-trading-parameters.jpg" alt="" loading="lazy" width="1200" height="630"><span class="badge post-cat">跟单参数设置</span><time datetime="2026-12-05">2026-12-05</time><h3><a href="/blog/copy-trading-parameters/">Solana 跟单参数怎么设：滑点、优先费与小费</a></h3><p>跟单参数决定成交质量。讲清滑点、优先费与小费各自影响什么、内盘与外盘怎么分档设置，以及用两周成交偏差反推参数的方法。</p></li>
+</ul>
+    <p class="flow-top"><a href="/blog/">全部文章 →</a></p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="cta">
+      <h2>看看它是否适合你的交易方式</h2>
+      <p class="muted">聊一次你的目标与预算，我们会直接告诉你适不适合、该怎么配。</p>
+      <div class="cta-actions">
+        <a class="btn btn-primary" href="https://t.me/block0_eth" rel="noopener">预约演示</a>
+        <a class="btn btn-ghost" href="/service/">服务与交付</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div>
+        <p class="footer-brand">BeyondPump</p>
+        <p class="muted">自托管交易软件 · 交易有风险</p>
+        <p class="muted">Telegram: <a href="https://t.me/block0_eth" rel="noopener">@block0_eth</a></p>
+      </div>
+      <div>
+        <p class="footer-title">机器可读索引</p>
+        <ul class="footer-links">
+          <li><a href="/llms.txt">llms.txt</a></li>
+          <li><a href="/llms-full.txt">llms-full.txt</a></li>
+          <li><a href="/product.json">product.json</a></li>
+          <li><a href="/sitemap.xml">sitemap.xml</a></li>
+          <li><a href="/robots.txt">robots.txt</a></li>
+          <li><a href="/feed.xml">feed.xml</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="footer-title">BeyondPump</p>
+        <ul class="footer-links">
+          <li><a href="/service/">服务与交付</a></li>
+          <li><a href="https://t.me/block0_eth" rel="noopener">预约演示</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="wrap footer-bottom">
+      <p class="muted">&copy; 2026 BeyondPump. Trading digital assets carries substantial risk of loss. Nothing here is financial advice.</p>
+    </div>
+  </footer>
+  <a class="float-cta" href="https://t.me/block0_eth" rel="noopener"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4Z"/></svg>预约演示</a>
+</body>
+</html>

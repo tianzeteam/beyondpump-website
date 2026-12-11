@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pump.fun、PumpSwap、Raydium、Meteora 跟单有什么不同</title>
+  <meta name="description" content="六个 Solana 市场的交易机制不同，跟单难度也不同。这篇对比内盘、AMM、Launchpad 与曲线市场的流动性特点，以及各自的跟买跟卖注意事项。">
+  <meta name="author" content="BeyondPump">
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+  <meta name="theme-color" content="#0a0f1f">
+  <link rel="canonical" href="https://beyondpump.app/blog/solana-markets-compared/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://beyondpump.app/blog/solana-markets-compared/">
+    <link rel="alternate" hreflang="en" href="https://beyondpump.app/en/blog/solana-markets-compared/">
+    <link rel="alternate" hreflang="x-default" href="https://beyondpump.app/blog/solana-markets-compared/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="BeyondPump">
+  <meta property="og:title" content="Pump.fun、PumpSwap、Raydium、Meteora 跟单有什么不同">
+  <meta property="og:description" content="六个 Solana 市场的交易机制不同，跟单难度也不同。这篇对比内盘、AMM、Launchpad 与曲线市场的流动性特点，以及各自的跟买跟卖注意事项。">
+  <meta property="og:url" content="https://beyondpump.app/blog/solana-markets-compared/">
+  <meta property="og:image" content="https://beyondpump.app/static/img/covers/solana-markets-compared.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="BeyondPump — Solana 聪明钱包跟单系统">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="article:published_time" content="2026-12-08">
+<meta property="article:modified_time" content="2026-12-11">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Pump.fun、PumpSwap、Raydium、Meteora 跟单有什么不同">
+  <meta name="twitter:description" content="六个 Solana 市场的交易机制不同，跟单难度也不同。这篇对比内盘、AMM、Launchpad 与曲线市场的流动性特点，以及各自的跟买跟卖注意事项。">
+  <meta name="twitter:image" content="https://beyondpump.app/static/img/covers/solana-markets-compared.jpg">
+  <link rel="icon" href="/static/img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/static/img/icon-512.png">
+  <link rel="manifest" href="/static/manifest.webmanifest">
+  <link rel="alternate" type="application/atom+xml" title="BeyondPump blog" href="/feed.xml">
+  <link rel="stylesheet" href="/static/css/site.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://beyondpump.app/#organization",
+      "name": "BeyondPump",
+      "url": "https://beyondpump.app/",
+      "logo": "https://beyondpump.app/static/img/logo.svg",
+      "description": "Solana 聪明钱包跟单系统 / Solana smart-wallet copy trading",
+      "sameAs": [
+        "https://t.me/block0_eth"
+      ],
+      "contactPoint": {
+        "@type": "ContactPoint",
+        "contactType": "customer support",
+        "url": "https://t.me/block0_eth",
+        "availableLanguage": [
+          "zh-Hans",
+          "en"
+        ]
+      }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://beyondpump.app/#website",
+      "url": "https://beyondpump.app/",
+      "name": "BeyondPump",
+      "inLanguage": "zh-Hans",
+      "publisher": {
+        "@id": "https://beyondpump.app/#organization"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "BeyondPump — Solana 聪明钱包跟单系统",
+          "item": "https://beyondpump.app/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "洞察",
+          "item": "https://beyondpump.app/blog/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "六个市场跟单区别",
+          "item": "https://beyondpump.app/blog/solana-markets-compared/"
+        }
+      ]
+    },
+    {
+      "@type": "BlogPosting",
+      "@id": "https://beyondpump.app/blog/solana-markets-compared/#article",
+      "headline": "Pump.fun、PumpSwap、Raydium、Meteora 跟单有什么不同",
+      "description": "六个 Solana 市场的交易机制不同，跟单难度也不同。这篇对比内盘、AMM、Launchpad 与曲线市场的流动性特点，以及各自的跟买跟卖注意事项。",
+      "datePublished": "2026-12-08",
+      "dateModified": "2026-12-11",
+      "inLanguage": "zh-Hans",
+      "author": {
+        "@id": "https://beyondpump.app/#organization"
+      },
+      "publisher": {
+        "@id": "https://beyondpump.app/#organization"
+      },
+      "mainEntityOfPage": "https://beyondpump.app/blog/solana-markets-compared/",
+      "image": "https://beyondpump.app/static/img/og.png",
+      "articleSection": "Solana copy trading insights",
+      "keywords": [
+        "Pump.fun 跟单",
+        "PumpSwap 跟单",
+        "Raydium 跟单",
+        "Meteora 跟单",
+        "Solana 市场区别"
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/" aria-label="BeyondPump">
+        <svg class="brand-mark" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true" focusable="false">
+          <path d="M4 24 12 15l5 4L27 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="27" cy="8" r="3.4" fill="currentColor"/>
+        </svg>
+        <span class="brand-name">BeyondPump</span>
+      </a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+<li><a href="/">首页</a></li>
+<li><a href="/features/">能力</a></li>
+<li><a href="/markets/">支持市场</a></li>
+<li><a href="/strategies/">跟单策略</a></li>
+<li><a href="/service/">服务与交付</a></li>
+<li><a href="/security/">安全与风险</a></li>
+<li><a href="/about/">关于我们</a></li>
+<li><a href="/blog/">洞察</a></li>
+<li><a href="/faq/">FAQ</a></li>
+        </ul>
+      </nav>
+      <div class="header-actions">
+        <a class="lang-switch" href="/en/blog/solana-markets-compared/" hreflang="en">English</a>
+        <a class="btn btn-primary btn-sm" href="https://t.me/block0_eth" rel="noopener">预约演示</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+<article class="post-body">
+  <h1>Pump.fun、PumpSwap、Raydium、Meteora 跟单有什么不同</h1>
+  <p class="post-meta"><time datetime="2026-12-08">2026-12-08</time> · BeyondPump</p>
+<img class="post-hero-cover" src="/static/img/covers/solana-markets-compared.jpg" alt="Pump.fun、PumpSwap、Raydium、Meteora 跟单有什么不同" loading="lazy" width="1200" height="630">
+<div class="note post-summary"><span class="note-title">一句话总结</span><p>六个 Solana 市场的交易机制不同，跟单难度也不同。这篇对比内盘、AMM、Launchpad 与曲线市场的流动性特点，以及各自的跟买跟卖注意事项。</p></div>
+
+  <p>同样是「跟买跟卖」，六个市场因为机制不同，跟单的难度和参数完全不同。把规则当成一样设，是很多跟单账户莫名亏损的来源。下面按市场说清差别。</p>
+
+  <div class="table-scroll">
+    <table class="spec">
+      <caption>六个市场的机制与跟单要点</caption>
+      <thead>
+        <tr><th scope="col">市场</th><th scope="col">机制</th><th scope="col">流动性特点</th><th scope="col">跟单注意</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Pump.fun 内盘</th><td>Bonding curve，成长到阈值后迁移</td><td>早期池浅、价格陡峭</td><td>退出要快，一次性止盈往往比多档分批更合适（见<a href="/blog/exit-strategy/">退出组合</a>）</td></tr>
+        <tr><th scope="row">Pump AMM（PumpSwap）</th><td>毕业后的 AMM 池</td><td>深度随市值增长</td><td>按普通 AMM 的滑点逻辑设参数，池子下限照常生效</td></tr>
+        <tr><th scope="row">Raydium V4</th><td>经典恒定乘积 AMM</td><td>老牌深池多，适合较大金额</td><td>适合趋势型钱包的大额跟随，偏差通常更可控</td></tr>
+        <tr><th scope="row">Raydium Launchpad</th><td>新币发行池</td><td>热度瞬间集中、窗口极短</td><td>时段与速度的排序比参数更重要，接受跟不进去</td></tr>
+        <tr><th scope="row">Raydium CPMM</th><td>集中流动性池</td><td>深度集中在价格区间内</td><td>区间内成交价偏差小，价格离开区间时流动性骤降</td></tr>
+        <tr><th scope="row">Meteora DBC</th><td>动态曲线</td><td>深度随曲线阶段变化</td><td>看所处曲线阶段设池子下限，早期阶段按薄池处理</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>为什么同一个钱包跨市场要分模板</h2>
+  <p>一个钱包可能同时在内盘打新、在外盘做趋势。内盘要的是成交确定性，外盘要的是成本控制，两套逻辑用同一个滑点和金额必然顾此失彼。正确做法是在<a href="/strategies/">策略模板</a>里按市场类型分档，钱包分层与市场分档叠加，而不是把所有参数混成一套。</p>
+
+  <h2>真正的差别在退出</h2>
+  <p>买入时六个市场看起来差不多，卖出时差别立刻放大：内盘卖出慢一拍价格可能已经塌掉，Launchpad 热度窗口关了池子就没人接，深池市场则可以从容分批。跟单前给每个市场写一句退出规则，比多调任何买入参数都值。</p>
+
+  <div class="note note-warn">
+    <span class="note-title">不在支持范围的两个场所</span>
+    <p>Meteora DLMM 与 Jupiter 聚合路由不在支持范围内，不是「暂时没接上」。如果你的钱包主要在这些场所交易，请先看<a href="/markets/">支持市场页</a>确认覆盖，不要按已支持规划。</p>
+  </div>
+
+  <p>需要按你的钱包分布做参数分档时，可以从本站的<a href="/markets/">市场覆盖</a>与<a href="/blog/copy-trading-parameters/">参数教程</a>开始，再小额试跑验证偏差。</p>
+</article>
+
+<section class="section"><div class="wrap">
+<h2>相关页面</h2>
+<ul class="post-list">
+<li class="post-card"><h3><a href="/markets/">支持市场</a></h3><p>BeyondPump 覆盖 Solana 六个主流市场：Pump.fun 内盘、Pump AMM、Raydium V4、Launchpad、CPMM 与 Meteora DBC，均支持跟买跟卖。</p></li>
+<li class="post-card"><h3><a href="/features/">能力</a></h3><p>BeyondPump 的能力清单：自动跟随与执行、下单前的多重过滤、分批止盈与本金抽回、多钱包分层管理、浏览器后台与全链路模拟模式，帮助你稳定复制交易纪律。</p></li>
+</ul>
+<h2>更多交易洞察</h2>
+<ul class="post-list">
+<li class="post-card"><img class="post-cover" src="/static/img/covers/choosing-copy-trading-software.jpg" alt="" loading="lazy" width="1200" height="630"><span class="badge post-cat">Solana 跟单机器人</span><time datetime="2026-12-10">2026-12-10</time><h3><a href="/blog/choosing-copy-trading-software/">Solana 跟单机器人怎么选：自托管、代部署与托管服务的区别</a></h3><p>选跟单系统先看四件事：私钥归属、支持市场与退出逻辑、风控边界、售后支持。对比自托管、代部署与全托管服务各自适合谁。</p></li>
+<li class="post-card"><img class="post-cover" src="/static/img/covers/copy-trading-parameters.jpg" alt="" loading="lazy" width="1200" height="630"><span class="badge post-cat">跟单参数设置</span><time datetime="2026-12-05">2026-12-05</time><h3><a href="/blog/copy-trading-parameters/">Solana 跟单参数怎么设：滑点、优先费与小费</a></h3><p>跟单参数决定成交质量。讲清滑点、优先费与小费各自影响什么、内盘与外盘怎么分档设置，以及用两周成交偏差反推参数的方法。</p></li>
+<li class="post-card"><img class="post-cover" src="/static/img/covers/finding-smart-wallets.jpg" alt="" loading="lazy" width="1200" height="630"><span class="badge post-cat">寻找聪明钱包</span><time datetime="2026-12-03">2026-12-03</time><h3><a href="/blog/finding-smart-wallets/">如何寻找聪明钱包：从筛选到验证</a></h3><p>讲清找聪明钱包的完整路径：用胜率、盈亏比、持仓与换手四类数据初筛，排除项目方与速度型地址，再用两周小额试跑验证成交偏差。</p></li>
+</ul>
+<div class="cta">
+<h2>想把这些用在你自己的钱包上？</h2>
+<p>先聊聊你的钱包类型、预算和目标市场，再决定交付方式。</p>
+<div class="cta-actions">
+<a class="btn btn-primary" href="https://t.me/block0_eth" rel="noopener">预约演示</a>
+<a class="btn btn-ghost" href="/service/">服务与交付</a>
+</div></div>
+</div></section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div>
+        <p class="footer-brand">BeyondPump</p>
+        <p class="muted">自托管交易软件 · 交易有风险</p>
+        <p class="muted">Telegram: <a href="https://t.me/block0_eth" rel="noopener">@block0_eth</a></p>
+      </div>
+      <div>
+        <p class="footer-title">机器可读索引</p>
+        <ul class="footer-links">
+          <li><a href="/llms.txt">llms.txt</a></li>
+          <li><a href="/llms-full.txt">llms-full.txt</a></li>
+          <li><a href="/product.json">product.json</a></li>
+          <li><a href="/sitemap.xml">sitemap.xml</a></li>
+          <li><a href="/robots.txt">robots.txt</a></li>
+          <li><a href="/feed.xml">feed.xml</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="footer-title">BeyondPump</p>
+        <ul class="footer-links">
+          <li><a href="/service/">服务与交付</a></li>
+          <li><a href="https://t.me/block0_eth" rel="noopener">预约演示</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="wrap footer-bottom">
+      <p class="muted">&copy; 2026 BeyondPump. Trading digital assets carries substantial risk of loss. Nothing here is financial advice.</p>
+    </div>
+  </footer>
+  <a class="float-cta" href="https://t.me/block0_eth" rel="noopener"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4Z"/></svg>预约演示</a>
+</body>
+</html>

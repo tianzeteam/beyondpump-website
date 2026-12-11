@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>跟单策略：钱包分层、止盈止损与分批退出</title>
+  <meta name="description" content="怎样设置一套可执行的跟单策略：钱包分高频与低频、策略模板控制仓位与费用、止盈止损与本金抽回控制退出，并给出保守、均衡、激进三档示例参数。">
+  <meta name="author" content="BeyondPump">
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+  <meta name="theme-color" content="#0a0f1f">
+  <link rel="canonical" href="https://beyondpump.app/strategies/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://beyondpump.app/strategies/">
+    <link rel="alternate" hreflang="en" href="https://beyondpump.app/en/strategies/">
+    <link rel="alternate" hreflang="x-default" href="https://beyondpump.app/strategies/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BeyondPump">
+  <meta property="og:title" content="跟单策略：钱包分层、止盈止损与分批退出">
+  <meta property="og:description" content="怎样设置一套可执行的跟单策略：钱包分高频与低频、策略模板控制仓位与费用、止盈止损与本金抽回控制退出，并给出保守、均衡、激进三档示例参数。">
+  <meta property="og:url" content="https://beyondpump.app/strategies/">
+  <meta property="og:image" content="https://beyondpump.app/static/img/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="BeyondPump — Solana 聪明钱包跟单系统">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:locale:alternate" content="en_US">
+  
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="跟单策略：钱包分层、止盈止损与分批退出">
+  <meta name="twitter:description" content="怎样设置一套可执行的跟单策略：钱包分高频与低频、策略模板控制仓位与费用、止盈止损与本金抽回控制退出，并给出保守、均衡、激进三档示例参数。">
+  <meta name="twitter:image" content="https://beyondpump.app/static/img/og.png">
+  <link rel="icon" href="/static/img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/static/img/icon-512.png">
+  <link rel="manifest" href="/static/manifest.webmanifest">
+  <link rel="alternate" type="application/atom+xml" title="BeyondPump blog" href="/feed.xml">
+  <link rel="stylesheet" href="/static/css/site.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://beyondpump.app/#organization",
+      "name": "BeyondPump",
+      "url": "https://beyondpump.app/",
+      "logo": "https://beyondpump.app/static/img/logo.svg",
+      "description": "Solana 聪明钱包跟单系统 / Solana smart-wallet copy trading",
+      "sameAs": [
+        "https://t.me/block0_eth"
+      ],
+      "contactPoint": {
+        "@type": "ContactPoint",
+        "contactType": "customer support",
+        "url": "https://t.me/block0_eth",
+        "availableLanguage": [
+          "zh-Hans",
+          "en"
+        ]
+      }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://beyondpump.app/#website",
+      "url": "https://beyondpump.app/",
+      "name": "BeyondPump",
+      "inLanguage": "zh-Hans",
+      "publisher": {
+        "@id": "https://beyondpump.app/#organization"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "BeyondPump — Solana 聪明钱包跟单系统",
+          "item": "https://beyondpump.app/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "跟单策略",
+          "item": "https://beyondpump.app/strategies/"
+        }
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/" aria-label="BeyondPump">
+        <svg class="brand-mark" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true" focusable="false">
+          <path d="M4 24 12 15l5 4L27 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="27" cy="8" r="3.4" fill="currentColor"/>
+        </svg>
+        <span class="brand-name">BeyondPump</span>
+      </a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+<li><a href="/">首页</a></li>
+<li><a href="/features/">能力</a></li>
+<li><a href="/markets/">支持市场</a></li>
+<li><a href="/strategies/" class="active">跟单策略</a></li>
+<li><a href="/service/">服务与交付</a></li>
+<li><a href="/security/">安全与风险</a></li>
+<li><a href="/about/">关于我们</a></li>
+<li><a href="/blog/">洞察</a></li>
+<li><a href="/faq/">FAQ</a></li>
+        </ul>
+      </nav>
+      <div class="header-actions">
+        <a class="lang-switch" href="/en/strategies/" hreflang="en">English</a>
+        <a class="btn btn-primary btn-sm" href="https://t.me/block0_eth" rel="noopener">预约演示</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+<section class="section">
+  <div class="wrap">
+    <h1>跟单策略怎么设</h1>
+    <p class="lead">同一套参数不可能同时适合短线和中线。BeyondPump 把策略拆成三层：钱包级、模板级、退出级。三层各管一件事，改一处不会牵动全身。</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>三层结构</h2>
+    <div class="grid grid-3">
+      <div class="card">
+        <h3>钱包级</h3>
+        <p class="muted">这个地址属于高频还是低频、风险等级、是否跟卖、用哪套模板。评价一个钱包值不值得跟，最终体现在这里。</p>
+      </div>
+      <div class="card">
+        <h3>模板级</h3>
+        <p class="muted">单笔金额、滑点、优先费与小费、触发金额区间、池子大小、代币上线时长。决定「这个信号值不值得出手、出手多重」。</p>
+      </div>
+      <div class="card">
+        <h3>退出级</h3>
+        <p class="muted">止盈、止损、分批档位、本金抽回、延迟卖出、盈利目标与超时退出。决定「什么时候、以什么节奏离场」。</p>
+      </div>
+    </div>
+    <div class="arch" role="img" aria-label="三层策略结构图：钱包级、模板级、退出级逐层生效">
+      <div class="arch-title">三层结构 <span>上层决定跟谁，下层决定怎么跟、何时退</span></div>
+      <div class="layers">
+        <div class="layer"><div class="layer-h">钱包级<small>决定跟谁</small></div><p>高频还是低频 · 风险等级 · 是否跟卖 · 绑定哪套模板</p></div>
+        <div class="pipe-arrow">↓</div>
+        <div class="layer"><div class="layer-h">模板级<small>决定出手</small></div><p>单笔金额 · 滑点 · 优先费与小费 · 触发金额区间 · 池子大小 · 代币上线时长</p></div>
+        <div class="pipe-arrow">↓</div>
+        <div class="layer"><div class="layer-h">退出级<small>决定离场</small></div><p>止盈 · 止损 · 分批档位 · 本金抽回 · 延迟卖出 · 盈利目标与超时退出</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>两类钱包，两套逻辑</h2>
+    <div class="table-scroll">
+      <table class="spec">
+        <caption>高频与低频钱包的典型差异</caption>
+        <thead>
+          <tr><th scope="col">维度</th><th scope="col">高频钱包</th><th scope="col">低频钱包</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">持仓周期</th><td>秒级到分钟级</td><td>数分钟到数小时</td></tr>
+          <tr><th scope="row">止盈</th><td>偏低，先落袋</td><td>偏高，给趋势空间</td></tr>
+          <tr><th scope="row">止损</th><td>更紧，快速认错</td><td>稍宽，容忍回撤</td></tr>
+          <tr><th scope="row">单笔金额</th><td>更小，控制连续出手的总敞口</td><td>可以更大，出手次数少</td></tr>
+          <tr><th scope="row">跟卖</th><td>通常开启，跟着快进快出</td><td>视情况，有时只跟买</td></tr>
+          <tr><th scope="row">适合的资金</th><td>试错资金</td><td>主仓资金</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>三档示例参数</h2>
+    <p class="lead">下面是常见风格下的起点，不是推荐值。真实参数要结合你的资金规模、被跟钱包的胜率与回撤特征来定。</p>
+    <div class="table-scroll">
+      <table class="spec">
+        <caption>示例参数（仅作起点参考）</caption>
+        <thead>
+          <tr><th scope="col">参数</th><th scope="col">保守</th><th scope="col">均衡</th><th scope="col">激进</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">单笔金额（占跟单资金）</th><td>1%–2%</td><td>3%–5%</td><td>8%–10%</td></tr>
+          <tr><th scope="row">止盈</th><td>25%–40%</td><td>50%–100%</td><td>150% 以上</td></tr>
+          <tr><th scope="row">止损</th><td>15%–20%</td><td>25%–35%</td><td>40%–50%</td></tr>
+          <tr><th scope="row">分批方式</th><td>一次性止盈</td><td>两到三档</td><td>四档以上，留尾仓</td></tr>
+          <tr><th scope="row">本金抽回</th><td>涨幅 30% 抽回</td><td>涨幅 50% 抽回</td><td>涨幅 100% 抽回</td></tr>
+          <tr><th scope="row">同时跟单钱包数</th><td>1–3 个</td><td>3–8 个</td><td>10 个以上</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="arch param-chart" role="img" aria-label="三档参数条形对比：保守、均衡、激进">
+      <div class="arch-title">三档参数对比 <span>数值与上方示例表一致，仅为起点</span></div>
+      <div class="param-head"><span></span><span>保守</span><span>均衡</span><span>激进</span></div>
+      <div class="param-row"><span class="param-name">单笔金额</span><span class="param-cell"><i style="width:15%"></i><b>1%–2%</b></span><span class="param-cell"><i style="width:42%"></i><b>3%–5%</b></span><span class="param-cell hot"><i style="width:92%"></i><b>8%–10%</b></span></div>
+      <div class="param-row"><span class="param-name">止损</span><span class="param-cell"><i style="width:36%"></i><b>15%–20%</b></span><span class="param-cell"><i style="width:62%"></i><b>25%–35%</b></span><span class="param-cell hot"><i style="width:94%"></i><b>40%–50%</b></span></div>
+      <div class="param-row"><span class="param-name">止盈目标</span><span class="param-cell"><i style="width:28%"></i><b>25%–40%</b></span><span class="param-cell"><i style="width:64%"></i><b>50%–100%</b></span><span class="param-cell hot"><i style="width:100%"></i><b>150%+</b></span></div>
+      <div class="param-row"><span class="param-name">同时跟单钱包</span><span class="param-cell"><i style="width:20%"></i><b>1–3 个</b></span><span class="param-cell"><i style="width:56%"></i><b>3–8 个</b></span><span class="param-cell hot"><i style="width:100%"></i><b>10 个+</b></span></div>
+      <div class="param-row"><span class="param-name">本金抽回点</span><span class="param-cell"><i style="width:30%"></i><b>涨幅 30%</b></span><span class="param-cell"><i style="width:50%"></i><b>涨幅 50%</b></span><span class="param-cell hot"><i style="width:100%"></i><b>涨幅 100%</b></span></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>退出方式的组合</h2>
+    <div class="grid grid-2">
+      <div class="card">
+        <h3>止盈止损是地基</h3>
+        <p class="muted">每个钱包都要有。它们决定单笔最坏情况，也决定你能否长期留在场上。</p>
+      </div>
+      <div class="card">
+        <h3>分批解决「卖飞」与「回吐」</h3>
+        <p class="muted">涨一档卖一档，既有兑现也有想象空间；系统会记住每个代币已经卖到哪一档。</p>
+      </div>
+      <div class="card">
+        <h3>本金抽回解决心态</h3>
+        <p class="muted">本金落袋之后，剩余仓位无论怎么波动都不会伤到本金，这是最容易坚持的纪律。</p>
+      </div>
+      <div class="card">
+        <h3>延迟卖出解决节奏</h3>
+        <p class="muted">信号出现后等一小段时间再执行，避开刚买入就被噪音震出的情况。</p>
+      </div>
+    </div>
+    <div class="note note-warn">
+      <span class="note-title">持仓时长不作为自动卖出条件</span>
+      <p>系统里可以填「最长持仓时间」，但当前版本不会因为它自动卖出。控制持仓请依赖止盈、止损、分批与盈利目标监控，不要指望时间一到自动清仓。</p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>防重复与黑名单</h2>
+    <ul class="muted">
+      <li><strong>一个代币只跟一次</strong>：同一代币对同一触发钱包只交易一次，避免同一个信号被重复放大；需要时可放开。</li>
+      <li><strong>地址黑名单</strong>：把砸盘地址、貔貅项目方拉黑，支持批量导入，买入前检查。</li>
+      <li><strong>代币黑名单</strong>：被拉黑地址涉及的代币自动排除。</li>
+      <li><strong>卖出频率限制</strong>：同一代币的卖出有最小间隔，避免异常行情下连续市价砸盘。</li>
+    </ul>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>建议的落地顺序</h2>
+    <ol class="steps">
+      <li>先用 1–2 个你最熟悉、历史表现可回看的钱包跑小额。</li>
+      <li>把止盈止损设成你「手动交易时也愿意执行」的值，而不是理想值。</li>
+      <li>观察一周：成交率、滑点、退出是否符合预期，再决定是否加仓。</li>
+      <li>稳定后按风格分成高频与低频两组，分别给模板。</li>
+      <li>最后才扩大钱包数量与单笔金额——顺序反了，亏损也会被放大。</li>
+    </ol>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="cta">
+      <h2>把你的风格说清楚，我们给具体参数</h2>
+      <p class="muted">资金规模、能接受的回撤、打算跟几类钱包——这三点定了，参数基本就能落地。</p>
+      <div class="cta-actions">
+        <a class="btn btn-primary" href="https://t.me/block0_eth" rel="noopener">预约演示</a>
+        <a class="btn btn-ghost" href="/features/">能力详解</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div>
+        <p class="footer-brand">BeyondPump</p>
+        <p class="muted">自托管交易软件 · 交易有风险</p>
+        <p class="muted">Telegram: <a href="https://t.me/block0_eth" rel="noopener">@block0_eth</a></p>
+      </div>
+      <div>
+        <p class="footer-title">机器可读索引</p>
+        <ul class="footer-links">
+          <li><a href="/llms.txt">llms.txt</a></li>
+          <li><a href="/llms-full.txt">llms-full.txt</a></li>
+          <li><a href="/product.json">product.json</a></li>
+          <li><a href="/sitemap.xml">sitemap.xml</a></li>
+          <li><a href="/robots.txt">robots.txt</a></li>
+          <li><a href="/feed.xml">feed.xml</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="footer-title">BeyondPump</p>
+        <ul class="footer-links">
+          <li><a href="/service/">服务与交付</a></li>
+          <li><a href="https://t.me/block0_eth" rel="noopener">预约演示</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="wrap footer-bottom">
+      <p class="muted">&copy; 2026 BeyondPump. Trading digital assets carries substantial risk of loss. Nothing here is financial advice.</p>
+    </div>
+  </footer>
+  <a class="float-cta" href="https://t.me/block0_eth" rel="noopener"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4Z"/></svg>预约演示</a>
+</body>
+</html>

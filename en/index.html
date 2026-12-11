@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BeyondPump - Solana Smart-Wallet Copy Trading</title>
+  <meta name="description" content="BeyondPump follows the Solana wallets you trust and executes automatically: pick wallets, set take-profit and stop-loss, and let the system trade across six markets.">
+  <meta name="author" content="BeyondPump">
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+  <meta name="theme-color" content="#0a0f1f">
+  <link rel="canonical" href="https://beyondpump.app/en/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://beyondpump.app/">
+    <link rel="alternate" hreflang="en" href="https://beyondpump.app/en/">
+    <link rel="alternate" hreflang="x-default" href="https://beyondpump.app/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BeyondPump">
+  <meta property="og:title" content="BeyondPump - Solana Smart-Wallet Copy Trading">
+  <meta property="og:description" content="BeyondPump follows the Solana wallets you trust and executes automatically: pick wallets, set take-profit and stop-loss, and let the system trade across six markets.">
+  <meta property="og:url" content="https://beyondpump.app/en/">
+  <meta property="og:image" content="https://beyondpump.app/static/img/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="BeyondPump — Solana smart-wallet copy trading">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="zh_CN">
+  
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="BeyondPump - Solana Smart-Wallet Copy Trading">
+  <meta name="twitter:description" content="BeyondPump follows the Solana wallets you trust and executes automatically: pick wallets, set take-profit and stop-loss, and let the system trade across six markets.">
+  <meta name="twitter:image" content="https://beyondpump.app/static/img/og.png">
+  <link rel="icon" href="/static/img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/static/img/icon-512.png">
+  <link rel="manifest" href="/static/manifest.webmanifest">
+  <link rel="alternate" type="application/atom+xml" title="BeyondPump blog" href="/feed.xml">
+  <link rel="stylesheet" href="/static/css/site.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://beyondpump.app/#organization",
+      "name": "BeyondPump",
+      "url": "https://beyondpump.app/",
+      "logo": "https://beyondpump.app/static/img/logo.svg",
+      "description": "Solana 聪明钱包跟单系统 / Solana smart-wallet copy trading",
+      "sameAs": [
+        "https://t.me/block0_eth"
+      ],
+      "contactPoint": {
+        "@type": "ContactPoint",
+        "contactType": "customer support",
+        "url": "https://t.me/block0_eth",
+        "availableLanguage": [
+          "zh-Hans",
+          "en"
+        ]
+      }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://beyondpump.app/#website",
+      "url": "https://beyondpump.app/",
+      "name": "BeyondPump",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://beyondpump.app/#organization"
+      }
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://beyondpump.app/#software",
+      "name": "BeyondPump Solana Smart-Wallet Copy Trading System",
+      "applicationCategory": "FinanceApplication",
+      "applicationSubCategory": "Copy Trading Software",
+      "operatingSystem": "Linux",
+      "softwareVersion": "V7.1.1",
+      "programmingLanguage": "Go",
+      "description": "A smart-wallet copy trading system for Solana: it follows the wallets you choose and replicates their buys and sells automatically using per-wallet take-profit, stop-loss and sizing rules, across Pump.fun, Pump AMM, Raydium and Meteora markets, with a browser-based control panel.",
+      "featureList": [
+        "Per-wallet take-profit, stop-loss and maximum holding settings",
+        "Reusable strategy templates: order size, slippage, priority fee, tip, trigger range and pool filters",
+        "Capital recovery: at the target gain, sell enough to withdraw the principal and hold the remainder",
+        "Staged take-profit in tranches, plus delayed exits",
+        "Follow-sells: mirror a followed wallet's sells proportionally",
+        "Duplicate guard: one trade per token per trigger wallet, manually releasable",
+        "Address and token blacklists with bulk import",
+        "Parallel submission through multiple block engines; the first confirmed fills",
+        "Browser console: wallets, strategies, blacklist and running status"
+      ],
+      "url": "https://beyondpump.app/en/",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://beyondpump.app/#organization"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://beyondpump.app/en/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What does BeyondPump actually do?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It automates the loop of watching, sizing, buying and exiting. You add the addresses you trust and set take-profit and stop-loss rules per wallet; the system runs on your server, follows their on-chain buys and sells, and executes according to your rules."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do I need to write code?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Day-to-day work happens in the browser console: add wallets, bind a strategy template, maintain blacklists, check status. Only self-deployment requires a Linux server."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which markets are supported?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Pump.fun, Pump AMM (PumpSwap), Raydium V4, Raydium Launchpad, Raydium CPMM and Meteora DBC, each for both copy-buys and copy-sells. Meteora DLMM and Jupiter routing are not supported."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Who holds my funds and keys?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "You do. The system runs on your own server and the trading wallet key stays in your local configuration. We do not custody funds and cannot move them."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do you guarantee profit?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No, and we never will. Results depend on the wallets you follow, market conditions and your settings. Losses are a normal part of trading. We sell execution software and configuration support, not returns."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do we start?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "We talk about your goals and budget on Telegram, agree on a delivery option, deploy and configure the strategy, then run a small-size pilot before scaling up."
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/en/" aria-label="BeyondPump">
+        <svg class="brand-mark" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true" focusable="false">
+          <path d="M4 24 12 15l5 4L27 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="27" cy="8" r="3.4" fill="currentColor"/>
+        </svg>
+        <span class="brand-name">BeyondPump</span>
+      </a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+<li><a href="/en/" class="active">Home</a></li>
+<li><a href="/en/features/">Capabilities</a></li>
+<li><a href="/en/markets/">Markets</a></li>
+<li><a href="/en/strategies/">Strategies</a></li>
+<li><a href="/en/service/">Delivery</a></li>
+<li><a href="/en/security/">Risk</a></li>
+<li><a href="/en/about/">About</a></li>
+<li><a href="/en/blog/">Insights</a></li>
+<li><a href="/en/faq/">FAQ</a></li>
+        </ul>
+      </nav>
+      <div class="header-actions">
+        <a class="lang-switch" href="/" hreflang="zh-Hans">中文</a>
+        <a class="btn btn-primary btn-sm" href="https://t.me/block0_eth" rel="noopener">Book a demo</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+<section class="hero">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <span class="eyebrow">Solana · Self-hosted · V7.1.1</span>
+        <h1>Follow the smart money. Let execution run itself.</h1>
+        <p class="lead">Pick the addresses you trust, set take-profit and stop-loss per wallet, and let the system follow their on-chain buys and sells — placing and exiting trades by your rules. Funds and keys stay in your hands.</p>
+        <ul class="hero-points">
+          <li>Real-time signals from smart wallets — no screen-staring</li>
+          <li>Take-profit, stop-loss and tranches set in advance, executed automatically</li>
+          <li>Copy-buys and copy-sells across six markets, one console</li>
+          <li>Keys stay on your server; funds remain self-custodied</li>
+        </ul>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="https://t.me/block0_eth" rel="noopener">Book a demo</a>
+          <a class="btn btn-ghost" href="/en/service/">Delivery options</a>
+        </div>
+      </div>
+      <figure class="hero-visual">
+        <img src="/static/img/hero-main.jpg" alt="Smart wallet signals flowing into an execution core, illustration" width="1254" height="1254" fetchpriority="high">
+      </figure>
+    </div>
+    <div class="grid grid-4">
+      <div class="card"><div class="stat">6</div><div class="stat-label">markets you can copy-trade</div></div>
+      <div class="card"><div class="stat">3</div><div class="stat-label">layers: wallet / strategy / exit</div></div>
+      <div class="card"><div class="stat">9</div><div class="stat-label">block engines submitting in parallel</div></div>
+      <div class="card"><div class="stat">1</div><div class="stat-label">browser console for everything</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>Manual copy trading breaks in four places</h2>
+    <div class="grid grid-2">
+      <div class="card">
+        <h3>You cannot watch enough</h3>
+        <p class="muted">Several wallets worth following, around the clock. No one tracks dozens of addresses and every transaction by hand.</p>
+      </div>
+      <div class="card">
+        <h3>Your hands are too slow</h3>
+        <p class="muted">By the time you open the wallet, type the amount and confirm slippage, the price has usually moved.</p>
+      </div>
+      <div class="card">
+        <h3>Emotion overrides the plan</h3>
+        <p class="muted">You wait a little longer at the stop, or hold a little longer at the target. Rules judged in the moment are not rules.</p>
+      </div>
+      <div class="card">
+        <h3>Many wallets, one messy setup</h3>
+        <p class="muted">High-frequency and low-frequency wallets need completely different parameters. Shared settings serve neither.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>Manual copy trading vs automated</h2>
+    <p class="lead">The difference is not whom you follow — it is every step of execution. Compared stage by stage:</p>
+    <div class="table-scroll">
+      <table class="spec">
+        <caption>Side by side</caption>
+        <thead>
+          <tr><th scope="col">Stage</th><th scope="col">Manual copy trading</th><th scope="col">BeyondPump</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Spotting signals</th><td>Watching screens by hand; hot markets slip past</td><td>Subscribes to the live trade stream; signals identified as they land</td></tr>
+          <tr><th scope="row">Placing orders</th><td>Open wallet, type size, confirm slippage — price has moved</td><td>Template-based auto-submission, parallel engines, first confirmation fills</td></tr>
+          <tr><th scope="row">Take-profit / stop-loss</th><td>Decided in the moment, often distorted by hesitation</td><td>Conditions preset; exits fire automatically at trigger</td></tr>
+          <tr><th scope="row">Many wallets</th><td>One blended parameter set; styles interfere</td><td>Independent settings and templates per wallet</td></tr>
+          <tr><th scope="row">Funds and keys</th><td>In your hands</td><td>In your hands — self-hosted, never custodied</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>Live in three steps</h2>
+    <ol class="steps">
+      <li><strong>Choose wallets.</strong> Add the addresses you trust and tag them high-frequency or low-frequency — the two groups can run entirely different parameters.</li>
+      <li><strong>Set the rules.</strong> Per group: order size, take-profit, stop-loss, staged exits, and filters (trigger size, pool size, token age, blacklists).</li>
+      <li><strong>Let it run.</strong> The system follows the chain, buys on signals, exits on your targets, and shows the results in the console where you tune parameters.</li>
+    </ol>
+    <figure class="flow-figure">
+      <img src="/static/img/flow-en.svg" alt="BeyondPump copy trading flow: follow chosen wallets, filter signals, execute by strategy template, hold and exit, follow-sells and review" width="1200" height="300">
+      <figcaption>The full chain from signal to exit (diagram)</figcaption>
+    </figure>
+    <div class="note">
+      <span class="note-title">One trade per token</span>
+      <p>Each token is traded once per triggering wallet, so a single signal cannot be amplified repeatedly — and you can switch that guard off when you need to.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>Markets covered</h2>
+    <p class="lead">From early bonding curves to secondary markets, launch pools and dynamic curves — managed from one console. Details on the <a href="/en/markets/">markets page</a>.</p>
+    <div class="table-scroll">
+      <table class="spec">
+        <caption>Tradable markets</caption>
+        <thead>
+          <tr><th scope="col">Market</th><th scope="col">Type</th><th scope="col">Capability</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Pump.fun</th><td>Bonding curve</td><td>copy-buy + copy-sell</td></tr>
+          <tr><th scope="row">Pump AMM (PumpSwap)</th><td>Secondary AMM</td><td>copy-buy + copy-sell</td></tr>
+          <tr><th scope="row">Raydium V4</th><td>Classic AMM</td><td>copy-buy + copy-sell</td></tr>
+          <tr><th scope="row">Raydium Launchpad</th><td>New token launches</td><td>copy-buy + copy-sell</td></tr>
+          <tr><th scope="row">Raydium CPMM</th><td>Concentrated liquidity</td><td>copy-buy + copy-sell</td></tr>
+          <tr><th scope="row">Meteora DBC</th><td>Dynamic curve</td><td>copy-buy + copy-sell</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted small">Meteora DLMM and Jupiter routing are out of scope.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>Core capabilities</h2>
+    <div class="grid grid-3">
+      <div class="card">
+        <h3>Per-wallet strategy</h3>
+        <p class="muted">Take-profit, stop-loss, follow-sell, risk level and template binding are set per wallet, so one group never leaks into another.</p>
+      </div>
+      <div class="card">
+        <h3>Reusable templates</h3>
+        <p class="muted">Bundle order size, slippage, priority fee, tip, trigger range and pool filters into a template and reuse it across wallets.</p>
+      </div>
+      <div class="card">
+        <h3>Staged exits</h3>
+        <p class="muted">Sell in tranches as price climbs, or recover the principal first and let the rest run; delayed exits let a move develop.</p>
+      </div>
+      <div class="card">
+        <h3>Follow sells and creator exits</h3>
+        <p class="muted">When a followed wallet sells, exit proportionally; when the token creator dumps, you can choose to exit with them.</p>
+      </div>
+      <div class="card">
+        <h3>Filters and blacklists</h3>
+        <p class="muted">Screen by trigger size, pool size and token age; address and token blacklists support batch import.</p>
+      </div>
+      <div class="card">
+        <h3>Multi-channel submission</h3>
+        <p class="muted">Each order goes to several block engines at once and the first confirmation wins, reducing the cost of one congested route.</p>
+      </div>
+    </div>
+    <p class="flow-top"><a href="/en/features/">All capabilities →</a> · <a href="/en/strategies/">How to set strategies →</a></p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>Who it is for</h2>
+    <div class="grid grid-3">
+      <div class="card">
+        <h3>Individual traders</h3>
+        <p class="muted">You already have wallets you trust and want execution automated, without screen time or emotional decisions.</p>
+      </div>
+      <div class="card">
+        <h3>Trading teams</h3>
+        <p class="muted">Research together, execute together: one console for several wallet groups and shared parameter maintenance.</p>
+      </div>
+      <div class="card">
+        <h3>Strategy researchers</h3>
+        <p class="muted">You need a reliable execution layer to test wallet screening and exit rules, not manual order entry.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>How it is delivered</h2>
+    <div class="grid grid-3">
+      <div class="card">
+        <h3>Self-hosted</h3>
+        <p class="muted">You receive the package and the deployment manual, and run it on your own Linux server. Data and keys stay with you.</p>
+      </div>
+      <div class="card">
+        <h3>Assisted deployment</h3>
+        <p class="muted">We set up the environment, configure the parameters and run a small pilot remotely, then hand over a working system and console login.</p>
+      </div>
+      <div class="card">
+        <h3>Strategy tuning</h3>
+        <p class="muted">We configure wallet tiers, exits and sizing around your style, then validate with small live size together.</p>
+      </div>
+    </div>
+    <p class="flow-top">Pricing and scheduling: <a href="https://t.me/block0_eth" rel="noopener">talk to us on Telegram</a>.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>Onboarding</h2>
+    <ol class="steps">
+      <li><strong>Goals.</strong> Which wallet types you follow, budget range, acceptable drawdown.</li>
+      <li><strong>Delivery.</strong> Self-hosted or assisted; how the server and market data access are arranged.</li>
+      <li><strong>Configuration.</strong> Wallet tiers, exits, sizing and filters, item by item.</li>
+      <li><strong>Small pilot.</strong> Minimum size to verify fills, slippage and exit behaviour.</li>
+      <li><strong>Scale.</strong> Increase order size and wallet count only after the pilot confirms expectations.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="section section-tight">
+  <div class="wrap">
+    <div class="note note-warn">
+      <span class="note-title">What this is not</span>
+      <p>The software does not hold funds and does not judge token safety: there are no position caps, no daily loss limits and no authority or liquidity checks. It is an execution tool, not a yield product. Past behaviour does not predict results — trade only with money you can afford to lose.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="faq">
+<div class="wrap">
+<h2>Frequently asked questions</h2>
+<details class="faq-item" id="faq-1" open><summary>What does BeyondPump actually do?</summary><div class="faq-answer"><p>It automates the loop of watching, sizing, buying and exiting. You add the addresses you trust and set take-profit and stop-loss rules per wallet; the system runs on your server, follows their on-chain buys and sells, and executes according to your rules.</p></div></details>
+<details class="faq-item" id="faq-2"><summary>Do I need to write code?</summary><div class="faq-answer"><p>No. Day-to-day work happens in the browser console: add wallets, bind a strategy template, maintain blacklists, check status. Only self-deployment requires a Linux server.</p></div></details>
+<details class="faq-item" id="faq-3"><summary>Which markets are supported?</summary><div class="faq-answer"><p>Pump.fun, Pump AMM (PumpSwap), Raydium V4, Raydium Launchpad, Raydium CPMM and Meteora DBC, each for both copy-buys and copy-sells. Meteora DLMM and Jupiter routing are not supported.</p></div></details>
+<details class="faq-item" id="faq-4"><summary>Who holds my funds and keys?</summary><div class="faq-answer"><p>You do. The system runs on your own server and the trading wallet key stays in your local configuration. We do not custody funds and cannot move them.</p></div></details>
+<details class="faq-item" id="faq-5"><summary>Do you guarantee profit?</summary><div class="faq-answer"><p>No, and we never will. Results depend on the wallets you follow, market conditions and your settings. Losses are a normal part of trading. We sell execution software and configuration support, not returns.</p></div></details>
+<details class="faq-item" id="faq-6"><summary>How do we start?</summary><div class="faq-answer"><p>We talk about your goals and budget on Telegram, agree on a delivery option, deploy and configure the strategy, then run a small-size pilot before scaling up.</p></div></details>
+</div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>Learn to find wallets first</h2>
+    <p class="lead">Half of copy trading is wallet selection. Our insights cover the full screening and validation method:</p>
+    <div class="grid grid-3">
+      <div class="card">
+        <h3>Screen on four data points</h3>
+        <p class="muted">Win rate, payoff ratio, holding period and turnover narrow the candidate list.</p>
+        <p><a href="/en/blog/finding-smart-wallets/">The full path to finding smart wallets →</a></p>
+      </div>
+      <div class="card">
+        <h3>Exclude fake smart money</h3>
+        <p class="muted">Issuer-related and pure-speed addresses get excluded before validation.</p>
+        <p><a href="/en/blog/choosing-wallets/">How to pick wallets worth following →</a></p>
+      </div>
+      <div class="card">
+        <h3>Validate at minimum size</h3>
+        <p class="muted">One to two weeks of minimum-size fills, deviation logged, then scale.</p>
+        <p><a href="/en/blog/rollout-order/">The right rollout order →</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>Insights</h2>
+    <ul class="post-list">
+<li class="post-card"><img class="post-cover" src="/static/img/covers/choosing-copy-trading-software.jpg" alt="" loading="lazy" width="1200" height="630"><span class="badge post-cat">Solana copy trading bot</span><time datetime="2026-12-10">2026-12-10</time><h3><a href="/en/blog/choosing-copy-trading-software/">How to choose a Solana copy trading bot: self-hosted, assisted or hosted</a></h3><p>Choose a Solana copy trading bot on key custody, market coverage, exit logic and stated limits — self-hosted, assisted and hosted compared.</p></li>
+<li class="post-card"><img class="post-cover" src="/static/img/covers/solana-markets-compared.jpg" alt="" loading="lazy" width="1200" height="630"><span class="badge post-cat">Pump.fun copy trading</span><time datetime="2026-12-08">2026-12-08</time><h3><a href="/en/blog/solana-markets-compared/">Copy trading Pump.fun, PumpSwap, Raydium and Meteora: what differs</a></h3><p>Six Solana markets compared for copy trading: curve, AMM, launchpad and CPMM liquidity, and what to watch on each venue before you follow.</p></li>
+<li class="post-card"><img class="post-cover" src="/static/img/covers/copy-trading-parameters.jpg" alt="" loading="lazy" width="1200" height="630"><span class="badge post-cat">copy trading parameters</span><time datetime="2026-12-05">2026-12-05</time><h3><a href="/en/blog/copy-trading-parameters/">Setting Solana copy trading parameters: slippage, priority fees and tips</a></h3><p>What slippage, priority fees and tips each buy, how to tier them by market and congestion, and how to tune parameters from two weeks of fill-deviation data.</p></li>
+</ul>
+    <p class="flow-top"><a href="/en/blog/">All articles →</a></p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="cta">
+      <h2>See whether it fits how you trade</h2>
+      <p class="muted">One conversation about your goals and budget, and we will tell you plainly whether this fits and how to configure it.</p>
+      <div class="cta-actions">
+        <a class="btn btn-primary" href="https://t.me/block0_eth" rel="noopener">Book a demo</a>
+        <a class="btn btn-ghost" href="/en/service/">Delivery options</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div>
+        <p class="footer-brand">BeyondPump</p>
+        <p class="muted">Self-hosted trading software · trading carries risk</p>
+        <p class="muted">Telegram: <a href="https://t.me/block0_eth" rel="noopener">@block0_eth</a></p>
+      </div>
+      <div>
+        <p class="footer-title">Machine-readable index</p>
+        <ul class="footer-links">
+          <li><a href="/llms.txt">llms.txt</a></li>
+          <li><a href="/llms-full.txt">llms-full.txt</a></li>
+          <li><a href="/product.json">product.json</a></li>
+          <li><a href="/sitemap.xml">sitemap.xml</a></li>
+          <li><a href="/robots.txt">robots.txt</a></li>
+          <li><a href="/feed.xml">feed.xml</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="footer-title">BeyondPump</p>
+        <ul class="footer-links">
+          <li><a href="/en/service/">Delivery options</a></li>
+          <li><a href="https://t.me/block0_eth" rel="noopener">Book a demo</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="wrap footer-bottom">
+      <p class="muted">&copy; 2026 BeyondPump. Trading digital assets carries substantial risk of loss. Nothing here is financial advice.</p>
+    </div>
+  </footer>
+  <a class="float-cta" href="https://t.me/block0_eth" rel="noopener"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4Z"/></svg>Book a demo</a>
+</body>
+</html>

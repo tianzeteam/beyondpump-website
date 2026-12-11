@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en">
+  <title>BeyondPump blog</title>
+  <link rel="self" type="application/atom+xml" href="https://beyondpump.app/feed.en.xml"/>
+  <link rel="alternate" type="text/html" href="https://beyondpump.app/en/blog/"/>
+  <id>https://beyondpump.app/en/blog/</id>
+  <updated>2026-12-11</updated>
+  <entry>
+    <title>How to choose a Solana copy trading bot: self-hosted, assisted or hosted</title>
+    <link rel="alternate" type="text/html" href="https://beyondpump.app/en/blog/choosing-copy-trading-software/"/>
+    <id>https://beyondpump.app/en/blog/choosing-copy-trading-software/</id>
+    <updated>2026-12-11</updated>
+    <published>2026-12-10</published>
+    <summary>Choose a Solana copy trading bot on key custody, market coverage, exit logic and stated limits — self-hosted, assisted and hosted compared.</summary>
+  </entry>
+  <entry>
+    <title>Copy trading Pump.fun, PumpSwap, Raydium and Meteora: what differs</title>
+    <link rel="alternate" type="text/html" href="https://beyondpump.app/en/blog/solana-markets-compared/"/>
+    <id>https://beyondpump.app/en/blog/solana-markets-compared/</id>
+    <updated>2026-12-11</updated>
+    <published>2026-12-08</published>
+    <summary>Six Solana markets compared for copy trading: curve, AMM, launchpad and CPMM liquidity, and what to watch on each venue before you follow.</summary>
+  </entry>
+  <entry>
+    <title>Setting Solana copy trading parameters: slippage, priority fees and tips</title>
+    <link rel="alternate" type="text/html" href="https://beyondpump.app/en/blog/copy-trading-parameters/"/>
+    <id>https://beyondpump.app/en/blog/copy-trading-parameters/</id>
+    <updated>2026-12-11</updated>
+    <published>2026-12-05</published>
+    <summary>What slippage, priority fees and tips each buy, how to tier them by market and congestion, and how to tune parameters from two weeks of fill-deviation data.</summary>
+  </entry>
+  <entry>
+    <title>How to find smart wallets: from screening to validation</title>
+    <link rel="alternate" type="text/html" href="https://beyondpump.app/en/blog/finding-smart-wallets/"/>
+    <id>https://beyondpump.app/en/blog/finding-smart-wallets/</id>
+    <updated>2026-12-11</updated>
+    <published>2026-12-03</published>
+    <summary>Finding Solana smart wallets, step by step: screen on win rate, payoff and turnover, exclude issuer and speed-only addresses, then validate with a two-week pilot.</summary>
+  </entry>
+  <entry>
+    <title>From pilot to scale: the right rollout order</title>
+    <link rel="alternate" type="text/html" href="https://beyondpump.app/en/blog/rollout-order/"/>
+    <id>https://beyondpump.app/en/blog/rollout-order/</id>
+    <updated>2026-12-11</updated>
+    <published>2026-11-26</published>
+    <summary>Do not go live at full size. Five stages — single wallet at minimum size, verify fills, split into tiers, add wallets, then scale — with a pass criterion for each.</summary>
+  </entry>
+  <entry>
+    <title>Five reasons copy trading loses money</title>
+    <link rel="alternate" type="text/html" href="https://beyondpump.app/en/blog/why-copy-trading-loses/"/>
+    <id>https://beyondpump.app/en/blog/why-copy-trading-loses/</id>
+    <updated>2026-12-11</updated>
+    <published>2026-11-19</published>
+    <summary>Losses rarely come from the tool: late entries, oversized orders, skipped stops, the wrong wallet, thin liquidity — each with a concrete fix.</summary>
+  </entry>
+  <entry>
+    <title>Combining exits: stops, tranches and capital recovery</title>
+    <link rel="alternate" type="text/html" href="https://beyondpump.app/en/blog/exit-strategy/"/>
+    <id>https://beyondpump.app/en/blog/exit-strategy/</id>
+    <updated>2026-12-11</updated>
+    <published>2026-11-12</published>
+    <summary>Single exits, staged take-profit and capital recovery compared, plus the order that works: protect the principal first, then optimise the upside.</summary>
+  </entry>
+  <entry>
+    <title>How to pick wallets worth copy trading</title>
+    <link rel="alternate" type="text/html" href="https://beyondpump.app/en/blog/choosing-wallets/"/>
+    <id>https://beyondpump.app/en/blog/choosing-wallets/</id>
+    <updated>2026-12-11</updated>
+    <published>2026-11-05</published>
+    <summary>Wallet selection matters more than parameter tuning: four dimensions to watch, three traps to avoid, and why diversifying beats one large bet.</summary>
+  </entry>
+</feed>

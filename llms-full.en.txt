@@ -1,0 +1,2019 @@
+# BeyondPump - full site text
+
+> A smart-wallet copy trading system for Solana: it follows the wallets you choose and replicates their buys and sells automatically using per-wallet take-profit, stop-loss and sizing rules, across Pump.fun, Pump AMM, Raydium and Meteora markets, with a browser-based control panel.
+
+## Product facts
+
+- Name: BeyondPump 聪明钱包跟单系统
+- Version: V7.1.1
+- Deployment: self-hosted or assisted deployment
+- Platform: Linux
+
+### Supported markets
+
+| Market | Type | Copy trading |
+| --- | --- | --- |
+| Pump.fun | 内盘 / bonding curve | 跟买 + 跟卖 |
+| Pump AMM（PumpSwap） | 外盘 AMM | 跟买 + 跟卖 |
+| Raydium V4 | 经典 AMM | 跟买 + 跟卖 |
+| Raydium Launchpad | 新币发行 | 跟买 + 跟卖 |
+| Raydium CPMM | 集中流动性池 | 跟买 + 跟卖 |
+| Meteora DBC | 动态曲线 | 跟买 + 跟卖 |
+
+### Capabilities
+
+- Per-wallet take-profit, stop-loss and maximum holding settings
+- Reusable strategy templates: order size, slippage, priority fee, tip, trigger range and pool filters
+- Capital recovery: at the target gain, sell enough to withdraw the principal and hold the remainder
+- Staged take-profit in tranches, plus delayed exits
+- Follow-sells: mirror a followed wallet's sells proportionally
+- Duplicate guard: one trade per token per trigger wallet, manually releasable
+- Address and token blacklists with bulk import
+- Parallel submission through multiple block engines; the first confirmed fills
+- Browser console: wallets, strategies, blacklist and running status
+
+### Delivery options
+
+- 自行部署: 提供安装包与部署手册，你在自己的 Linux 服务器上运行，数据与私钥完全自持。
+- 代部署: 我们远程完成环境搭建、参数配置与试跑，交付可用系统与后台账号。
+- 策略调优: 按你的交易风格配置钱包分层、止盈止损与仓位模板，并做小额实盘验证。
+
+### Onboarding
+
+- 沟通目标：跟单的钱包类型、预算区间、可接受回撤
+- 确定方案：自行部署或代部署，确认服务器与数据源
+- 配置策略：钱包分层、止盈止损、仓位与过滤条件
+- 小额试跑：用最小仓位验证成交、滑点与退出逻辑
+- 放大运行：确认表现后再提高单笔金额与钱包数量
+
+### Boundaries and risk
+
+- 不托管资金：私钥与 API 密钥始终在你自己的服务器上
+- 不设仓位上限与单日亏损上限，资金层面的风控需要你自己把握
+- 不检查代币的增发、冻结权限与流动性锁定
+- 不支持 Meteora DLMM 与 Jupiter 聚合路由
+- 模拟开关只覆盖部分交易路径，不能替代小额实盘验证
+- 不提供收益承诺，历史表现不代表未来结果
+
+### Support
+
+- Telegram 一对一
+
+- Languages: 中文, English
+
+- Hours: 工作日响应，紧急问题优先
+
+---
+
+# BeyondPump - Solana Smart-Wallet Copy Trading
+
+URL: https://beyondpump.app/en/
+Language: en
+Description: BeyondPump follows the Solana wallets you trust and executes automatically: pick wallets, set take-profit and stop-loss, and let the system trade across six markets.
+
+Solana · Self-hosted · V7.1.1
+Follow the smart money. Let execution run itself.
+
+Pick the addresses you trust, set take-profit and stop-loss per wallet, and let the system follow their on-chain buys and sells — placing and exiting trades by your rules. Funds and keys stay in your hands.
+
+Real-time signals from smart wallets — no screen-staring
+
+Take-profit, stop-loss and tranches set in advance, executed automatically
+
+Copy-buys and copy-sells across six markets, one console
+
+Keys stay on your server; funds remain self-custodied
+
+Book a demo
+Delivery options
+
+6
+markets you can copy-trade
+
+3
+layers: wallet / strategy / exit
+
+9
+block engines submitting in parallel
+
+1
+browser console for everything
+
+Manual copy trading breaks in four places
+
+You cannot watch enough
+
+Several wallets worth following, around the clock. No one tracks dozens of addresses and every transaction by hand.
+
+Your hands are too slow
+
+By the time you open the wallet, type the amount and confirm slippage, the price has usually moved.
+
+Emotion overrides the plan
+
+You wait a little longer at the stop, or hold a little longer at the target. Rules judged in the moment are not rules.
+
+Many wallets, one messy setup
+
+High-frequency and low-frequency wallets need completely different parameters. Shared settings serve neither.
+
+Manual copy trading vs automated
+
+The difference is not whom you follow — it is every step of execution. Compared stage by stage:
+
+Side by side
+
+Stage
+Manual copy trading
+BeyondPump
+
+Spotting signals
+Watching screens by hand; hot markets slip past
+Subscribes to the live trade stream; signals identified as they land
+
+Placing orders
+Open wallet, type size, confirm slippage — price has moved
+Template-based auto-submission, parallel engines, first confirmation fills
+
+Take-profit / stop-loss
+Decided in the moment, often distorted by hesitation
+Conditions preset; exits fire automatically at trigger
+
+Many wallets
+One blended parameter set; styles interfere
+Independent settings and templates per wallet
+
+Funds and keys
+In your hands
+In your hands — self-hosted, never custodied
+
+Live in three steps
+
+Choose wallets. Add the addresses you trust and tag them high-frequency or low-frequency — the two groups can run entirely different parameters.
+
+Set the rules. Per group: order size, take-profit, stop-loss, staged exits, and filters (trigger size, pool size, token age, blacklists).
+
+Let it run. The system follows the chain, buys on signals, exits on your targets, and shows the results in the console where you tune parameters.
+
+The full chain from signal to exit (diagram)
+
+One trade per token
+Each token is traded once per triggering wallet, so a single signal cannot be amplified repeatedly — and you can switch that guard off when you need to.
+
+Markets covered
+
+From early bonding curves to secondary markets, launch pools and dynamic curves — managed from one console. Details on the markets page.
+
+Tradable markets
+
+Market
+Type
+Capability
+
+Pump.fun
+Bonding curve
+copy-buy + copy-sell
+
+Pump AMM (PumpSwap)
+Secondary AMM
+copy-buy + copy-sell
+
+Raydium V4
+Classic AMM
+copy-buy + copy-sell
+
+Raydium Launchpad
+New token launches
+copy-buy + copy-sell
+
+Raydium CPMM
+Concentrated liquidity
+copy-buy + copy-sell
+
+Meteora DBC
+Dynamic curve
+copy-buy + copy-sell
+
+Meteora DLMM and Jupiter routing are out of scope.
+
+Core capabilities
+
+Per-wallet strategy
+
+Take-profit, stop-loss, follow-sell, risk level and template binding are set per wallet, so one group never leaks into another.
+
+Reusable templates
+
+Bundle order size, slippage, priority fee, tip, trigger range and pool filters into a template and reuse it across wallets.
+
+Staged exits
+
+Sell in tranches as price climbs, or recover the principal first and let the rest run; delayed exits let a move develop.
+
+Follow sells and creator exits
+
+When a followed wallet sells, exit proportionally; when the token creator dumps, you can choose to exit with them.
+
+Filters and blacklists
+
+Screen by trigger size, pool size and token age; address and token blacklists support batch import.
+
+Multi-channel submission
+
+Each order goes to several block engines at once and the first confirmation wins, reducing the cost of one congested route.
+
+All capabilities → · How to set strategies →
+
+Who it is for
+
+Individual traders
+
+You already have wallets you trust and want execution automated, without screen time or emotional decisions.
+
+Trading teams
+
+Research together, execute together: one console for several wallet groups and shared parameter maintenance.
+
+Strategy researchers
+
+You need a reliable execution layer to test wallet screening and exit rules, not manual order entry.
+
+How it is delivered
+
+Self-hosted
+
+You receive the package and the deployment manual, and run it on your own Linux server. Data and keys stay with you.
+
+Assisted deployment
+
+We set up the environment, configure the parameters and run a small pilot remotely, then hand over a working system and console login.
+
+Strategy tuning
+
+We configure wallet tiers, exits and sizing around your style, then validate with small live size together.
+
+Pricing and scheduling: talk to us on Telegram.
+
+Onboarding
+
+Goals. Which wallet types you follow, budget range, acceptable drawdown.
+
+Delivery. Self-hosted or assisted; how the server and market data access are arranged.
+
+Configuration. Wallet tiers, exits, sizing and filters, item by item.
+
+Small pilot. Minimum size to verify fills, slippage and exit behaviour.
+
+Scale. Increase order size and wallet count only after the pilot confirms expectations.
+
+What this is not
+The software does not hold funds and does not judge token safety: there are no position caps, no daily loss limits and no authority or liquidity checks. It is an execution tool, not a yield product. Past behaviour does not predict results — trade only with money you can afford to lose.
+
+{{faq}}
+
+Learn to find wallets first
+
+Half of copy trading is wallet selection. Our insights cover the full screening and validation method:
+
+Screen on four data points
+
+Win rate, payoff ratio, holding period and turnover narrow the candidate list.
+
+The full path to finding smart wallets →
+
+Exclude fake smart money
+
+Issuer-related and pure-speed addresses get excluded before validation.
+
+How to pick wallets worth following →
+
+Validate at minimum size
+
+One to two weeks of minimum-size fills, deviation logged, then scale.
+
+The right rollout order →
+
+Insights
+
+{{latest_posts}}
+All articles →
+
+See whether it fits how you trade
+
+One conversation about your goals and budget, and we will tell you plainly whether this fits and how to configure it.
+
+Book a demo
+Delivery options
+
+## FAQ
+
+### What does BeyondPump actually do?
+
+It automates the loop of watching, sizing, buying and exiting. You add the addresses you trust and set take-profit and stop-loss rules per wallet; the system runs on your server, follows their on-chain buys and sells, and executes according to your rules.
+
+### Do I need to write code?
+
+No. Day-to-day work happens in the browser console: add wallets, bind a strategy template, maintain blacklists, check status. Only self-deployment requires a Linux server.
+
+### Which markets are supported?
+
+Pump.fun, Pump AMM (PumpSwap), Raydium V4, Raydium Launchpad, Raydium CPMM and Meteora DBC, each for both copy-buys and copy-sells. Meteora DLMM and Jupiter routing are not supported.
+
+### Who holds my funds and keys?
+
+You do. The system runs on your own server and the trading wallet key stays in your local configuration. We do not custody funds and cannot move them.
+
+### Do you guarantee profit?
+
+No, and we never will. Results depend on the wallets you follow, market conditions and your settings. Losses are a normal part of trading. We sell execution software and configuration support, not returns.
+
+### How do we start?
+
+We talk about your goals and budget on Telegram, agree on a delivery option, deploy and configure the strategy, then run a small-size pilot before scaling up.
+
+
+---
+
+# About BeyondPump - Solana Copy Trading System
+
+URL: https://beyondpump.app/en/about/
+Language: en
+Description: BeyondPump is a self-hosted Solana smart-wallet copy trading system. Non-custodial, plainly stated limits, no return promises. How we deliver and how to reach us.
+
+About BeyondPump
+
+BeyondPump is a smart-wallet copy trading system for Solana: it follows the wallets you choose and replicates their buys and sells automatically using per-wallet take-profit, stop-loss and sizing rules, across Pump.fun, Pump AMM, Raydium and Meteora markets, with a browser-based control panel.
+
+Running on your own server (illustration)
+
+Three principles
+
+Funds and keys stay with you. The system runs on your own server; we never custody funds and cannot move your assets.
+
+Limits stated up front. Meteora DLMM and Jupiter routing are not supported; there are no position caps or daily loss circuit breakers; token mint/freeze authorities and liquidity locks are not checked; and there are no return guarantees. All of this is on the risk and security page.
+
+No invented numbers. Pricing is quoted per delivery mode, wallet count and whether strategy tuning is included — not published as a fake headline price — and we make no win-rate or return claims.
+
+What we provide
+
+Three delivery options: install it yourself on your Linux server, let us deploy and configure it remotely and hand over a working system, or add strategy tuning that fits wallet tiers and exit parameters to your style. The differences, what to prepare and what support covers are on the delivery page.
+
+Pricing basis, go-live time, skills needed, pilots and support are collected on the FAQ page.
+
+Contact
+
+One-to-one on Telegram (@block0_eth), in Chinese and English, answered on business days with urgent issues prioritised. Tell us your wallet types, budget and target markets first; you get a concrete quote and schedule before anything is charged.
+
+Talk first, then decide
+
+Send your copy trading goals and wallet types; we will confirm coverage and recommend a delivery route.
+
+Book a demo
+Delivery options
+
+---
+
+# Insights - wallet selection and copy execution
+
+URL: https://beyondpump.app/en/blog/
+Language: en
+Description: Practical notes on copy trading: choosing wallets, combining exits, why accounts lose money, and a sane order for going from pilot to scale.
+
+Insights
+
+Not terminology — decisions: who to follow, how much, when to leave, when to stop. Each piece comes from problems that repeat in live deployments.
+
+{{post_list}}
+
+Want to apply this to your own wallets?
+
+Send the wallet list and capital size and we will return a concrete configuration.
+
+Book a demo
+Strategies
+
+---
+
+# FAQ - BeyondPump copy trading system
+
+URL: https://beyondpump.app/en/faq/
+Language: en
+Description: Pricing, go-live time, technical skills, key custody, pilots, markets, position and loss limits, customisation and support — answered plainly.
+
+FAQ
+
+The fourteen questions buyers ask most, answered plainly — including the parts we cannot do.
+
+{{faq}}
+
+Something more specific?
+
+Tell us your wallet types, capital size and target date and the answer gets concrete.
+
+Book a demo
+Delivery options
+
+## FAQ
+
+### How is pricing calculated?
+
+By delivery option, number of wallets and whether strategy work is included. There is no public price list; once we understand your situation you get a firm quote and schedule, with nothing added after confirmation.
+
+### How long until we are live?
+
+Assisted deployment usually reaches a working small-size flow within one business day of confirmation. Self-hosting depends on how fast you prepare the server. Strategy tuning runs for weeks, because it needs real market conditions.
+
+### Do we need developers?
+
+No. Daily work happens in the browser console: add wallets, bind templates, maintain blacklists, check status, restart when needed. Only self-hosting requires a one-time environment installation from the manual.
+
+### Who holds the funds and keys?
+
+You do. The system runs on your server with the trading key in your local configuration; we do not custody funds and cannot move them. After an assisted deployment you can rotate the console password and keys immediately.
+
+### Can we trial it first?
+
+Yes, via a small live pilot at minimum size to verify fills, slippage and exits. The software also offers end-to-end simulation, where every order path is built but not submitted, so the full flow can be rehearsed without funds.
+
+### Which markets are covered?
+
+Pump.fun, Pump AMM (PumpSwap), Raydium V4, Raydium Launchpad, Raydium CPMM and Meteora DBC, each for copy-buys and copy-sells. Meteora DLMM and Jupiter routing are not supported.
+
+### How many wallets can it follow at once?
+
+There is no hard limit; what matters is server capacity and market-data quota. A common setup runs three groups side by side: high-frequency experiments, low-frequency core positions and a watch list.
+
+### Are there position caps or a daily loss circuit breaker?
+
+No. Nothing stops you setting an oversized order, and nothing halts trading after a losing streak. Position size and loss tolerance must be controlled at the funding level; we provide suggested values during delivery.
+
+### Do you guarantee returns?
+
+No, and we never will. Results depend on the wallets you follow, market conditions and your settings; losses are normal. We sell execution software and configuration support, not capital protection.
+
+### What if we lose money?
+
+First identify the source: the followed wallet stopped working, the parameters were too aggressive, or slippage and liquidity ate the edge. Most cases improve with tighter stops, smaller size and more filters; if the wallet itself has decayed, replace it.
+
+### What does support include?
+
+One-to-one Telegram support covering deployment, parameter changes and runtime troubleshooting, answered on business days with live-trading issues prioritised. Ongoing strategy coaching is a separate service.
+
+### Can it be customised?
+
+We can discuss it. Typical requests are an additional market, extra filters, or data integration with your own systems. Feasibility and timeline depend on the request; we assess first and do not promise what we cannot deliver.
+
+### Can a team share it?
+
+Yes. It is a single-console system, so a team shares the console account or splits access according to your own operational rules. Wallet tiers and templates are designed for shared research and unified execution.
+
+### How do we exit if we stop using it?
+
+Self-hosted: stop the process and migrate the data whenever you like. Assisted deployments run on your server and control passes to you at handover. Before stopping, flatten positions, export configuration and rotate the relevant keys.
+
+
+---
+
+# Capabilities - BeyondPump Solana Copy Trading
+
+URL: https://beyondpump.app/en/features/
+Language: en
+Description: What BeyondPump does: follow and execute automatically, filter signals before buying, exit in stages with capital recovery, manage wallets by tier.
+
+Capabilities
+
+The system does four things: follow, filter, execute, exit. Each one exists for the same reason — so your trading discipline survives screen time, slow hands and emotion.
+
+Live-trading ready
+
+6 markets
+
+Many wallets in parallel
+
+End-to-end simulation
+
+The full chain from signal to exit (diagram)
+
+1. Follow and execute
+
+Watches the chain for you
+
+The system subscribes to Solana's live transaction stream and detects the buys and sells of the wallets you monitor, so nobody has to sit in front of a screen.
+
+Places orders by rule
+
+When a signal matches, sizing, slippage and fees are applied and the order is submitted without manual entry.
+
+Submits in parallel
+
+Each order goes to several block engines at once and the first confirmation wins, reducing slippage when one route is congested.
+
+Takes over after the fill
+
+Once bought, the position enters exit monitoring immediately: take-profit, stop-loss, staged exits and capital recovery run by your settings.
+
+Execution pipeline From on-chain signal to position takeover, fully automatic
+
+1Subscribe to the live trade stream
+Solana buys and sells watched continuously — no screen-staring
+
+Input
+
+↓
+
+2Identify the followed wallet's signal
+Match monitored addresses; parse venue, token, direction and size
+
+↓
+
+3Bind the strategy template
+Apply that wallet's size, slippage, priority fee, tip and filters
+
+Template
+
+↓
+
+4Submit via parallel block engines
+The same order goes to multiple engines; the first confirmation fills
+
+Execute
+
+↓
+
+5Take over the position
+Enters take-profit, stop-loss, tranche and capital-recovery monitoring
+
+Exit layer
+
+2. Filters before every order
+
+Copy trading earns from selection and loses when it follows everything. These switches decide which signals deserve an order.
+
+Filters and what they solve
+
+Filter
+Problem it solves
+
+Trigger-amount range
+Only follow buys above a meaningful size, filtering probes and noise
+
+Pool-size range
+Avoid pools that are too thin or already overheated
+
+Token age
+Skip tokens created seconds ago, or exclude stale ones
+
+Address blacklist
+Permanently exclude known dumpers and scam operators, with batch import
+
+Token blacklist
+Tokens touched by blacklisted addresses are excluded automatically
+
+Duplicate-trade guard
+One trade per token per triggering wallet, so one signal is not amplified
+
+Filter pipeline All five checks must pass before anything is sent
+
+1Trigger size range
+Only follow buys of real size; probe and noise trades are filtered out
+
+↓
+
+2Pool size range
+Avoid pools that are too thin or already overheated
+
+↓
+
+3Token age
+Skip tokens created seconds ago, or exclude stale ones
+
+↓
+
+4Address and token blacklists
+Known dumpers and honeypots are never followed; bulk import supported
+
+↓
+
+5Duplicate guard
+One trade per token per trigger wallet
+
+↓
+
+All pass → place order
+Submitted with the bound template's size, slippage and fees
+
+Any fail → signal dropped
+No order, no chasing — the signal is skipped
+
+3. Exits and money management
+
+Buying is half the job. Exit rules shape the curve — and they are exactly what manual trading gets wrong.
+
+Take-profit / stop-loss
+
+Percentage targets set per wallet, executed on price without hesitation.
+
+Staged take-profit
+
+Sell in tranches as price climbs, instead of one exit that either leaves money or gives it back.
+
+Capital recovery
+
+At a chosen gain, sell enough to recover the principal and keep the rest running on profit.
+
+Delayed exits
+
+Wait a configured interval after a signal so the move has room to develop.
+
+Profit target and timeout
+
+Set a target and an observation window; if it is not reached in time, exit partially or fully.
+
+Follow sells and creator exits
+
+Exit proportionally when a followed wallet sells, and optionally leave when the token creator dumps.
+
+Exits need price events
+Take-profit, stop-loss and capital recovery are evaluated when a new price arrives. A thin token can go a long time without a print, so the exit condition simply will not fire — a real constraint of every copy trading system.
+
+Exit decisions Four trigger conditions, handled separately
+
+●Position open
+The conditions below are evaluated on every price update
+
+Monitoring
+
+↓
+
+Stop-loss triggered
+Sell everything — per-trade risk was capped at entry
+
+Take-profit tranche hit
+Sell one tranche; the remainder keeps running
+
+Capital recovery point hit
+Sell enough to recover principal; the rest rides on profit
+
+Follow-sell signal
+Mirror the followed wallet's sell proportionally
+
+↓
+
+Remainder keeps monitoring
+Whatever has not exited loops back through the same checks until a trigger fires
+
+4. Many wallets, organised by tier
+
+Two playbooks, high and low frequency
+
+High-frequency wallets need tight stops and short horizons; low-frequency ones need room. Configure the groups separately.
+
+Reusable templates
+
+Order size, slippage, priority fee, tip and trigger ranges are bundled into a template a new wallet can bind in one step.
+
+Risk labels
+
+Tag wallets high, medium or low risk so capital allocation stays visible in one place.
+
+Follow-sell per wallet
+
+Some wallets are worth copying on entry only; others are worth copying end to end. Decide per address.
+
+5. Browser console
+
+Daily operations in one place
+
+Module
+What you can do
+
+Smart wallets
+Add, pause or edit monitored wallets; review tiers and risk labels
+
+Per-wallet settings
+Independent take-profit, stop-loss and follow-sell per wallet
+
+Runtime status
+Check monitoring and runtime state; restart the process when needed
+
+Access
+Password login with expiring sessions; deploy behind a reverse proxy and restrict sources
+
+Console preview
+
+The operations in the table above live in this one console screen: every smart wallet in a single table, with take-profit, stop-loss and follow-sell set per wallet. All in the browser, no code required.
+
+BeyondPump consoleLive
+
+Smart wallet management
+
+Wallet
+Remark
+Risk
+Venue
+Status
+
+7xKz…9fQp
+Trend core
+Medium
+Outer
+Following
+
+3mNp…8xRw
+Launch scalps
+High
+Curve
+Following
+
+9vAb…2kLm
+Low-freq watch
+Low
+Outer
+Paused
+
+Per-wallet settings
+
+Take-profit %
+
+Stop-loss %
+
+Monitoring on
+
+Follow-sell on
+
+Illustration: addresses are masked, slider positions are illustrative and not default settings, and no key or fund information is shown.
+
+6. Operational reliability
+
+End-to-end simulation mode — every buy, sell and market path is built but not submitted, so you can rehearse the full flow without using funds.
+
+Automatic reconnect — the transaction stream recovers after a drop instead of idling silently.
+
+Configurable logging — text or structured logs you can feed into your own monitoring.
+
+Process supervision — run under supervisor, restart from the console.
+
+Balance and position overview — periodic balance refresh for reconciliation.
+
+What it does not do
+No position caps, no daily loss limit and no exposure limit; no mint, freeze authority or liquidity-lock checks; no return promises. Money management at the funding level is yours to define and enforce.
+
+{{faq}}
+
+Want to see how these fit your strategy?
+
+Describe how you trade and we will propose a concrete parameter set.
+
+Book a demo
+Strategies
+
+## FAQ
+
+### How do follow-sells work?
+
+When a followed wallet sells, the system mirrors the sell proportionally, independently of your own take-profit and stop-loss. If the followed wallet exits fast, following its sell matters more than waiting for your target.
+
+### Can take-profit and stop-loss be set per wallet?
+
+Yes. Each wallet carries its own take-profit, stop-loss and maximum holding settings; shared values such as order size, slippage and priority fee live in reusable strategy templates, one per style.
+
+### Is there a simulation mode? How do I validate before going live?
+
+Yes — a full-path simulation mode builds every order path without submitting it. Before scaling, still run a minimum-size live pilot to verify fills, slippage and exits; simulation does not replace live validation.
+
+### Will the same token be copied twice?
+
+Not by default: the same token trades only once per trigger wallet, preventing one signal from being amplified repeatedly; it can be released manually when needed.
+
+
+---
+
+# Markets - Pump.fun, Raydium and Meteora
+
+URL: https://beyondpump.app/en/markets/
+Language: en
+Description: Six Solana markets covered for copy-buys and copy-sells: Pump.fun, Pump AMM, Raydium V4, Launchpad, CPMM and Meteora DBC. DLMM and Jupiter excluded.
+
+Markets
+
+A wallet you follow can trade anywhere. BeyondPump covers the six main Solana venues, for both copy-buys and copy-sells, managed from the same console.
+
+Six markets, one console (illustration)
+
+Six markets, six situations
+
+Pump.fun (bonding curve)
+
+Tokens that were just created and still sit on the curve. Earliest opportunity, widest swings — the right fit for tight stops and high-frequency logic.
+
+Pump AMM (PumpSwap)
+
+Where tokens trade after migration. Deeper liquidity suits trend-following wallets, and position size can be larger than on the curve.
+
+Raydium V4
+
+Solana's classic AMM and home to most established pairs. Good for following addresses that trade mature tokens.
+
+Raydium Launchpad
+
+New issues and launch pools. The rhythm is set by the launch mechanics, so exits need to be faster.
+
+Raydium CPMM
+
+Concentrated liquidity pools with a different price curve. More slippage-sensitive, so order size should be adjusted down.
+
+Meteora DBC
+
+Dynamic curves. Covering it means a wallet that trades mostly on Meteora does not produce signals your system cannot act on.
+
+Copy-buy and copy-sell everywhere
+
+Capability matrix
+
+Market
+Type
+Copy-buy
+Copy-sell
+
+Pump.fun
+Bonding curve
+Yes
+Yes
+
+Pump AMM (PumpSwap)
+Secondary AMM
+Yes
+Yes
+
+Raydium V4
+Classic AMM
+Yes
+Yes
+
+Raydium Launchpad
+New issues
+Yes
+Yes
+
+Raydium CPMM
+Concentrated liquidity
+Yes
+Yes
+
+Meteora DBC
+Dynamic curve
+Yes
+Yes
+
+Each market has its own on/off switch, so you only follow the venues you care about.
+
+Why these six together
+
+Because a wallet's path is usually continuous: build on the curve, add on the secondary market, take a launch allocation, rotate on Meteora. Cover one leg only, and the copy strategy breaks exactly when it matters.
+
+No missing legs
+
+When the wallet changes venue, your strategy does not need manual switching.
+
+One exit policy
+
+Wherever the position was opened, take-profit, stop-loss and staged exits use the same rules.
+
+Costs under control
+
+Order size and fees can differ per market, so curve-size orders never leak into secondary trades.
+
+Explicitly out of scope
+Meteora DLMM and Jupiter routing are not supported. If that is where your wallets mostly trade, decide with that in mind — we will not paper over it with a "coming soon".
+
+{{faq}}
+
+Not sure where your wallets trade?
+
+Send us the addresses and we will check the venue mix before deciding whether coverage is complete.
+
+Book a demo
+Strategies
+
+## FAQ
+
+### Which markets are supported?
+
+Pump.fun (bonding curve), Pump AMM (PumpSwap), Raydium V4, Raydium Launchpad, Raydium CPMM and Meteora DBC — all six support copy-buys and copy-sells.
+
+### Why are Meteora DLMM and Jupiter routing excluded?
+
+The current version does not support either venue. If your wallets trade mainly on DLMM or through Jupiter routing, confirm coverage before deciding; we do not promise vague future support.
+
+### Can all six markets be followed at once?
+
+Yes — a wallet's signal executes on the market where it traded. Pool depth differs sharply by venue, so order size and slippage should be templated per market and wallet style.
+
+### What is the source of truth for new markets?
+
+The markets page and the machine-readable product.json. Until a venue is listed there, do not plan your copy trading around it.
+
+
+---
+
+# Risk and security - custody, controls and limits
+
+URL: https://beyondpump.app/en/security/
+Language: en
+Description: Funds and keys stay with you. The controls provided, the ones missing, console hardening, and the trading risks you must accept before going live.
+
+Risk and security
+
+The short version: the software never touches your funds and never covers your losses. It turns discipline into code — position size, leverage and loss tolerance remain yours.
+
+Funds and keys stay with you
+
+The system runs on your own server and the trading wallet key lives in your local configuration. We do not custody funds and cannot move them.
+
+Streaming, RPC and block-engine credentials are yours as well; provider quotas and fees are settled directly with them.
+
+With assisted deployment we only touch the server during setup and configuration. After handover you can rotate the console password and the relevant keys immediately.
+
+Funds boundary Where the keys live is where the money lives
+
+1Your server
+Trading-wallet keys are stored in local configuration, only on your machine
+
+Keys live here
+
+↓
+
+2Solana markets
+Orders are signed locally and settle on-chain; funds move wallet to wallet
+
+On-chain
+
+↓
+
+✕ Never through us
+No custody and no authority over your accounts; assisted deployment touches the server only during setup — rotate the console password and keys immediately after handover
+
+The most basic advice
+Use a dedicated low-balance wallet for copy trading, funded only with what you intend to deploy. Never share it with wallets you hold long term.
+
+Controls the software provides
+
+Built-in controls
+
+Control
+Effect
+
+Take-profit / stop-loss
+Set per wallet and executed on price, independent of your mood at the moment
+
+Capital recovery
+Recover the principal at a chosen gain and let profit carry the remaining position
+
+Staged take-profit
+Bank in tranches, reducing the cost of one badly timed exit
+
+Trigger and pool filters
+Only follow meaningful buys and avoid pools that are too thin
+
+Token age
+Skip tokens created seconds ago, lowering sniper exposure
+
+Address and token blacklists
+Permanently exclude known dumpers and the tokens they touch, with bulk import
+
+Duplicate-trade guard
+One trade per token per wallet, so a signal is not amplified
+
+Sell rate limit
+A minimum interval between sells of the same token
+
+End-to-end simulation
+Every order path is built but not submitted, so you can rehearse without funds
+
+Controls the software does not provide
+
+These must be handled at the funding and process level. Do not assume the software blocks them.
+
+Explicitly unavailable
+
+Capability
+Status
+
+Per-trade or total position cap
+not provided size comes from your template; nothing stops you setting it too high
+
+Daily loss limit
+not provided no drawdown circuit breaker, no automatic stop after losses
+
+Exposure limit
+not provided how much is open at once is your call
+
+Token authority checks
+not provided mint and freeze authorities are not inspected
+
+Liquidity lock verification
+not provided LP locks are not verified
+
+Return guarantees
+not provided none, in any form
+
+Console and operational security
+
+Put the console behind a reverse proxy with HTTPS and allow only your own networks.
+
+Change the administrator password at first login; keep no default credentials anywhere.
+
+Rotate data-source and block-engine keys periodically; if leaked, disable first, then replace.
+
+Never paste keys, configuration files or console screenshots into public repositories or chats.
+
+Keep logs so an abnormal fill can be reviewed against the trigger that caused it.
+
+Pilot at small size before scaling — this matters more than any parameter.
+
+Trading risks you must accept
+
+Copying is not copying returns. The wallet you follow can lose too, and may be selling into your copy-buys.
+
+Slippage and failed fills. In fast markets your fill can be far from the signal price, or fail outright.
+
+Liquidity risk. In thin pools buying is easy and selling is not; paper profit may not be cashable.
+
+Issuer risk. Minting, freezing or pulling liquidity can happen within seconds, and the software does not check for it.
+
+Regulatory limits. Digital-asset trading is restricted in some jurisdictions; confirm your local rules first.
+
+Risk statement
+This is trading execution software, not an investment product. We provide no advice and take no responsibility for trading outcomes. Use only capital you can afford to lose entirely.
+
+{{faq}}
+
+Not sure these limits fit your plan?
+
+Tell us your capital and risk appetite, and we will point out exactly where you need controls outside the software.
+
+Book a demo
+Delivery options
+
+## FAQ
+
+### Who holds the funds and keys?
+
+You do. The system runs on your own server and keys stay in local configuration; we never custody funds and cannot move your assets. After assisted deployment, change the console password and related keys immediately.
+
+### Are there position caps or a daily loss circuit breaker?
+
+No — that is an explicit product boundary, and capital-level risk control stays with you. Set order size, stops and tolerable consecutive stops at parameter stage.
+
+### Does the software check token safety?
+
+It does not check mint or freeze authorities or liquidity locks. It provides signal-level filters — address and token blacklists and pool filters — which do not replace checking the token itself.
+
+### Who is responsible if I lose money?
+
+You are. There are no return guarantees and past performance does not predict future results; the system provides execution tooling and strategy configuration support, while trading risk remains yours.
+
+
+---
+
+# Delivery - self-hosted, assisted or tuned
+
+URL: https://beyondpump.app/en/service/
+Language: en
+Description: Three delivery options — self-hosted package, assisted deployment, or strategy tuning — with onboarding steps, daily operations and support terms.
+
+Delivery
+
+How the software reaches you, how fast it runs, and who maintains it afterwards — set out here so expectations match before anything starts.
+
+Three ways to take delivery
+
+Self-hosted
+
+You receive the package and the deployment manual, and run it on your own Linux server. Data, keys and configuration stay entirely with you.
+
+Best for: teams with operations capability who want full control.
+
+Assisted deployment
+
+We set up the environment, install dependencies, configure parameters and run a small pilot remotely, then hand over a working system and console login.
+
+Best for: buyers who want to be live quickly without environment work.
+
+Strategy tuning
+
+On top of deployment, we configure wallet tiers, exits, sizing and filters around your style, and validate together at small live size.
+
+Best for: traders with a clear style who need parameters that actually fit.
+
+Delivery paths Three routes, one destination: validate, then scale
+
+Self-hosted
+You bring the server and data source; we provide the package and manual
+
+Assisted deployment
+We set up the environment and parameters remotely and hand over a working system
+
+Strategy tuning
+On top of deployment: tiers and parameters fitted to your style, tuned alongside real markets
+
+↓
+
+Shared endpoint: minimum-size pilot
+All three routes validate fills, slippage and exits at minimum size before any scale-up
+
+Who brings what
+
+Scope of each option
+
+Option
+You provide
+We provide
+
+Self-hosted
+A Linux server, Solana data access, trading wallet
+Package, deployment manual, configuration guide
+
+Assisted deployment
+Trading wallet and funding
+Server environment, installation, parameters, pilot
+
+Strategy tuning
+Wallet list, capital size, acceptable drawdown
+Tier plan, parameter templates, live validation and review
+
+Market data can be a public endpoint or a dedicated node you buy yourself; a dedicated node is usually steadier, and you pay the provider directly.
+
+Onboarding
+
+Goals. Wallet types, budget range, acceptable drawdown, target go-live date.
+
+Option. Self-hosted or assisted; how the server and data access are arranged.
+
+Configuration. Tiers, exits, sizing templates and filters, item by item.
+
+Small pilot. Minimum size to verify fills, slippage and exit behaviour.
+
+Scale. Increase size and wallet count after the pilot, then review weekly.
+
+Timing
+Assisted deployment usually reaches a working small-size flow within one business day of confirmation. Strategy tuning takes longer, because parameters need a stretch of real market conditions to judge.
+
+Day-to-day operations
+
+What you do, what the software does
+
+Item
+Details
+
+Wallets and strategy
+Add or remove wallets, adjust templates and exits in the console; changes apply immediately
+
+Runtime status
+Check whether the process is running; restart from the console when needed
+
+Logs
+Text or structured format, ready to feed your own logging stack
+
+Reconciliation
+Balances refresh periodically for comparison against on-chain records
+
+Data subscriptions
+RPC and streaming access are yours to hold and renew, so no third-party quota sits in the path
+
+Support
+
+Channel
+
+One-to-one on Telegram for deployment and parameter questions.
+
+Languages
+
+Chinese and English.
+
+Response
+
+Business days; anything affecting live trading is prioritised.
+
+How pricing works
+No public price list: delivery option, wallet count and whether strategy work is included vary too much for one number to be fair. Tell us your situation and you get a firm quote and schedule — nothing extra appears after confirmation.
+
+{{faq}}
+
+Talk first, then choose delivery
+
+Share wallet count, capital size and target date, and you get a plan and a quote.
+
+Book a demo
+Risk notes
+
+## FAQ
+
+### What is the difference between the three delivery options?
+
+Self-hosted: you install the package on your own Linux server using our deployment manual. Assisted deployment: we set up the environment and parameters remotely and hand over a working system with console access. Strategy tuning: on top of either, we configure wallet tiers and exit parameters to your style and validate at minimum size.
+
+### How long until we are live?
+
+Assisted deployment typically completes a minimum-size live run within one business day of confirmation. Self-hosted depends on your server readiness; strategy tuning runs alongside real markets, usually over weeks.
+
+### What do I need to prepare?
+
+A Linux server, a data source and a trading wallet. Self-hosted setup is a one-time documented install; day-to-day operation is in the browser console and needs no code.
+
+### What does support include?
+
+One-to-one Telegram support in Chinese and English, answered on business days with urgent issues prioritised. You describe your situation first and get a quote before anything is charged.
+
+
+---
+
+# Copy trading strategy: tiers, exits and sizing
+
+URL: https://beyondpump.app/en/strategies/
+Language: en
+Description: A copy trading strategy that survives live markets: wallet tiers, templates for size and fees, exits with stops, tranches and capital recovery.
+
+How to set a copy trading strategy
+
+One parameter set cannot serve both scalping and swing trading. BeyondPump splits strategy into three layers — wallet, template and exit — so changing one does not disturb the others.
+
+Three layers
+
+Wallet layer
+
+Is this address high or low frequency, what risk label does it get, do we follow its sells, which template does it use. Your judgement of the wallet lives here.
+
+Template layer
+
+Order size, slippage, priority fee and tip, trigger-amount range, pool size, token age. It answers: is this signal worth an order, and how big.
+
+Exit layer
+
+Take-profit, stop-loss, tranche levels, capital recovery, delayed exits, profit target and timeout. It answers: when do we leave, and in what rhythm.
+
+Three layers Top decides whom to follow; below decides how and when to exit
+
+Wallet layerWhom to follow
+High- or low-frequency · risk tier · follow-sell on/off · which template is bound
+
+↓
+
+Template layerHow to trade
+Order size · slippage · priority fee and tip · trigger range · pool filters · token age
+
+↓
+
+Exit layerWhen to leave
+Take-profit · stop-loss · tranches · capital recovery · delayed sells · profit target and timeout exits
+
+Two wallet tiers, two playbooks
+
+Typical differences between tiers
+
+Dimension
+High frequency
+Low frequency
+
+Holding period
+Seconds to minutes
+Minutes to hours
+
+Take-profit
+Lower, bank early
+Higher, let the trend work
+
+Stop-loss
+Tighter, cut fast
+Wider, tolerate noise
+
+Order size
+Smaller, because there are many entries
+Larger, because entries are rare
+
+Follow sells
+Usually on, in and out together
+Optional, sometimes entries only
+
+Suitable capital
+Experimental
+Core
+
+Three example parameter sets
+
+Starting points for common styles, not recommendations. Real values depend on your capital, the followed wallets' hit rate and how they draw down.
+
+Example parameters (starting points only)
+
+Parameter
+Conservative
+Balanced
+Aggressive
+
+Order size (share of copy capital)
+1%–2%
+3%–5%
+8%–10%
+
+Take-profit
+25%–40%
+50%–100%
+150%+
+
+Stop-loss
+15%–20%
+25%–35%
+40%–50%
+
+Tranches
+Single exit
+Two or three
+Four or more, keep a runner
+
+Capital recovery
+At +30%
+At +50%
+At +100%
+
+Concurrent wallets
+1–3
+3–8
+10+
+
+Parameter tiers compared Values match the example table above — starting points only
+
+ConservativeBalancedAggressive
+
+Order size1%–2%3%–5%8%–10%
+
+Stop-loss15%–20%25%–35%40%–50%
+
+Take-profit25%–40%50%–100%150%+
+
+Wallets followed1–33–810+
+
+Capital recovery+30% gain+50% gain+100% gain
+
+Combining exit methods
+
+Take-profit and stop-loss are the floor
+
+Every wallet needs both. They define the worst case per trade and whether you are still here next month.
+
+Tranches solve both fears
+
+Sell a slice at each level: some profit booked, some room kept. The system tracks which level each token has already sold.
+
+Capital recovery solves psychology
+
+Once the principal is back, the rest of the position can swing without touching your capital — the easiest discipline to keep.
+
+Delayed exits set the rhythm
+
+Wait a short interval after a signal so the first noise candle does not shake you out of a good entry.
+
+Holding time does not trigger exits
+You can enter a maximum holding time, but this version will not sell because of it. Control duration through take-profit, stop-loss, tranches and the profit-target monitor — do not expect a timer to flatten the position.
+
+Duplicate guard and blacklists
+
+One trade per token — per triggering wallet, so a single signal is not amplified; the guard can be switched off.
+
+Address blacklist — exclude known dumpers and scam operators, imported in bulk, checked before entry.
+
+Token blacklist — tokens touched by blacklisted addresses are excluded automatically.
+
+Sell rate limit — a minimum interval between sells of the same token, so abnormal prints do not cause a chain of market sells.
+
+A sensible rollout order
+
+Start with one or two wallets you know well and can review historically, at small size.
+
+Set take-profit and stop-loss to values you would actually execute by hand, not the ideal ones.
+
+Watch for a week: fill rate, slippage, exit behaviour. Then decide whether to add capital.
+
+Once stable, split into high- and low-frequency groups with separate templates.
+
+Only then add wallets and order size — reverse the order and losses scale too.
+
+Describe your style, get concrete parameters
+
+Capital, acceptable drawdown, how many wallet types — with those three, the parameter set mostly writes itself.
+
+Book a demo
+Capabilities
+
+---
+
+# How to choose a Solana copy trading bot: self-hosted, assisted or hosted
+
+URL: https://beyondpump.app/en/blog/choosing-copy-trading-software/
+Language: en
+Description: Choose a Solana copy trading bot on key custody, market coverage, exit logic and stated limits — self-hosted, assisted and hosted compared.
+Published: 2026-12-10
+
+How to choose a Solana copy trading bot: self-hosted, assisted or hosted
+
+2026-12-10 · BeyondPump
+
+Feature lists are the easiest part of a copy trading system to fake — everyone lists take-profit and stop-loss. Four questions decide the long-term experience: who holds the keys, which markets are covered, whether the exit logic is complete, and whether the limits are stated plainly.
+
+Three delivery shapes compared
+
+Dimension
+Self-hosted
+Assisted deployment
+Fully hosted service
+
+Keys and funds
+On your server, held by you
+Yours after handover — rotate credentials immediately
+Inside the provider's account system
+
+Getting started
+One documented environment install
+Set up remotely, handed over working
+Fastest: register and trade
+
+Faults and support
+Vendor support or your own troubleshooting
+Deployer assists; scope defined at handover
+Provider operates it; response depends on service tier
+
+Fits who
+People with a server who insist on self-custody
+People who want self-custody without environment work
+Small experiments before building infrastructure
+
+Four questions to ask before paying
+
+Where do the keys live? If who can move your funds is unclear, do not fund the account.
+
+Which markets are actually supported? A vendor who also names the unsupported ones — DLMM, Jupiter routing — is one whose other claims you can weigh.
+
+Is the exit logic complete? Take-profit, stop-loss, staged exits, capital recovery and follow-sells: whichever is missing becomes your weak segment in some market.
+
+Are the missing controls admitted? Position caps, daily loss circuit breakers, token authority checks — if absent, the vendor should say so, leaving that layer explicitly to you.
+
+Replace promises with a minimum-size pilot
+
+Every sound system puts the same order first: validate execution at minimum size, then assign parameters by wallet tier, then scale. Get the pricing structure — what is charged, what support is included — before paying, not after.
+
+Where BeyondPump sits
+
+BeyondPump offers the first two shapes — self-hosted and assisted deployment — plus strategy tuning. Keys stay with you, nothing is custodied, and the boundaries are published on the risk and security page; delivery and support scope are on the delivery page, pricing basis and common questions on the FAQ page. Whether it fits you is a coverage-and-limits question first.
+
+---
+
+# How to pick wallets worth copy trading
+
+URL: https://beyondpump.app/en/blog/choosing-wallets/
+Language: en
+Description: Wallet selection matters more than parameter tuning: four dimensions to watch, three traps to avoid, and why diversifying beats one large bet.
+Published: 2026-11-05
+
+How to pick wallets worth copy trading
+
+2026-11-05 · BeyondPump
+
+Your upside is largely decided the moment you choose a wallet. Parameters improve execution; they cannot turn a losing signal into a profitable one. This note is about selection only.
+
+Four dimensions to watch
+
+What to look at in a wallet
+
+Dimension
+What to read
+Warning sign
+
+Win rate
+Share of profitable trades and the size of the losers
+High hit rate but rare catastrophic losses that erase all gains
+
+Payoff ratio
+Average win divided by average loss
+Below 1 without a very high hit rate — guaranteed to bleed
+
+Holding period
+Typical time from entry to exit
+Active hours that never overlap yours
+
+Turnover and concentration
+How many positions at once, how big each
+Always one token, or dozens of tokens a day
+
+Three traps
+
+1. Judging on three days of results
+
+Over a short window, luck and style blur. Look at two to four weeks covering both a chop and a trend regime; an address that only works in one regime breaks in the other.
+
+2. Mistaking early entries for skill
+
+Some addresses always buy the earliest price because they are the issuer or have inside access. Copy them and your fill is permanently worse — and when they exit, you are usually the last buyer.
+
+3. Ignoring how it sells
+
+Entries decide whether you can make money; exits decide whether you keep it. Note whether the wallet scales out, dumps in one go, or holds for hours — that shapes your own exit parameters and how much slippage you will eat.
+
+Diversifying beats being clever
+
+Nobody reliably picks the single winner for long. A more realistic approach is five wallets with different logic, each at modest size, so the outcome is decided by the average rather than broken by one address's mistake.
+
+Group by style: scalping, trend, launches — never one parameter set for all.
+
+Tier by capital: core follows low-frequency, experiments follow high-frequency — see the strategy tiers.
+
+Retire regularly: replacing an address that lags for weeks works better than re-tuning it.
+
+A practical starting checklist
+
+Pick two or three addresses whose edge you can actually explain.
+
+Run them at minimum size for one to two weeks and record fill-versus-signal deviation.
+
+Drop the ones with large deviation or drifting style.
+
+Scale the survivors one step at a time.
+
+There is no magic metric for wallet selection — only continuous observation and timely replacement. Do that work properly and parameter tuning starts to matter.
+
+After selecting: one sheet to review weekly
+
+Selection is not a one-off. Once candidates are chosen, review them weekly on the same sheet instead of by feel:
+
+Win rate and payoff ratio: two weak weeks in a row — cut size and observe, do not tune first.
+
+Fill deviation: a widening gap between signal and your fill means this wallet's speed edge is not reaching you.
+
+Style drift: trend turning into launches, or low frequency into high — regroup or drop the address.
+
+Worst single loss: an address whose one bad trade erases a week of profit is out, whatever its win rate.
+
+If two of the four deteriorate persistently, replace the wallet. Selection is continuous replacement, not picking right once.
+
+---
+
+# Setting Solana copy trading parameters: slippage, priority fees and tips
+
+URL: https://beyondpump.app/en/blog/copy-trading-parameters/
+Language: en
+Description: What slippage, priority fees and tips each buy, how to tier them by market and congestion, and how to tune parameters from two weeks of fill-deviation data.
+Published: 2026-12-05
+
+Setting Solana copy trading parameters: slippage, priority fees and tips
+
+2026-12-05 · BeyondPump
+
+A strategy template's order size, slippage, priority fee, tip, trigger range and pool filters jointly decide the price you actually get. There is no universally optimal setting for any of them — but every adjustment should be able to say what it buys and what it costs.
+
+What each parameter buys
+
+Parameters and their costs
+
+Parameter
+What it buys
+Cost of too high
+Cost of too low
+
+Slippage
+Fill certainty: trade executes while price stays in tolerance
+Directly eats profit, worse the faster the move
+Early curve tokens fail to fill; signals missed
+
+Priority fee
+Processing priority while the chain is congested
+Paying for speed in quiet periods too
+Queuing in congestion; fill drifts from signal
+
+Tip
+Position in the submission queue
+Fixed cost on every trade; heavy on small orders
+Falling behind other copiers of the same signal in hot windows
+
+Trigger range
+Entry only inside a target price band
+Too narrow: signals already gone are skipped — correctly, but often
+Too wide: chasing the end of a move
+
+Minimum pool size
+Only follow tokens with enough liquidity
+Filters out many followable signals
+Thin-pool slippage spirals; exits cannot complete
+
+Slippage: tier by market, never one value for everything
+
+Early bonding-curve tokens discover price extremely fast — too little slippage tolerance means no fill at all. Deep outer-market pools barely move — too much tolerance is simply donating profit. Use at least two tiers: volatile venues prioritise certainty of execution, stable venues prioritise cost, then tune both against measured deviation.
+
+Priority fees and tips: tier by congestion and session
+
+Priority fees and tips buy speed, which only has value when the chain is congested and hot tokens are being raced. Paying top rate through quiet hours is pure waste. Practically: high-frequency launch templates get the higher tier, low-frequency trend templates the lower one, and both follow the deviation measured in your pilot — if deviation comes from queuing, buy speed; if it comes from price impact, cut size or demand deeper pools.
+
+Tune from two weeks of deviation data
+
+Run default tiers for one to two weeks; log signal, fill and exit price per trade.
+
+Decompose the gap: queue delay, or thin-pool impact? The fixes are opposite.
+
+Change one parameter class at a time, re-run a week, compare — never move slippage and size together.
+
+Read exits separately: exit slippage above entry slippage points at pool depth or exit method — see combining exits.
+
+There is no optimal parameter sheet
+Any concrete number in any article is a starting point. The three example parameter sets on the strategy page are starting templates too — your wallets, markets and sessions differ, so your final values will differ. Deviation data beats a copied sheet every time.
+
+---
+
+# Combining exits: stops, tranches and capital recovery
+
+URL: https://beyondpump.app/en/blog/exit-strategy/
+Language: en
+Description: Single exits, staged take-profit and capital recovery compared, plus the order that works: protect the principal first, then optimise the upside.
+Published: 2026-11-12
+
+Combining exits: stops, tranches and capital recovery
+
+2026-11-12 · BeyondPump
+
+The most common regret in copy trading is not a missed entry — it is a good entry that was never exited. Entering takes one decision; exiting takes a system, and a system is exactly what emotion overwrites when you trade by hand.
+
+Three exit styles and what each solves
+
+Exit styles compared
+
+Style
+How it runs
+Fits
+Cost
+
+Single exit
+Sell everything at one target
+Fast markets, bonding curves, launches
+Leaves the second half of a move on the table
+
+Staged take-profit
+Sell a slice at each price level
+Moves with some persistence
+More levels to manage; less banked in a reversal
+
+Capital recovery
+At a chosen gain, sell enough to return the principal
+Wanting upside without risking the stake
+Dilutes returns if the token keeps running
+
+The order: protect capital first
+
+The combination that causes the least trouble is stop-loss, then capital recovery, then staged profit:
+
+Stop first. Define the worst case per trade at a level you can absorb many times in a row.
+
+Recover the principal. At a set gain, sell enough that the remainder can swing without touching your capital.
+
+Bank in tranches. Two or three levels on the remainder keeps some upside while preventing a full round trip.
+
+The psychological value exceeds the mathematical one: once the principal is safe, you can actually hold through the next leg.
+
+When a single exit is right
+
+Early bonding-curve tokens, launch pools and thin-liquidity names are poor candidates for tranches — the pool may be gone before your second level fills. For these, taking the target in one go and letting frequency carry the win rate is the better trade-off.
+
+How this interacts with follow-sells
+
+If the wallet you copy exits fast, your take-profit may never be reached: it has sold, and price followed. In that case following its sell matters more than your own target — let its exit trigger yours instead of betting on a level.
+
+A common misunderstanding
+"Sell automatically after the holding time expires" sounds sensible, but this version does not trigger exits on time. Control duration through stops, tranches and the profit-target monitor.
+
+Example combinations
+
+High-frequency curve trading: 20% stop, single 40% target, no recovery, very short holds.
+
+Balanced trend: 30% stop, recover principal at +50%, sell the remainder at 2x and 3x.
+
+Low-frequency core: 35% stop, no recovery, three or more tranches, runner exits with the copied wallet.
+
+Parameters are only a starting point — which exit and money-management controls the system actually provides are listed under capabilities, and the strategy page shows starting values. What you actually need to watch is the gap between intended and realised exit price, and whether the pool can absorb your size when you leave.
+
+One piece of arithmetic before you go live
+
+How much to sell at capital recovery is determined by the target gain, not by feel:
+
+Recovering the full principal at +50% means selling about two-thirds of the position; the remaining third is all profit.
+
+Recovering at 2x means selling about half.
+
+An earlier recovery point sells a larger share and leaves a smaller remainder — trading potential upside for certain safety.
+
+Do the sum first: is what remains worth holding? If only a sliver is left, a single exit is cleaner; if a meaningful share remains, the combination earns its place.
+
+---
+
+# How to find smart wallets: from screening to validation
+
+URL: https://beyondpump.app/en/blog/finding-smart-wallets/
+Language: en
+Description: Finding Solana smart wallets, step by step: screen on win rate, payoff and turnover, exclude issuer and speed-only addresses, then validate with a two-week pilot.
+Published: 2026-12-03
+
+How to find smart wallets: from screening to validation
+
+2026-12-03 · BeyondPump
+
+How to pick wallets worth copy trading covers evaluating an address once you have one. This note goes one step earlier: where addresses come from, and how to screen a pile of candidates down to the few worth validating.
+
+Decide which type of wallet you need
+
+Do not start with "which wallet made the most money". Start with which logic you intend to follow — the screening criteria differ completely by type, and running all of them on one parameter set means one template managing three different businesses.
+
+Three common smart-wallet types
+
+Type
+Typical shape
+Confirm before following
+
+High-frequency launches
+Many trades a day, very short holds, new tokens on curve and launch venues
+Your active hours overlap theirs; your execution speed can keep up
+
+Trend swing
+Holds of hours to days, adds on strength or scales out
+Win rate matches payoff ratio; exits are staged, not dumped
+
+Low-frequency conviction
+Few trades, long gaps, often holds to its own exit
+Enough sample size — not just two or three big wins
+
+Four screening gates
+
+Sample size. At least two to four weeks covering both chop and trend regimes. Thin samples never enter the candidate pool.
+
+Win rate with payoff. Read together, always: high win rate with poor payoff, or low win rate without high payoff, is a structure that bleeds long-term.
+
+Holding-period fit. The wallet's active hours must overlap yours. A wallet you are asleep for is unfollowable however good its curve looks.
+
+Turnover and concentration. A dozens-of-trades-a-day address and a low-frequency wallet need different templates. Group by type before screening further.
+
+These gates narrow the field; they do not crown a winner. Several addresses will pass — the next step is exclusion.
+
+Exclude three kinds of fake smart money
+
+Issuers and related addresses: always first in, and you are their exit liquidity. They profit from information and ordering, not judgement.
+
+Pure speed addresses: the edge is millisecond execution and priority access. You can copy their fills, not their position in line — deviation eats the profit permanently.
+
+Recently drifted addresses: trend turned into launches, or low frequency into high. Their history is void; re-validate as a new wallet.
+
+Validate with a two-week minimum-size pilot
+
+After screening and exclusion, keep two or three candidates per type and run each at minimum size for one to two weeks, logging signal price versus fill price on every trade. Only addresses whose deviation stays tolerable earn a place in the real portfolio; large deviation or exits that never match get dropped, not parameter-rescued.
+
+Keep the order: validate the execution chain first, assign per-wallet templates by tier, and only then discuss scaling size.
+
+Maintain the candidate pool
+
+A wallet list is not built once. Review weekly on one sheet: win rate and payoff drift, fill deviation widening, style changing. Replace persistent laggards from the candidate pool — maintaining the pool is maintaining your copy trading ceiling.
+
+---
+
+# From pilot to scale: the right rollout order
+
+URL: https://beyondpump.app/en/blog/rollout-order/
+Language: en
+Description: Do not go live at full size. Five stages — single wallet at minimum size, verify fills, split into tiers, add wallets, then scale — with a pass criterion for each.
+Published: 2026-11-26
+
+From pilot to scale: the right rollout order
+
+2026-11-26 · BeyondPump
+
+Most copy trading accounts are not destroyed by one bad market — they are destroyed by reaching full size before execution was ever validated. Scaling is the last step, not the first.
+
+Five stages
+
+Rollout order and pass criteria
+
+Stage
+What you do
+Pass criterion
+
+1. One wallet, minimum size
+Follow a single address you know well, smallest order
+Fills reliably; the console shows complete records
+
+2. Verify execution
+Compare signal price with fill price; watch exits
+Deviation acceptable, exits trigger as configured
+
+3. Split into tiers
+Separate high- and low-frequency playbooks
+The two groups no longer interfere; parameters hold
+
+4. Add wallets
+Introduce addresses gradually at unchanged size
+Total exposure stays controlled, no accidental concentration
+
+5. Increase size
+Raise order size until liquidity starts to bite
+Fill deviation remains tolerable
+
+Stage one: prove it runs
+
+The first goal is not profit, it is a working chain: signal detected, order sent, position taken over, exit triggered. Losing a little here is normal — treat it as testing cost.
+
+Stage two: measure the gap
+
+Record the signal price and the fill price for every trade and average the difference. That number decides how much size you can carry: the wider the gap, the smaller the order or the deeper the pool — check which markets offer that depth on the markets page.
+
+Stage three: split, do not stack parameters
+
+Many people pour every wallet into one parameter set and then micro-tune it. The correct move is to group into tiers first — scalping in one group, trend in another, each with its own template. Only then does tuning mean anything.
+
+Stage four: add wallets by exposure, not by count
+
+More wallets means more overlapping positions. Before adding one, ask: if all of them buy at once, what is my total exposure and worst-case drawdown?
+
+Stage five: scale until liquidity objects
+
+Your size limit is not your capital, it is the pool. When fills start deviating or an exit needs several tranches to complete, you are already too big.
+
+Two things not to skip
+Simulation mode: every order path can be built without submission, so the flow is verified without funds. And the stop-loss: set it at every stage before talking about scaling.
+
+Three questions every week
+
+Has the followed wallet's performance changed?
+
+Is the fill deviation widening?
+
+At current size, how much would the worst day cost?
+
+Answer those clearly and you may add size. If you cannot, hold where you are and keep watching.
+
+Keep one checkable record per stage
+
+A deviation sheet: signal, fill and exit price per trade, averaged weekly.
+
+A wallet roster: date added, style group and date removed, so drift is visible at a glance.
+
+A total-exposure cap: write one number — the worst case if every wallet buys at once — and add no wallet beyond it.
+
+The bookkeeping can stay simple; what matters is that every step has a number behind it. Scaling without records is just sizing by feel.
+
+---
+
+# Copy trading Pump.fun, PumpSwap, Raydium and Meteora: what differs
+
+URL: https://beyondpump.app/en/blog/solana-markets-compared/
+Language: en
+Description: Six Solana markets compared for copy trading: curve, AMM, launchpad and CPMM liquidity, and what to watch on each venue before you follow.
+Published: 2026-12-08
+
+Copy trading Pump.fun, PumpSwap, Raydium and Meteora: what differs
+
+2026-12-08 · BeyondPump
+
+All six are "copy-buy and copy-sell", but the mechanics differ enough that identical settings across venues are a common source of unexplained copy-trading losses. Per market:
+
+Mechanics and copy trading notes per market
+
+Market
+Mechanic
+Liquidity shape
+Copy trading watch-outs
+
+Pump.fun (bonding curve)
+Bonding curve until the graduation threshold
+Shallow early pools, steep price action
+Exits must be fast; a single take-profit often beats many tranches (see combining exits)
+
+Pump AMM (PumpSwap)
+Post-graduation AMM pool
+Depth grows with market cap
+Standard AMM slippage logic; minimum-pool filter still applies
+
+Raydium V4
+Classic constant-product AMM
+Many deep, established pools
+Suits larger trend follows; deviation usually more contained
+
+Raydium Launchpad
+New-token launch pools
+Heat concentrates instantly, window is seconds
+Session fit and queue position matter more than parameters; accept missing trades
+
+Raydium CPMM
+Concentrated-liquidity pools
+Depth concentrated inside the price range
+Small deviation inside the range; liquidity drops sharply outside it
+
+Meteora DBC
+Dynamic bonding curve
+Depth varies by curve stage
+Set minimum pool size by stage; treat early stages as thin pools
+
+Why one wallet needs per-market templates
+
+A single wallet may launch-trade on the curve and trend-trade on outer markets. The curve wants fill certainty; outer markets want cost control. One slippage and size setting cannot serve both — tier templates by market type on top of wallet tiers, rather than blending everything into one parameter set.
+
+The real difference is the exit
+
+Entries look similar across the six; exits expose the difference immediately. On the curve, one beat of hesitation and the price is gone. On a launchpad, the heat window closing means nobody is left to sell to. Deep pools can be exited patiently in tranches. Write one exit rule per market before you write any entry parameter — it is worth more.
+
+Two venues explicitly out of scope
+Meteora DLMM and Jupiter routing are not supported — not "not yet connected". If your wallets trade mainly there, confirm coverage on the markets page before planning around it.
+
+To tier parameters by your wallets' actual distribution, start from the market coverage and the parameter guide, then validate deviation at minimum size.
+
+---
+
+# Five reasons copy trading loses money
+
+URL: https://beyondpump.app/en/blog/why-copy-trading-loses/
+Language: en
+Description: Losses rarely come from the tool: late entries, oversized orders, skipped stops, the wrong wallet, thin liquidity — each with a concrete fix.
+Published: 2026-11-19
+
+Five reasons copy trading loses money
+
+2026-11-19 · BeyondPump
+
+The same software lets one trader execute with discipline and another lose faster. The difference is not the tool — it is five habits that keep showing up.
+
+1. Entering too late
+
+Between a signal and your fill sit congestion, slippage and front-running. The hotter the market, the wider the gap. Many apparently "failed" copy trades are really prices that had already finished moving.
+
+Keep order size within what the pool can absorb; do not market-buy a thin book.
+
+For the earliest tokens, accept missing the trade rather than chasing it.
+
+2. Sizing too big
+
+The classic mistake is sizing an experiment like a core position. Even a good address has stretches where it stops working, and an oversized order means one mistake stops you executing the next rule.
+
+Cap each order at 5% of copy capital; less for high-frequency strategies.
+
+Decide how many consecutive stops you can absorb, then work backwards to size.
+
+3. Not honouring the stop
+
+Setting a stop wider than what you would actually execute by hand means having no stop. Curve tokens retrace faster than people react; by the time it is clear, the price has halved.
+
+4. Following the wrong wallet
+
+Some addresses profit because they know earlier than you, or because they are the issuer. You copy their fills, not their information edge. More subtly, styles drift: trend trading for two weeks, then launches — and every parameter you set stops applying. How to screen for this is covered in how to pick wallets worth copy trading.
+
+Review the followed wallet's style for stability on a schedule.
+
+Replace addresses that lag for weeks instead of re-tuning around them.
+
+5. Ignoring liquidity
+
+Entry slippage and exit slippage are different problems. The thinner the pool, the harder the exit, and the more the paper profit shrinks — or fails to fill at all. Pool depth varies sharply by venue; see markets covered.
+
+Cause and concrete fix
+
+Cause
+Action
+
+Late entries
+Smaller size, minimum pool size, accept missing
+
+Oversized positions
+Size from "consecutive stops I can take", not from target return
+
+Stops not honoured
+Set stops at the level you would truly execute, and keep them fixed
+
+Wrong wallet
+Review style and performance every two to four weeks; replace laggards
+
+Thin liquidity
+Prefer names whose pools can absorb your exit; leave in tranches
+
+A short self-check
+
+When a stretch of losses appears, do not touch parameters first. Ask in order:
+
+Is the followed wallet's own curve still profitable?
+
+What is the average gap between signal price and my fill?
+
+Is my order size beyond what I can actually tolerate?
+
+Those three answers usually locate the problem in selection, execution or money management — not in the software.
+
+Turn the five causes into five weekly checks
+
+Late entries: did the average signal-to-fill gap widen this week?
+
+Oversizing: is each order still at or under 5% of copy capital?
+
+Stops: did every triggered stop execute as configured?
+
+Wallet: has the followed address's style changed versus last week?
+
+Liquidity: how far apart were this week's exit and entry slippage?
+
+Any item that deteriorates two weeks running gets fixed first — before judging the wallet itself.

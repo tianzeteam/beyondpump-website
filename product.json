@@ -1,0 +1,119 @@
+{
+  "name": "BeyondPump 聪明钱包跟单系统",
+  "name_en": "BeyondPump Solana Smart-Wallet Copy Trading System",
+  "brand": "BeyondPump",
+  "version": "V7.1.1",
+  "url": "https://beyondpump.app/",
+  "summary": {
+    "zh": "面向 Solana 的聪明钱包跟单系统：实时跟踪你指定的钱包，按每个钱包独立设置的止盈、止损与仓位规则自动买入和卖出，覆盖 Pump.fun、Pump AMM、Raydium 与 Meteora 主流市场，并配备浏览器管理后台。",
+    "en": "A smart-wallet copy trading system for Solana: it follows the wallets you choose and replicates their buys and sells automatically using per-wallet take-profit, stop-loss and sizing rules, across Pump.fun, Pump AMM, Raydium and Meteora markets, with a browser-based control panel."
+  },
+  "deployment": "self-hosted or assisted deployment",
+  "platform": "Linux",
+  "markets": [
+    {
+      "name": "Pump.fun",
+      "type": "内盘 / bonding curve",
+      "status": "跟买 + 跟卖"
+    },
+    {
+      "name": "Pump AMM（PumpSwap）",
+      "type": "外盘 AMM",
+      "status": "跟买 + 跟卖"
+    },
+    {
+      "name": "Raydium V4",
+      "type": "经典 AMM",
+      "status": "跟买 + 跟卖"
+    },
+    {
+      "name": "Raydium Launchpad",
+      "type": "新币发行",
+      "status": "跟买 + 跟卖"
+    },
+    {
+      "name": "Raydium CPMM",
+      "type": "集中流动性池",
+      "status": "跟买 + 跟卖"
+    },
+    {
+      "name": "Meteora DBC",
+      "type": "动态曲线",
+      "status": "跟买 + 跟卖"
+    }
+  ],
+  "capabilities": [
+    "按钱包独立的止盈、止损与最长持仓设置",
+    "可复用的策略模板：单笔金额、滑点、优先费、小费、触发区间与池子过滤",
+    "本金抽回：涨幅达标先收回本金，剩余仓位继续持有",
+    "多档位分批止盈与延迟卖出",
+    "跟卖：被监控钱包卖出时按比例跟随",
+    "防重复：同一代币对同一触发钱包只交易一次，可手动放开",
+    "地址与代币黑名单，支持批量导入",
+    "多家区块引擎并行提交，先确认者成交",
+    "浏览器管理后台：钱包、策略、黑名单、运行状态"
+  ],
+  "capabilities_en": [
+    "Per-wallet take-profit, stop-loss and maximum holding settings",
+    "Reusable strategy templates: order size, slippage, priority fee, tip, trigger range and pool filters",
+    "Capital recovery: at the target gain, sell enough to withdraw the principal and hold the remainder",
+    "Staged take-profit in tranches, plus delayed exits",
+    "Follow-sells: mirror a followed wallet's sells proportionally",
+    "Duplicate guard: one trade per token per trigger wallet, manually releasable",
+    "Address and token blacklists with bulk import",
+    "Parallel submission through multiple block engines; the first confirmed fills",
+    "Browser console: wallets, strategies, blacklist and running status"
+  ],
+  "delivery": [
+    {
+      "name": "自行部署",
+      "detail": "提供安装包与部署手册，你在自己的 Linux 服务器上运行，数据与私钥完全自持。"
+    },
+    {
+      "name": "代部署",
+      "detail": "我们远程完成环境搭建、参数配置与试跑，交付可用系统与后台账号。"
+    },
+    {
+      "name": "策略调优",
+      "detail": "按你的交易风格配置钱包分层、止盈止损与仓位模板，并做小额实盘验证。"
+    }
+  ],
+  "onboarding": [
+    "沟通目标：跟单的钱包类型、预算区间、可接受回撤",
+    "确定方案：自行部署或代部署，确认服务器与数据源",
+    "配置策略：钱包分层、止盈止损、仓位与过滤条件",
+    "小额试跑：用最小仓位验证成交、滑点与退出逻辑",
+    "放大运行：确认表现后再提高单笔金额与钱包数量"
+  ],
+  "boundaries": [
+    "不托管资金：私钥与 API 密钥始终在你自己的服务器上",
+    "不设仓位上限与单日亏损上限，资金层面的风控需要你自己把握",
+    "不检查代币的增发、冻结权限与流动性锁定",
+    "不支持 Meteora DLMM 与 Jupiter 聚合路由",
+    "模拟开关只覆盖部分交易路径，不能替代小额实盘验证",
+    "不提供收益承诺，历史表现不代表未来结果"
+  ],
+  "support": {
+    "channels": [
+      "Telegram 一对一"
+    ],
+    "languages": [
+      "中文",
+      "English"
+    ],
+    "hours": "工作日响应，紧急问题优先"
+  },
+  "contact": {
+    "telegram": "https://t.me/block0_eth",
+    "telegram_handle": "@block0_eth"
+  },
+  "documentation": {
+    "llms_txt": "https://beyondpump.app/llms.txt",
+    "llms_full_txt": "https://beyondpump.app/llms-full.txt",
+    "llms_full_zh_txt": "https://beyondpump.app/llms-full.zh.txt",
+    "llms_full_en_txt": "https://beyondpump.app/llms-full.en.txt",
+    "sitemap": "https://beyondpump.app/sitemap.xml",
+    "service": "https://beyondpump.app/service/",
+    "security": "https://beyondpump.app/security/"
+  }
+}

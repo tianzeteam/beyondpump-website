@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Combining exits: stops, tranches and capital recovery</title>
+  <meta name="description" content="Single exits, staged take-profit and capital recovery compared, plus the order that works: protect the principal first, then optimise the upside.">
+  <meta name="author" content="BeyondPump">
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+  <meta name="theme-color" content="#0a0f1f">
+  <link rel="canonical" href="https://beyondpump.app/en/blog/exit-strategy/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://beyondpump.app/blog/exit-strategy/">
+    <link rel="alternate" hreflang="en" href="https://beyondpump.app/en/blog/exit-strategy/">
+    <link rel="alternate" hreflang="x-default" href="https://beyondpump.app/blog/exit-strategy/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="BeyondPump">
+  <meta property="og:title" content="Combining exits: stops, tranches and capital recovery">
+  <meta property="og:description" content="Single exits, staged take-profit and capital recovery compared, plus the order that works: protect the principal first, then optimise the upside.">
+  <meta property="og:url" content="https://beyondpump.app/en/blog/exit-strategy/">
+  <meta property="og:image" content="https://beyondpump.app/static/img/covers/exit-strategy.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="BeyondPump — Solana smart-wallet copy trading">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="article:published_time" content="2026-11-12">
+<meta property="article:modified_time" content="2026-12-11">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Combining exits: stops, tranches and capital recovery">
+  <meta name="twitter:description" content="Single exits, staged take-profit and capital recovery compared, plus the order that works: protect the principal first, then optimise the upside.">
+  <meta name="twitter:image" content="https://beyondpump.app/static/img/covers/exit-strategy.jpg">
+  <link rel="icon" href="/static/img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/static/img/icon-512.png">
+  <link rel="manifest" href="/static/manifest.webmanifest">
+  <link rel="alternate" type="application/atom+xml" title="BeyondPump blog" href="/feed.xml">
+  <link rel="stylesheet" href="/static/css/site.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://beyondpump.app/#organization",
+      "name": "BeyondPump",
+      "url": "https://beyondpump.app/",
+      "logo": "https://beyondpump.app/static/img/logo.svg",
+      "description": "Solana 聪明钱包跟单系统 / Solana smart-wallet copy trading",
+      "sameAs": [
+        "https://t.me/block0_eth"
+      ],
+      "contactPoint": {
+        "@type": "ContactPoint",
+        "contactType": "customer support",
+        "url": "https://t.me/block0_eth",
+        "availableLanguage": [
+          "zh-Hans",
+          "en"
+        ]
+      }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://beyondpump.app/#website",
+      "url": "https://beyondpump.app/",
+      "name": "BeyondPump",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://beyondpump.app/#organization"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "BeyondPump - Solana Smart-Wallet Copy Trading",
+          "item": "https://beyondpump.app/en/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Insights",
+          "item": "https://beyondpump.app/en/blog/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Combining exits",
+          "item": "https://beyondpump.app/en/blog/exit-strategy/"
+        }
+      ]
+    },
+    {
+      "@type": "BlogPosting",
+      "@id": "https://beyondpump.app/en/blog/exit-strategy/#article",
+      "headline": "Combining exits: stops, tranches and capital recovery",
+      "description": "Single exits, staged take-profit and capital recovery compared, plus the order that works: protect the principal first, then optimise the upside.",
+      "datePublished": "2026-11-12",
+      "dateModified": "2026-12-11",
+      "inLanguage": "en",
+      "author": {
+        "@id": "https://beyondpump.app/#organization"
+      },
+      "publisher": {
+        "@id": "https://beyondpump.app/#organization"
+      },
+      "mainEntityOfPage": "https://beyondpump.app/en/blog/exit-strategy/",
+      "image": "https://beyondpump.app/static/img/og.png",
+      "articleSection": "Solana copy trading insights",
+      "keywords": [
+        "take profit",
+        "stop loss",
+        "staged exits",
+        "capital recovery",
+        "copy trading exits"
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/en/" aria-label="BeyondPump">
+        <svg class="brand-mark" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true" focusable="false">
+          <path d="M4 24 12 15l5 4L27 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="27" cy="8" r="3.4" fill="currentColor"/>
+        </svg>
+        <span class="brand-name">BeyondPump</span>
+      </a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+<li><a href="/en/">Home</a></li>
+<li><a href="/en/features/">Capabilities</a></li>
+<li><a href="/en/markets/">Markets</a></li>
+<li><a href="/en/strategies/">Strategies</a></li>
+<li><a href="/en/service/">Delivery</a></li>
+<li><a href="/en/security/">Risk</a></li>
+<li><a href="/en/about/">About</a></li>
+<li><a href="/en/blog/">Insights</a></li>
+<li><a href="/en/faq/">FAQ</a></li>
+        </ul>
+      </nav>
+      <div class="header-actions">
+        <a class="lang-switch" href="/blog/exit-strategy/" hreflang="zh-Hans">中文</a>
+        <a class="btn btn-primary btn-sm" href="https://t.me/block0_eth" rel="noopener">Book a demo</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+<article class="post-body">
+  <h1>Combining exits: stops, tranches and capital recovery</h1>
+  <p class="post-meta"><time datetime="2026-11-12">2026-11-12</time> · BeyondPump</p>
+<img class="post-hero-cover" src="/static/img/covers/exit-strategy.jpg" alt="Combining exits: stops, tranches and capital recovery" loading="lazy" width="1200" height="630">
+<div class="note post-summary"><span class="note-title">TL;DR</span><p>Single exits, staged take-profit and capital recovery compared, plus the order that works: protect the principal first, then optimise the upside.</p></div>
+
+  <p>The most common regret in copy trading is not a missed entry — it is a good entry that was never exited. Entering takes one decision; exiting takes a system, and a system is exactly what emotion overwrites when you trade by hand.</p>
+
+  <h2>Three exit styles and what each solves</h2>
+  <div class="table-scroll">
+    <table class="spec">
+      <caption>Exit styles compared</caption>
+      <thead>
+        <tr><th scope="col">Style</th><th scope="col">How it runs</th><th scope="col">Fits</th><th scope="col">Cost</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Single exit</th><td>Sell everything at one target</td><td>Fast markets, bonding curves, launches</td><td>Leaves the second half of a move on the table</td></tr>
+        <tr><th scope="row">Staged take-profit</th><td>Sell a slice at each price level</td><td>Moves with some persistence</td><td>More levels to manage; less banked in a reversal</td></tr>
+        <tr><th scope="row">Capital recovery</th><td>At a chosen gain, sell enough to return the principal</td><td>Wanting upside without risking the stake</td><td>Dilutes returns if the token keeps running</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>The order: protect capital first</h2>
+  <p>The combination that causes the least trouble is <a href="/en/features/">stop-loss, then capital recovery, then staged profit</a>:</p>
+  <ol>
+    <li><strong>Stop first.</strong> Define the worst case per trade at a level you can absorb many times in a row.</li>
+    <li><strong>Recover the principal.</strong> At a set gain, sell enough that the remainder can swing without touching your capital.</li>
+    <li><strong>Bank in tranches.</strong> Two or three levels on the remainder keeps some upside while preventing a full round trip.</li>
+  </ol>
+  <p>The psychological value exceeds the mathematical one: once the principal is safe, you can actually hold through the next leg.</p>
+
+  <h2>When a single exit is right</h2>
+  <p>Early bonding-curve tokens, launch pools and thin-liquidity names are poor candidates for tranches — the pool may be gone before your second level fills. For these, taking the target in one go and letting frequency carry the win rate is the better trade-off.</p>
+
+  <h2>How this interacts with follow-sells</h2>
+  <p>If the wallet you copy exits fast, your take-profit may never be reached: it has sold, and price followed. In that case following its sell matters more than your own target — let its exit trigger yours instead of betting on a level.</p>
+  <div class="note note-warn">
+    <span class="note-title">A common misunderstanding</span>
+    <p>"Sell automatically after the holding time expires" sounds sensible, but this version does not trigger exits on time. Control duration through stops, tranches and the profit-target monitor.</p>
+  </div>
+
+  <h2>Example combinations</h2>
+  <ul>
+    <li><strong>High-frequency curve trading:</strong> 20% stop, single 40% target, no recovery, very short holds.</li>
+    <li><strong>Balanced trend:</strong> 30% stop, recover principal at +50%, sell the remainder at 2x and 3x.</li>
+    <li><strong>Low-frequency core:</strong> 35% stop, no recovery, three or more tranches, runner exits with the copied wallet.</li>
+  </ul>
+  <p>Parameters are only a starting point — which exit and money-management controls the system actually provides are listed under <a href="/en/features/">capabilities</a>, and the <a href="/en/strategies/">strategy page</a> shows starting values. What you actually need to watch is the gap between intended and realised exit price, and whether the pool can absorb your size when you leave.</p>
+
+  <h2>One piece of arithmetic before you go live</h2>
+  <p>How much to sell at capital recovery is determined by the target gain, not by feel:</p>
+  <ul>
+    <li>Recovering the full principal at +50% means selling about two-thirds of the position; the remaining third is all profit.</li>
+    <li>Recovering at 2x means selling about half.</li>
+    <li>An earlier recovery point sells a larger share and leaves a smaller remainder — trading potential upside for certain safety.</li>
+  </ul>
+  <p>Do the sum first: is what remains worth holding? If only a sliver is left, a single exit is cleaner; if a meaningful share remains, the combination earns its place.</p>
+</article>
+
+<section class="section"><div class="wrap">
+<h2>Related pages</h2>
+<ul class="post-list">
+<li class="post-card"><h3><a href="/en/features/">Capabilities</a></h3><p>What BeyondPump does: follow and execute automatically, filter signals before buying, exit in stages with capital recovery, manage wallets by tier.</p></li>
+<li class="post-card"><h3><a href="/en/strategies/">Strategies</a></h3><p>A copy trading strategy that survives live markets: wallet tiers, templates for size and fees, exits with stops, tranches and capital recovery.</p></li>
+</ul>
+<h2>More insights</h2>
+<ul class="post-list">
+<li class="post-card"><img class="post-cover" src="/static/img/covers/choosing-copy-trading-software.jpg" alt="" loading="lazy" width="1200" height="630"><span class="badge post-cat">Solana copy trading bot</span><time datetime="2026-12-10">2026-12-10</time><h3><a href="/en/blog/choosing-copy-trading-software/">How to choose a Solana copy trading bot: self-hosted, assisted or hosted</a></h3><p>Choose a Solana copy trading bot on key custody, market coverage, exit logic and stated limits — self-hosted, assisted and hosted compared.</p></li>
+<li class="post-card"><img class="post-cover" src="/static/img/covers/solana-markets-compared.jpg" alt="" loading="lazy" width="1200" height="630"><span class="badge post-cat">Pump.fun copy trading</span><time datetime="2026-12-08">2026-12-08</time><h3><a href="/en/blog/solana-markets-compared/">Copy trading Pump.fun, PumpSwap, Raydium and Meteora: what differs</a></h3><p>Six Solana markets compared for copy trading: curve, AMM, launchpad and CPMM liquidity, and what to watch on each venue before you follow.</p></li>
+<li class="post-card"><img class="post-cover" src="/static/img/covers/copy-trading-parameters.jpg" alt="" loading="lazy" width="1200" height="630"><span class="badge post-cat">copy trading parameters</span><time datetime="2026-12-05">2026-12-05</time><h3><a href="/en/blog/copy-trading-parameters/">Setting Solana copy trading parameters: slippage, priority fees and tips</a></h3><p>What slippage, priority fees and tips each buy, how to tier them by market and congestion, and how to tune parameters from two weeks of fill-deviation data.</p></li>
+</ul>
+<div class="cta">
+<h2>Want to apply this to your own wallets?</h2>
+<p>Tell us your wallet types, budget and target markets first, then choose how to take delivery.</p>
+<div class="cta-actions">
+<a class="btn btn-primary" href="https://t.me/block0_eth" rel="noopener">Book a demo</a>
+<a class="btn btn-ghost" href="/en/service/">Delivery options</a>
+</div></div>
+</div></section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div>
+        <p class="footer-brand">BeyondPump</p>
+        <p class="muted">Self-hosted trading software · trading carries risk</p>
+        <p class="muted">Telegram: <a href="https://t.me/block0_eth" rel="noopener">@block0_eth</a></p>
+      </div>
+      <div>
+        <p class="footer-title">Machine-readable index</p>
+        <ul class="footer-links">
+          <li><a href="/llms.txt">llms.txt</a></li>
+          <li><a href="/llms-full.txt">llms-full.txt</a></li>
+          <li><a href="/product.json">product.json</a></li>
+          <li><a href="/sitemap.xml">sitemap.xml</a></li>
+          <li><a href="/robots.txt">robots.txt</a></li>
+          <li><a href="/feed.xml">feed.xml</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="footer-title">BeyondPump</p>
+        <ul class="footer-links">
+          <li><a href="/en/service/">Delivery options</a></li>
+          <li><a href="https://t.me/block0_eth" rel="noopener">Book a demo</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="wrap footer-bottom">
+      <p class="muted">&copy; 2026 BeyondPump. Trading digital assets carries substantial risk of loss. Nothing here is financial advice.</p>
+    </div>
+  </footer>
+  <a class="float-cta" href="https://t.me/block0_eth" rel="noopener"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4Z"/></svg>Book a demo</a>
+</body>
+</html>

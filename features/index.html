@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>能力详解 — BeyondPump 聪明钱包跟单系统</title>
+  <meta name="description" content="BeyondPump 的能力清单：自动跟随与执行、下单前的多重过滤、分批止盈与本金抽回、多钱包分层管理、浏览器后台与全链路模拟模式，帮助你稳定复制交易纪律。">
+  <meta name="author" content="BeyondPump">
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+  <meta name="theme-color" content="#0a0f1f">
+  <link rel="canonical" href="https://beyondpump.app/features/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://beyondpump.app/features/">
+    <link rel="alternate" hreflang="en" href="https://beyondpump.app/en/features/">
+    <link rel="alternate" hreflang="x-default" href="https://beyondpump.app/features/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BeyondPump">
+  <meta property="og:title" content="能力详解 — BeyondPump 聪明钱包跟单系统">
+  <meta property="og:description" content="BeyondPump 的能力清单：自动跟随与执行、下单前的多重过滤、分批止盈与本金抽回、多钱包分层管理、浏览器后台与全链路模拟模式，帮助你稳定复制交易纪律。">
+  <meta property="og:url" content="https://beyondpump.app/features/">
+  <meta property="og:image" content="https://beyondpump.app/static/img/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="BeyondPump — Solana 聪明钱包跟单系统">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:locale:alternate" content="en_US">
+  
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="能力详解 — BeyondPump 聪明钱包跟单系统">
+  <meta name="twitter:description" content="BeyondPump 的能力清单：自动跟随与执行、下单前的多重过滤、分批止盈与本金抽回、多钱包分层管理、浏览器后台与全链路模拟模式，帮助你稳定复制交易纪律。">
+  <meta name="twitter:image" content="https://beyondpump.app/static/img/og.png">
+  <link rel="icon" href="/static/img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/static/img/icon-512.png">
+  <link rel="manifest" href="/static/manifest.webmanifest">
+  <link rel="alternate" type="application/atom+xml" title="BeyondPump blog" href="/feed.xml">
+  <link rel="stylesheet" href="/static/css/site.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://beyondpump.app/#organization",
+      "name": "BeyondPump",
+      "url": "https://beyondpump.app/",
+      "logo": "https://beyondpump.app/static/img/logo.svg",
+      "description": "Solana 聪明钱包跟单系统 / Solana smart-wallet copy trading",
+      "sameAs": [
+        "https://t.me/block0_eth"
+      ],
+      "contactPoint": {
+        "@type": "ContactPoint",
+        "contactType": "customer support",
+        "url": "https://t.me/block0_eth",
+        "availableLanguage": [
+          "zh-Hans",
+          "en"
+        ]
+      }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://beyondpump.app/#website",
+      "url": "https://beyondpump.app/",
+      "name": "BeyondPump",
+      "inLanguage": "zh-Hans",
+      "publisher": {
+        "@id": "https://beyondpump.app/#organization"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "BeyondPump — Solana 聪明钱包跟单系统",
+          "item": "https://beyondpump.app/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "能力",
+          "item": "https://beyondpump.app/features/"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://beyondpump.app/features/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "跟卖是怎么工作的？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "被跟钱包卖出时，系统按比例跟随卖出，与你自设的止盈止损独立运行。被跟钱包本身退出很快时，跟卖往往比等自己的目标价更重要。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "止盈止损可以按钱包分别设置吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "可以。每个钱包有独立的止盈、止损与最长持仓设置；重复使用的单笔金额、滑点、优先费等参数收敛为策略模板，不同风格用不同模板。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "有模拟模式吗？上线前怎么验证？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "有全链路模拟模式：所有下单路径只构造、不提交，用来验证流程。正式上线仍建议先小额实盘，验证成交、滑点与退出逻辑——模拟不能替代实盘验证。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "同一代币会被重复跟单吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "不会默认重复：同一代币对同一触发钱包只交易一次，防止一个信号被反复放大，需要时可手动放开。"
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/" aria-label="BeyondPump">
+        <svg class="brand-mark" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true" focusable="false">
+          <path d="M4 24 12 15l5 4L27 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="27" cy="8" r="3.4" fill="currentColor"/>
+        </svg>
+        <span class="brand-name">BeyondPump</span>
+      </a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+<li><a href="/">首页</a></li>
+<li><a href="/features/" class="active">能力</a></li>
+<li><a href="/markets/">支持市场</a></li>
+<li><a href="/strategies/">跟单策略</a></li>
+<li><a href="/service/">服务与交付</a></li>
+<li><a href="/security/">安全与风险</a></li>
+<li><a href="/about/">关于我们</a></li>
+<li><a href="/blog/">洞察</a></li>
+<li><a href="/faq/">FAQ</a></li>
+        </ul>
+      </nav>
+      <div class="header-actions">
+        <a class="lang-switch" href="/en/features/" hreflang="en">English</a>
+        <a class="btn btn-primary btn-sm" href="https://t.me/block0_eth" rel="noopener">预约演示</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+<section class="section">
+  <div class="wrap">
+    <h1>能力详解</h1>
+    <p class="lead">这套系统做四件事：跟踪、筛选、执行、退出。每一件都围绕同一个目标——让你的交易纪律不因为盯盘、手速和情绪而变形。</p>
+    <ul class="chips">
+      <li><span class="badge badge-ok">实盘可用</span></li>
+      <li><span class="badge">6 个市场</span></li>
+      <li><span class="badge">多钱包并行</span></li>
+      <li><span class="badge">全链路模拟</span></li>
+    </ul>
+    <figure class="flow-figure">
+      <img src="/static/img/flow-zh.svg" alt="BeyondPump 跟单流程：跟踪指定钱包、过滤信号、按策略模板执行、持仓退出、跟卖与复盘" width="1200" height="300">
+      <figcaption>从信号到退出的完整链路（示意图）</figcaption>
+    </figure>
+  </div>
+</section>
+
+
+<section class="section">
+  <div class="wrap">
+    <h2>一、自动跟随与执行</h2>
+    <div class="grid grid-2">
+      <div class="card">
+        <h3>持续跟踪链上买卖</h3>
+        <p class="muted">系统订阅 Solana 的实时交易流，识别被监控钱包的买入与卖出，不需要你盯着屏幕。</p>
+      </div>
+      <div class="card">
+        <h3>按规则自动下单</h3>
+        <p class="muted">信号命中后自动完成金额计算、滑点与费用设置并提交，不需要手动输入。</p>
+      </div>
+      <div class="card">
+        <h3>多引擎并行提交</h3>
+        <p class="muted">同一笔交易同时发往多家区块引擎，先确认者成交，减少单一通道拥堵带来的滑点。</p>
+      </div>
+      <div class="card">
+        <h3>成交后自动接管</h3>
+        <p class="muted">买入成功后立即进入退出监控：止盈、止损、分批与本金抽回按你的设置执行。</p>
+      </div>
+    </div>
+    <div class="arch" role="img" aria-label="执行链路信息架构图：从订阅交易流到成交后接管持仓共五个步骤">
+      <div class="arch-title">执行链路 <span>从链上信号到持仓接管，每一步自动完成</span></div>
+      <div class="pipe">
+        <div class="pipe-node"><span class="pipe-num">1</span><div><h4>订阅实时交易流</h4><p>持续监听 Solana 链上买卖事件，不需要盯盘</p></div><span class="pipe-tag">输入</span></div>
+        <div class="pipe-arrow">↓</div>
+        <div class="pipe-node"><span class="pipe-num">2</span><div><h4>识别目标钱包信号</h4><p>匹配监控中的地址，解析市场、代币、方向与金额</p></div></div>
+        <div class="pipe-arrow">↓</div>
+        <div class="pipe-node"><span class="pipe-num">3</span><div><h4>绑定策略模板</h4><p>按该钱包的风格套用金额、滑点、优先费、小费与过滤条件</p></div><span class="pipe-tag">模板级</span></div>
+        <div class="pipe-arrow">↓</div>
+        <div class="pipe-node"><span class="pipe-num">4</span><div><h4>多引擎并行提交</h4><p>同一订单同时发往多家区块引擎，先确认者成交</p></div><span class="pipe-tag">执行</span></div>
+        <div class="pipe-arrow">↓</div>
+        <div class="pipe-node"><span class="pipe-num">5</span><div><h4>成交后接管持仓</h4><p>进入止盈、止损、分批与本金抽回监控</p></div><span class="pipe-tag">退出级</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>二、下单前的多重过滤</h2>
+    <p class="lead">跟单的收益来自选择，亏损往往来自「什么都跟」。这些开关决定哪些信号值得出手。</p>
+    <div class="table-scroll">
+      <table class="spec">
+        <caption>过滤条件与业务含义</caption>
+        <thead>
+          <tr><th scope="col">过滤条件</th><th scope="col">解决什么问题</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">触发金额区间</th><td>只跟达到一定规模的买入，过滤掉试仓与噪音单</td></tr>
+          <tr><th scope="row">池子大小区间</th><td>避开流动性过薄或已经过热的池子</td></tr>
+          <tr><th scope="row">代币上线时长</th><td>跳过刚创建几秒的极早期代币，或反向排除过旧的标的</td></tr>
+          <tr><th scope="row">地址黑名单</th><td>永久排除已知的砸盘地址、貔貅项目方，支持批量导入</td></tr>
+          <tr><th scope="row">代币黑名单</th><td>被拉黑地址涉及的代币自动进入黑名单，不再跟单</td></tr>
+          <tr><th scope="row">防重复交易</th><td>同一代币对同一触发钱包只交易一次，避免一个信号被反复放大</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="arch" role="img" aria-label="下单前过滤管线：五个过滤条件全部通过才下单">
+      <div class="arch-title">过滤管线 <span>五个条件全部通过，才会下单</span></div>
+      <div class="pipe">
+        <div class="pipe-node"><span class="pipe-num">1</span><div><h4>触发金额区间</h4><p>只跟达到一定规模的买入，过滤试仓与噪音单</p></div></div>
+        <div class="pipe-arrow">↓</div>
+        <div class="pipe-node"><span class="pipe-num">2</span><div><h4>池子大小区间</h4><p>避开流动性过薄或已经过热的池子</p></div></div>
+        <div class="pipe-arrow">↓</div>
+        <div class="pipe-node"><span class="pipe-num">3</span><div><h4>代币上线时长</h4><p>跳过刚创建几秒的极早期代币，或反向排除过旧标的</p></div></div>
+        <div class="pipe-arrow">↓</div>
+        <div class="pipe-node"><span class="pipe-num">4</span><div><h4>地址与代币黑名单</h4><p>已知砸盘地址、貔貅项目方永不跟单，支持批量导入</p></div></div>
+        <div class="pipe-arrow">↓</div>
+        <div class="pipe-node"><span class="pipe-num">5</span><div><h4>防重复交易</h4><p>同一代币对同一触发钱包只交易一次</p></div></div>
+        <div class="pipe-arrow">↓</div>
+      </div>
+      <div class="pipe-branch">
+        <div class="pipe-end pass"><h4>全部通过 → 下单执行</h4><p>按绑定模板的金额、滑点与费用提交订单</p></div>
+        <div class="pipe-end"><h4>任一不通过 → 放弃信号</h4><p>不下单、不追涨，该信号直接跳过</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>三、退出与资金管理</h2>
+    <p class="lead">买入只完成一半。真正决定曲线形状的是退出规则，这也是手动交易最容易走形的地方。</p>
+    <div class="grid grid-3">
+      <div class="card">
+        <h3>止盈 / 止损</h3>
+        <p class="muted">每个钱包独立设置百分比，价格触发即卖出，不带犹豫。</p>
+      </div>
+      <div class="card">
+        <h3>分批止盈</h3>
+        <p class="muted">按涨幅分档卖出，越涨越卖，避免一次性卖飞或全部回吐。</p>
+      </div>
+      <div class="card">
+        <h3>本金抽回</h3>
+        <p class="muted">涨幅达到设定比例先卖出回收本金，剩余仓位用利润继续持有。</p>
+      </div>
+      <div class="card">
+        <h3>延迟卖出</h3>
+        <p class="muted">信号出现后等一段时间再执行，给行情一点发酵空间。</p>
+      </div>
+      <div class="card">
+        <h3>盈利目标与超时退出</h3>
+        <p class="muted">设定目标利润与观察窗口，超时未达标可选择部分或全部退出。</p>
+      </div>
+      <div class="card">
+        <h3>跟卖与跟庄退出</h3>
+        <p class="muted">被跟钱包卖出时按比例跟随；代币创建者出货时可以选择同步离场。</p>
+      </div>
+    </div>
+    <div class="note">
+      <span class="note-title">退出检查依赖价格事件</span>
+      <p>止盈、止损与本金抽回在有新的价格更新时判定。冷门标的可能长时间没有成交，退出条件也就不会被触发——这是所有跟单系统共同的现实约束。</p>
+    </div>
+    <div class="arch" role="img" aria-label="退出决策图：止损、分批、本金抽回与跟卖四种触发条件">
+      <div class="arch-title">退出决策 <span>四种触发条件，分别处理</span></div>
+      <div class="pipe">
+        <div class="pipe-node"><span class="pipe-num">●</span><div><h4>持仓中</h4><p>随价格更新持续判定下列退出条件</p></div><span class="pipe-tag">监控中</span></div>
+        <div class="pipe-arrow">↓</div>
+      </div>
+      <div class="arch-grid2">
+        <div class="pipe-end"><h4>止损触发</h4><p>全部卖出，单笔风险在入场时即封顶</p></div>
+        <div class="pipe-end"><h4>止盈档位到达</h4><p>卖出一档，剩余仓位继续持有</p></div>
+        <div class="pipe-end"><h4>本金抽回点到达</h4><p>卖出回收本金的比例，剩余仓位用利润持有</p></div>
+        <div class="pipe-end"><h4>跟卖信号</h4><p>被跟钱包卖出时按比例跟随卖出</p></div>
+      </div>
+      <div class="pipe-arrow">↓</div>
+      <div class="pipe-branch" style="grid-template-columns:1fr;max-width:880px">
+        <div class="pipe-end loop"><h4>剩余仓位继续监控</h4><p>未触发退出条件的部分一直循环判定，直到止盈、止损或跟卖触发</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>四、多钱包分层管理</h2>
+    <div class="grid grid-2">
+      <div class="card">
+        <h3>高频 / 低频两套逻辑</h3>
+        <p class="muted">高频钱包看短、止损紧；低频钱包看趋势、给空间。两类钱包分开配置，互不干扰。</p>
+      </div>
+      <div class="card">
+        <h3>策略模板复用</h3>
+        <p class="muted">单笔金额、滑点、优先费、小费、触发区间打包成模板，新钱包直接绑定，不用逐项重填。</p>
+      </div>
+      <div class="card">
+        <h3>风险等级标注</h3>
+        <p class="muted">给钱包打上高 / 中 / 低风险标签，方便你在同一后台里区分资金分配。</p>
+      </div>
+      <div class="card">
+        <h3>按钱包跟卖开关</h3>
+        <p class="muted">有的钱包适合跟买不跟卖，有的适合完整复制，逐个决定。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>五、浏览器管理后台</h2>
+    <div class="table-scroll">
+      <table class="spec">
+        <caption>日常操作都在一个后台完成</caption>
+        <thead>
+          <tr><th scope="col">模块</th><th scope="col">你能做什么</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">聪明钱包</th><td>添加、停用、编辑监控钱包，查看分类与风险标签</td></tr>
+          <tr><th scope="row">每钱包设置</th><td>每个钱包独立设置止盈、止损与是否跟卖</td></tr>
+          <tr><th scope="row">运行状态</th><td>查看监控与运行状态，必要时重启进程</td></tr>
+          <tr><th scope="row">访问安全</th><td>账号密码登录，登录状态有时效；建议部署在反向代理后并限制来源</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>后台一览</h2>
+    <p class="lead">上面表格里的操作，在后台里就是这一个界面：全部聪明钱包集中在一张表里管理，每个钱包独立设置止盈、止损与跟卖。浏览器操作，不需要写代码。</p>
+    <div class="dash-mock" aria-label="后台界面示意">
+      <div class="dash-bar"><span class="mock-dot dot-r"></span><span class="mock-dot dot-y"></span><span class="mock-dot dot-g"></span><span class="dash-title">BeyondPump 控制台</span><span class="mock-live">运行中</span></div>
+      <div class="dash-main">
+        <h3>聪明钱包管理</h3>
+        <table class="dash-table">
+          <thead><tr><th>钱包地址</th><th>备注</th><th>风险</th><th>参与</th><th>状态</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">7xKz…9fQp</td><td>趋势主仓</td><td>中</td><td>外盘</td><td><span class="dash-pill pill-on">监控中</span></td></tr>
+            <tr><td class="mono">3mNp…8xRw</td><td>打新高频</td><td>高</td><td>内盘</td><td><span class="dash-pill pill-on">监控中</span></td></tr>
+            <tr><td class="mono">9vAb…2kLm</td><td>低频观察</td><td>低</td><td>外盘</td><td><span class="dash-pill pill-idle">已停用</span></td></tr>
+          </tbody>
+        </table>
+        <h3>每钱包设置</h3>
+        <div class="dash-cols">
+          <div>
+            <div class="dash-field"><span class="f-name">止盈百分比</span><span class="dash-slider"><i style="width:55%"></i></span></div>
+            <div class="dash-field"><span class="f-name">止损百分比</span><span class="dash-slider warn"><i style="width:40%"></i></span></div>
+          </div>
+          <div>
+            <div class="dash-field"><span class="f-name">启用监控</span><span class="dash-switch"><span class="toggle"></span></span></div>
+            <div class="dash-field"><span class="f-name">启用跟卖</span><span class="dash-switch"><span class="toggle"></span></span></div>
+          </div>
+        </div>
+        <p class="dash-note">界面示意：钱包地址已掩码，滑杆位置为示意、不代表默认参数，私钥与资金信息不在此展示。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>六、运行保障</h2>
+    <ul class="muted">
+      <li><strong>全链路模拟模式</strong>：买入、卖出与各市场下单路径都只构造不提交，可以在不动用资金的情况下走完整流程。</li>
+      <li><strong>自动重连</strong>：交易流异常断开后自动恢复，减少长时间空转。</li>
+      <li><strong>日志可切换格式</strong>：文本或结构化日志，便于接入你自己的监控。</li>
+      <li><strong>进程守护</strong>：配合 supervisor 常驻运行，后台可一键重启。</li>
+      <li><strong>余额与持仓概览</strong>：定时刷新账户余额，方便核对资金变化。</li>
+    </ul>
+    <div class="note note-warn">
+      <span class="note-title">软件不做的部分</span>
+      <p>没有仓位上限、单日亏损上限与总敞口限制；不检查代币的增发、冻结权限与流动性锁定；也没有收益承诺。资金层面的风控请你自己设定并执行。</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="faq">
+<div class="wrap">
+<h2>能力相关常见问题</h2>
+<details class="faq-item" id="faq-1" open><summary>跟卖是怎么工作的？</summary><div class="faq-answer"><p>被跟钱包卖出时，系统按比例跟随卖出，与你自设的止盈止损独立运行。被跟钱包本身退出很快时，跟卖往往比等自己的目标价更重要。</p></div></details>
+<details class="faq-item" id="faq-2"><summary>止盈止损可以按钱包分别设置吗？</summary><div class="faq-answer"><p>可以。每个钱包有独立的止盈、止损与最长持仓设置；重复使用的单笔金额、滑点、优先费等参数收敛为策略模板，不同风格用不同模板。</p></div></details>
+<details class="faq-item" id="faq-3"><summary>有模拟模式吗？上线前怎么验证？</summary><div class="faq-answer"><p>有全链路模拟模式：所有下单路径只构造、不提交，用来验证流程。正式上线仍建议先小额实盘，验证成交、滑点与退出逻辑——模拟不能替代实盘验证。</p></div></details>
+<details class="faq-item" id="faq-4"><summary>同一代币会被重复跟单吗？</summary><div class="faq-answer"><p>不会默认重复：同一代币对同一触发钱包只交易一次，防止一个信号被反复放大，需要时可手动放开。</p></div></details>
+</div>
+</section>
+<section class="section">
+  <div class="wrap">
+    <div class="cta">
+      <h2>想看这些能力在你的策略里怎么组合？</h2>
+      <p class="muted">把你的交易风格说清楚，我们给出一套具体的参数建议。</p>
+      <div class="cta-actions">
+        <a class="btn btn-primary" href="https://t.me/block0_eth" rel="noopener">预约演示</a>
+        <a class="btn btn-ghost" href="/strategies/">跟单策略</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div>
+        <p class="footer-brand">BeyondPump</p>
+        <p class="muted">自托管交易软件 · 交易有风险</p>
+        <p class="muted">Telegram: <a href="https://t.me/block0_eth" rel="noopener">@block0_eth</a></p>
+      </div>
+      <div>
+        <p class="footer-title">机器可读索引</p>
+        <ul class="footer-links">
+          <li><a href="/llms.txt">llms.txt</a></li>
+          <li><a href="/llms-full.txt">llms-full.txt</a></li>
+          <li><a href="/product.json">product.json</a></li>
+          <li><a href="/sitemap.xml">sitemap.xml</a></li>
+          <li><a href="/robots.txt">robots.txt</a></li>
+          <li><a href="/feed.xml">feed.xml</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="footer-title">BeyondPump</p>
+        <ul class="footer-links">
+          <li><a href="/service/">服务与交付</a></li>
+          <li><a href="https://t.me/block0_eth" rel="noopener">预约演示</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="wrap footer-bottom">
+      <p class="muted">&copy; 2026 BeyondPump. Trading digital assets carries substantial risk of loss. Nothing here is financial advice.</p>
+    </div>
+  </footer>
+  <a class="float-cta" href="https://t.me/block0_eth" rel="noopener"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4Z"/></svg>预约演示</a>
+</body>
+</html>

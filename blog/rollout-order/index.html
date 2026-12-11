@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>从试跑到放大：跟单上线的正确顺序</title>
+  <meta name="description" content="跟单不该一上线就重仓。这篇给出五个阶段的上线顺序：单钱包小额、验证成交、分层、扩钱包、放大金额，以及每个阶段的检查清单。">
+  <meta name="author" content="BeyondPump">
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+  <meta name="theme-color" content="#0a0f1f">
+  <link rel="canonical" href="https://beyondpump.app/blog/rollout-order/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://beyondpump.app/blog/rollout-order/">
+    <link rel="alternate" hreflang="en" href="https://beyondpump.app/en/blog/rollout-order/">
+    <link rel="alternate" hreflang="x-default" href="https://beyondpump.app/blog/rollout-order/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="BeyondPump">
+  <meta property="og:title" content="从试跑到放大：跟单上线的正确顺序">
+  <meta property="og:description" content="跟单不该一上线就重仓。这篇给出五个阶段的上线顺序：单钱包小额、验证成交、分层、扩钱包、放大金额，以及每个阶段的检查清单。">
+  <meta property="og:url" content="https://beyondpump.app/blog/rollout-order/">
+  <meta property="og:image" content="https://beyondpump.app/static/img/covers/rollout-order.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="BeyondPump — Solana 聪明钱包跟单系统">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="article:published_time" content="2026-11-26">
+<meta property="article:modified_time" content="2026-12-11">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="从试跑到放大：跟单上线的正确顺序">
+  <meta name="twitter:description" content="跟单不该一上线就重仓。这篇给出五个阶段的上线顺序：单钱包小额、验证成交、分层、扩钱包、放大金额，以及每个阶段的检查清单。">
+  <meta name="twitter:image" content="https://beyondpump.app/static/img/covers/rollout-order.jpg">
+  <link rel="icon" href="/static/img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/static/img/icon-512.png">
+  <link rel="manifest" href="/static/manifest.webmanifest">
+  <link rel="alternate" type="application/atom+xml" title="BeyondPump blog" href="/feed.xml">
+  <link rel="stylesheet" href="/static/css/site.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://beyondpump.app/#organization",
+      "name": "BeyondPump",
+      "url": "https://beyondpump.app/",
+      "logo": "https://beyondpump.app/static/img/logo.svg",
+      "description": "Solana 聪明钱包跟单系统 / Solana smart-wallet copy trading",
+      "sameAs": [
+        "https://t.me/block0_eth"
+      ],
+      "contactPoint": {
+        "@type": "ContactPoint",
+        "contactType": "customer support",
+        "url": "https://t.me/block0_eth",
+        "availableLanguage": [
+          "zh-Hans",
+          "en"
+        ]
+      }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://beyondpump.app/#website",
+      "url": "https://beyondpump.app/",
+      "name": "BeyondPump",
+      "inLanguage": "zh-Hans",
+      "publisher": {
+        "@id": "https://beyondpump.app/#organization"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "BeyondPump — Solana 聪明钱包跟单系统",
+          "item": "https://beyondpump.app/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "洞察",
+          "item": "https://beyondpump.app/blog/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "从试跑到放大",
+          "item": "https://beyondpump.app/blog/rollout-order/"
+        }
+      ]
+    },
+    {
+      "@type": "BlogPosting",
+      "@id": "https://beyondpump.app/blog/rollout-order/#article",
+      "headline": "从试跑到放大：跟单上线的正确顺序",
+      "description": "跟单不该一上线就重仓。这篇给出五个阶段的上线顺序：单钱包小额、验证成交、分层、扩钱包、放大金额，以及每个阶段的检查清单。",
+      "datePublished": "2026-11-26",
+      "dateModified": "2026-12-11",
+      "inLanguage": "zh-Hans",
+      "author": {
+        "@id": "https://beyondpump.app/#organization"
+      },
+      "publisher": {
+        "@id": "https://beyondpump.app/#organization"
+      },
+      "mainEntityOfPage": "https://beyondpump.app/blog/rollout-order/",
+      "image": "https://beyondpump.app/static/img/og.png",
+      "articleSection": "Solana copy trading insights",
+      "keywords": [
+        "跟单上线",
+        "跟单试跑",
+        "实盘验证",
+        "仓位放大",
+        "跟单部署"
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/" aria-label="BeyondPump">
+        <svg class="brand-mark" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true" focusable="false">
+          <path d="M4 24 12 15l5 4L27 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="27" cy="8" r="3.4" fill="currentColor"/>
+        </svg>
+        <span class="brand-name">BeyondPump</span>
+      </a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+<li><a href="/">首页</a></li>
+<li><a href="/features/">能力</a></li>
+<li><a href="/markets/">支持市场</a></li>
+<li><a href="/strategies/">跟单策略</a></li>
+<li><a href="/service/">服务与交付</a></li>
+<li><a href="/security/">安全与风险</a></li>
+<li><a href="/about/">关于我们</a></li>
+<li><a href="/blog/">洞察</a></li>
+<li><a href="/faq/">FAQ</a></li>
+        </ul>
+      </nav>
+      <div class="header-actions">
+        <a class="lang-switch" href="/en/blog/rollout-order/" hreflang="en">English</a>
+        <a class="btn btn-primary btn-sm" href="https://t.me/block0_eth" rel="noopener">预约演示</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+<article class="post-body">
+  <h1>从试跑到放大：跟单上线的正确顺序</h1>
+  <p class="post-meta"><time datetime="2026-11-26">2026-11-26</time> · BeyondPump</p>
+<img class="post-hero-cover" src="/static/img/covers/rollout-order.jpg" alt="从试跑到放大：跟单上线的正确顺序" loading="lazy" width="1200" height="630">
+<div class="note post-summary"><span class="note-title">一句话总结</span><p>跟单不该一上线就重仓。这篇给出五个阶段的上线顺序：单钱包小额、验证成交、分层、扩钱包、放大金额，以及每个阶段的检查清单。</p></div>
+
+  <p>大多数跟单账户不是被一次行情打穿的，而是在还没验证执行效果时就把仓位放到了最大。放大金额应该是最后一步，不是第一步。</p>
+
+  <h2>五个阶段</h2>
+  <div class="table-scroll">
+    <table class="spec">
+      <caption>上线顺序与每阶段的判断标准</caption>
+      <thead>
+        <tr><th scope="col">阶段</th><th scope="col">做什么</th><th scope="col">通过标准</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">1 单钱包小额</th><td>只跟一个你最熟悉的地址，单笔最小</td><td>能稳定成交，后台能看到完整记录</td></tr>
+        <tr><th scope="row">2 验证执行</th><td>对比信号价与实际成交价，观察退出是否符合设置</td><td>偏差在你可接受范围，退出按时触发</td></tr>
+        <tr><th scope="row">3 分层</th><td>按风格拆成高频与低频，分别给参数</td><td>两类钱包互不干扰，参数各自生效</td></tr>
+        <tr><th scope="row">4 扩钱包</th><td>逐步加入新地址，保持单笔金额不变</td><td>总敞口可控，没有意外集中</td></tr>
+        <tr><th scope="row">5 放大金额</th><td>提高单笔，直到流动性开始影响成交</td><td>成交价偏差仍可接受</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>阶段一：先证明它能跑</h2>
+  <p>第一个目标不是赚钱，而是确认链路通：信号能被识别、订单能发出去、成交后能被接管、退出条件能触发。这一阶段亏一点很正常，把它当成测试成本。</p>
+
+  <h2>阶段二：量出偏差</h2>
+  <p>把每笔的信号价与成交价记下来，算平均偏差。这个数字决定了你后续能承受多大的仓位——偏差越大，越要降低单笔金额，或者换<a href="/markets/">流动性更好的标的</a>。</p>
+
+  <h2>阶段三：分层，而不是堆参数</h2>
+  <p>很多人把所有钱包塞进一套参数，然后不断微调。正确做法是先<a href="/strategies/">分组分层</a>：短线一组、趋势一组，各自一套模板。分组之后，调参才有意义。</p>
+
+  <h2>阶段四：加钱包要看总敞口</h2>
+  <p>钱包越多，同时持仓越可能重叠。加钱包前先问：如果这些钱包同时买入，我的总敞口是多少？会不会超过能承受的回撤？</p>
+
+  <h2>阶段五：放大到流动性开始抗议</h2>
+  <p>单笔金额的上限不是你的资金，而是池子。当成交价开始明显偏离、或者卖出时需要多档才能走完，就说明仓位已经过大。</p>
+  <div class="note note-warn">
+    <span class="note-title">不要跳过的两件事</span>
+    <p>一是模拟模式：所有下单路径都可以只构造不提交，用来验证流程而不动资金。二是止损：任何阶段都要先设好，再谈放大。</p>
+  </div>
+
+  <h2>每周复盘三个问题</h2>
+  <ol>
+    <li>被跟钱包的表现有没有变化？</li>
+    <li>成交偏差是否扩大？</li>
+    <li>当前仓位下，最坏的一天会亏多少？</li>
+  </ol>
+  <p>能把这三个问题答清楚，再谈加仓。答不清楚，就维持现状先观察。</p>
+
+  <h2>每一步留一个可核对的记录</h2>
+  <ul>
+    <li>偏差表：信号价、成交价、退出价逐笔记录，每周算一次平均偏差。</li>
+    <li>钱包清单：每个地址记加入日期、风格分组和淘汰日期，风格漂移一眼可见。</li>
+    <li>总敞口上限：先写一个数字——所有钱包同时买入最坏亏多少，超过就不再加钱包。</li>
+  </ul>
+  <p>记录不需要复杂，关键是每一步都有数字可查。没有记录的放大，只是凭感觉加仓。</p>
+</article>
+
+<section class="section"><div class="wrap">
+<h2>相关页面</h2>
+<ul class="post-list">
+<li class="post-card"><h3><a href="/service/">服务与交付</a></h3><p>BeyondPump 的三种交付方式：提供安装包自行部署、我们远程代部署并交付可用系统、按你的风格做策略调优；以及上线流程、日常运维与支持方式。</p></li>
+<li class="post-card"><h3><a href="/strategies/">跟单策略</a></h3><p>怎样设置一套可执行的跟单策略：钱包分高频与低频、策略模板控制仓位与费用、止盈止损与本金抽回控制退出，并给出保守、均衡、激进三档示例参数。</p></li>
+</ul>
+<h2>更多交易洞察</h2>
+<ul class="post-list">
+<li class="post-card"><img class="post-cover" src="/static/img/covers/choosing-copy-trading-software.jpg" alt="" loading="lazy" width="1200" height="630"><span class="badge post-cat">Solana 跟单机器人</span><time datetime="2026-12-10">2026-12-10</time><h3><a href="/blog/choosing-copy-trading-software/">Solana 跟单机器人怎么选：自托管、代部署与托管服务的区别</a></h3><p>选跟单系统先看四件事：私钥归属、支持市场与退出逻辑、风控边界、售后支持。对比自托管、代部署与全托管服务各自适合谁。</p></li>
+<li class="post-card"><img class="post-cover" src="/static/img/covers/solana-markets-compared.jpg" alt="" loading="lazy" width="1200" height="630"><span class="badge post-cat">Pump.fun 跟单</span><time datetime="2026-12-08">2026-12-08</time><h3><a href="/blog/solana-markets-compared/">Pump.fun、PumpSwap、Raydium、Meteora 跟单有什么不同</a></h3><p>六个 Solana 市场的交易机制不同，跟单难度也不同。这篇对比内盘、AMM、Launchpad 与曲线市场的流动性特点，以及各自的跟买跟卖注意事项。</p></li>
+<li class="post-card"><img class="post-cover" src="/static/img/covers/copy-trading-parameters.jpg" alt="" loading="lazy" width="1200" height="630"><span class="badge post-cat">跟单参数设置</span><time datetime="2026-12-05">2026-12-05</time><h3><a href="/blog/copy-trading-parameters/">Solana 跟单参数怎么设：滑点、优先费与小费</a></h3><p>跟单参数决定成交质量。讲清滑点、优先费与小费各自影响什么、内盘与外盘怎么分档设置，以及用两周成交偏差反推参数的方法。</p></li>
+</ul>
+<div class="cta">
+<h2>想把这些用在你自己的钱包上？</h2>
+<p>先聊聊你的钱包类型、预算和目标市场，再决定交付方式。</p>
+<div class="cta-actions">
+<a class="btn btn-primary" href="https://t.me/block0_eth" rel="noopener">预约演示</a>
+<a class="btn btn-ghost" href="/service/">服务与交付</a>
+</div></div>
+</div></section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div>
+        <p class="footer-brand">BeyondPump</p>
+        <p class="muted">自托管交易软件 · 交易有风险</p>
+        <p class="muted">Telegram: <a href="https://t.me/block0_eth" rel="noopener">@block0_eth</a></p>
+      </div>
+      <div>
+        <p class="footer-title">机器可读索引</p>
+        <ul class="footer-links">
+          <li><a href="/llms.txt">llms.txt</a></li>
+          <li><a href="/llms-full.txt">llms-full.txt</a></li>
+          <li><a href="/product.json">product.json</a></li>
+          <li><a href="/sitemap.xml">sitemap.xml</a></li>
+          <li><a href="/robots.txt">robots.txt</a></li>
+          <li><a href="/feed.xml">feed.xml</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="footer-title">BeyondPump</p>
+        <ul class="footer-links">
+          <li><a href="/service/">服务与交付</a></li>
+          <li><a href="https://t.me/block0_eth" rel="noopener">预约演示</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="wrap footer-bottom">
+      <p class="muted">&copy; 2026 BeyondPump. Trading digital assets carries substantial risk of loss. Nothing here is financial advice.</p>
+    </div>
+  </footer>
+  <a class="float-cta" href="https://t.me/block0_eth" rel="noopener"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4Z"/></svg>预约演示</a>
+</body>
+</html>

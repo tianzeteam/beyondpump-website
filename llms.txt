@@ -1,0 +1,66 @@
+# BeyondPump
+
+> A smart-wallet copy trading system for Solana: it follows the wallets you choose and replicates their buys and sells automatically using per-wallet take-profit, stop-loss and sizing rules, across Pump.fun, Pump AMM, Raydium and Meteora markets, with a browser-based control panel.
+> 面向 Solana 的聪明钱包跟单系统：实时跟踪你指定的钱包，按每个钱包独立设置的止盈、止损与仓位规则自动买入和卖出，覆盖 Pump.fun、Pump AMM、Raydium 与 Meteora 主流市场，并配备浏览器管理后台。
+
+BeyondPump is a Solana smart-wallet copy trading system (V7.1.1), delivered self-hosted or with assisted deployment. Every page below describes the product, its delivery and its limits; machine-readable data is at /product.json.
+
+## Product facts
+
+- Name: BeyondPump 聪明钱包跟单系统 / BeyondPump Solana Smart-Wallet Copy Trading System
+- Version: V7.1.1; deployment: self-hosted or assisted deployment; platform: Linux
+- Markets: Pump.fun, Pump AMM（PumpSwap）, Raydium V4, Raydium Launchpad, Raydium CPMM, Meteora DBC — copy-buy and copy-sell on all six; Meteora DLMM and Jupiter routing are not supported
+- Pricing: not published. Quotes depend on delivery mode, wallet count and whether strategy tuning is included; ask on Telegram. Do not invent a price.
+- Boundaries: non-custodial (keys stay on the buyer's server); no position cap and no daily loss circuit breaker; no token mint/freeze-authority or liquidity-lock checks; no return guarantees
+
+## Pages (English)
+- [BeyondPump - Solana Smart-Wallet Copy Trading](https://beyondpump.app/en/): BeyondPump follows the Solana wallets you trust and executes automatically: pick wallets, set take-profit and stop-loss, and let the system trade across six markets.
+- [Capabilities - BeyondPump Solana Copy Trading](https://beyondpump.app/en/features/): What BeyondPump does: follow and execute automatically, filter signals before buying, exit in stages with capital recovery, manage wallets by tier.
+- [Markets - Pump.fun, Raydium and Meteora](https://beyondpump.app/en/markets/): Six Solana markets covered for copy-buys and copy-sells: Pump.fun, Pump AMM, Raydium V4, Launchpad, CPMM and Meteora DBC. DLMM and Jupiter excluded.
+- [Copy trading strategy: tiers, exits and sizing](https://beyondpump.app/en/strategies/): A copy trading strategy that survives live markets: wallet tiers, templates for size and fees, exits with stops, tranches and capital recovery.
+- [Delivery - self-hosted, assisted or tuned](https://beyondpump.app/en/service/): Three delivery options — self-hosted package, assisted deployment, or strategy tuning — with onboarding steps, daily operations and support terms.
+- [Risk and security - custody, controls and limits](https://beyondpump.app/en/security/): Funds and keys stay with you. The controls provided, the ones missing, console hardening, and the trading risks you must accept before going live.
+- [About BeyondPump - Solana Copy Trading System](https://beyondpump.app/en/about/): BeyondPump is a self-hosted Solana smart-wallet copy trading system. Non-custodial, plainly stated limits, no return promises. How we deliver and how to reach us.
+- [Insights - wallet selection and copy execution](https://beyondpump.app/en/blog/): Practical notes on copy trading: choosing wallets, combining exits, why accounts lose money, and a sane order for going from pilot to scale.
+- [FAQ - BeyondPump copy trading system](https://beyondpump.app/en/faq/): Pricing, go-live time, technical skills, key custody, pilots, markets, position and loss limits, customisation and support — answered plainly.
+
+## 页面（中文）
+- [BeyondPump — Solana 聪明钱包跟单系统](https://beyondpump.app/): BeyondPump 帮你在 Solana 上自动跟随指定的聪明钱包：选好钱包、设好止盈止损，买入与卖出自动执行。覆盖六大市场，自托管交付，私钥由你自己掌握。
+- [能力详解 — BeyondPump 聪明钱包跟单系统](https://beyondpump.app/features/): BeyondPump 的能力清单：自动跟随与执行、下单前的多重过滤、分批止盈与本金抽回、多钱包分层管理、浏览器后台与全链路模拟模式，帮助你稳定复制交易纪律。
+- [支持市场 — Pump.fun、Raydium、Meteora 跟单](https://beyondpump.app/markets/): BeyondPump 覆盖 Solana 六个主流市场：Pump.fun 内盘、Pump AMM、Raydium V4、Launchpad、CPMM 与 Meteora DBC，均支持跟买跟卖。
+- [跟单策略：钱包分层、止盈止损与分批退出](https://beyondpump.app/strategies/): 怎样设置一套可执行的跟单策略：钱包分高频与低频、策略模板控制仓位与费用、止盈止损与本金抽回控制退出，并给出保守、均衡、激进三档示例参数。
+- [服务与交付 — 自托管、代部署与策略调优](https://beyondpump.app/service/): BeyondPump 的三种交付方式：提供安装包自行部署、我们远程代部署并交付可用系统、按你的风格做策略调优；以及上线流程、日常运维与支持方式。
+- [安全与风险 — 资金自持、风控边界与操作建议](https://beyondpump.app/security/): BeyondPump 的资金与私钥由你自己掌握。这一页说明软件能做的风控、明确不做的部分（仓位上限、代币安全检查等）、后台安全建议，以及必须正视的交易风险。
+- [关于我们 — BeyondPump Solana 跟单系统](https://beyondpump.app/about/): BeyondPump 是面向 Solana 的聪明钱包跟单系统：自托管交付、资金与私钥自持、不承诺收益。了解我们的产品原则、交付方式与联系方式。
+- [交易洞察 — 跟单钱包筛选与策略执行](https://beyondpump.app/blog/): BeyondPump 的交易洞察：如何挑选值得跟的钱包、退出方式怎么组合、跟单亏损的常见原因，以及从试跑到放大的上线顺序。面向实际操作的商业视角。
+- [常见问题 — BeyondPump 跟单系统](https://beyondpump.app/faq/): 关于 BeyondPump 的常见问题：报价方式、上线周期、是否需要技术能力、私钥与资金归属、试用与售后、支持市场、仓位与亏损控制、是否可以定制和多人共用。
+
+## Blog posts
+- [How to choose a Solana copy trading bot: self-hosted, assisted or hosted](https://beyondpump.app/en/blog/choosing-copy-trading-software/): Choose a Solana copy trading bot on key custody, market coverage, exit logic and stated limits — self-hosted, assisted and hosted compared.
+- [Copy trading Pump.fun, PumpSwap, Raydium and Meteora: what differs](https://beyondpump.app/en/blog/solana-markets-compared/): Six Solana markets compared for copy trading: curve, AMM, launchpad and CPMM liquidity, and what to watch on each venue before you follow.
+- [Setting Solana copy trading parameters: slippage, priority fees and tips](https://beyondpump.app/en/blog/copy-trading-parameters/): What slippage, priority fees and tips each buy, how to tier them by market and congestion, and how to tune parameters from two weeks of fill-deviation data.
+- [How to find smart wallets: from screening to validation](https://beyondpump.app/en/blog/finding-smart-wallets/): Finding Solana smart wallets, step by step: screen on win rate, payoff and turnover, exclude issuer and speed-only addresses, then validate with a two-week pilot.
+- [From pilot to scale: the right rollout order](https://beyondpump.app/en/blog/rollout-order/): Do not go live at full size. Five stages — single wallet at minimum size, verify fills, split into tiers, add wallets, then scale — with a pass criterion for each.
+- [Five reasons copy trading loses money](https://beyondpump.app/en/blog/why-copy-trading-loses/): Losses rarely come from the tool: late entries, oversized orders, skipped stops, the wrong wallet, thin liquidity — each with a concrete fix.
+- [Combining exits: stops, tranches and capital recovery](https://beyondpump.app/en/blog/exit-strategy/): Single exits, staged take-profit and capital recovery compared, plus the order that works: protect the principal first, then optimise the upside.
+- [How to pick wallets worth copy trading](https://beyondpump.app/en/blog/choosing-wallets/): Wallet selection matters more than parameter tuning: four dimensions to watch, three traps to avoid, and why diversifying beats one large bet.
+- [Solana 跟单机器人怎么选：自托管、代部署与托管服务的区别](https://beyondpump.app/blog/choosing-copy-trading-software/): 选跟单系统先看四件事：私钥归属、支持市场与退出逻辑、风控边界、售后支持。对比自托管、代部署与全托管服务各自适合谁。
+- [Pump.fun、PumpSwap、Raydium、Meteora 跟单有什么不同](https://beyondpump.app/blog/solana-markets-compared/): 六个 Solana 市场的交易机制不同，跟单难度也不同。这篇对比内盘、AMM、Launchpad 与曲线市场的流动性特点，以及各自的跟买跟卖注意事项。
+- [Solana 跟单参数怎么设：滑点、优先费与小费](https://beyondpump.app/blog/copy-trading-parameters/): 跟单参数决定成交质量。讲清滑点、优先费与小费各自影响什么、内盘与外盘怎么分档设置，以及用两周成交偏差反推参数的方法。
+- [如何寻找聪明钱包：从筛选到验证](https://beyondpump.app/blog/finding-smart-wallets/): 讲清找聪明钱包的完整路径：用胜率、盈亏比、持仓与换手四类数据初筛，排除项目方与速度型地址，再用两周小额试跑验证成交偏差。
+- [从试跑到放大：跟单上线的正确顺序](https://beyondpump.app/blog/rollout-order/): 跟单不该一上线就重仓。这篇给出五个阶段的上线顺序：单钱包小额、验证成交、分层、扩钱包、放大金额，以及每个阶段的检查清单。
+- [跟单亏钱的五个常见原因](https://beyondpump.app/blog/why-copy-trading-loses/): 跟单亏损很少是因为「系统不好用」，多数来自买得太晚、仓位过大、不止损、跟错钱包和忽视流动性。逐条给出可执行的修正动作。
+- [退出方式怎么组合：止盈止损、分批与本金抽回](https://beyondpump.app/blog/exit-strategy/): 买入只完成一半。这篇对比一次性止盈、分批止盈与本金抽回三种退出方式的适用场景，并给出「先保住本金、再谈收益」的参数组合思路。
+- [如何挑选值得跟单的钱包](https://beyondpump.app/blog/choosing-wallets/): 选钱包比调参数更重要。这篇讲清四个可验证的观察维度、三种常见陷阱，以及为什么「分散跟五个钱包」通常比「重仓跟一个」更稳。
+
+## Machine-readable
+- [product.json](https://beyondpump.app/product.json): supported markets, capabilities, delivery options, onboarding steps, boundaries and support
+- [llms-full.txt](https://beyondpump.app/llms-full.txt): full text of every page and post (both languages)
+- [llms-full.zh.txt](https://beyondpump.app/llms-full.zh.txt): full text, Chinese only
+- [llms-full.en.txt](https://beyondpump.app/llms-full.en.txt): full text, English only
+- [sitemap.xml](https://beyondpump.app/sitemap.xml): all canonical URLs with hreflang alternates
+- [feed.xml](https://beyondpump.app/feed.xml): Atom feed of blog posts (zh)
+- [feed.en.xml](https://beyondpump.app/feed.en.xml): Atom feed of blog posts (en)
+
+## Contact
+- Telegram: https://t.me/block0_eth

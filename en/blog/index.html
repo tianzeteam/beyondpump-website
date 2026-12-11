@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Insights - wallet selection and copy execution</title>
+  <meta name="description" content="Practical notes on copy trading: choosing wallets, combining exits, why accounts lose money, and a sane order for going from pilot to scale.">
+  <meta name="author" content="BeyondPump">
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+  <meta name="theme-color" content="#0a0f1f">
+  <link rel="canonical" href="https://beyondpump.app/en/blog/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://beyondpump.app/blog/">
+    <link rel="alternate" hreflang="en" href="https://beyondpump.app/en/blog/">
+    <link rel="alternate" hreflang="x-default" href="https://beyondpump.app/blog/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BeyondPump">
+  <meta property="og:title" content="Insights - wallet selection and copy execution">
+  <meta property="og:description" content="Practical notes on copy trading: choosing wallets, combining exits, why accounts lose money, and a sane order for going from pilot to scale.">
+  <meta property="og:url" content="https://beyondpump.app/en/blog/">
+  <meta property="og:image" content="https://beyondpump.app/static/img/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="BeyondPump — Solana smart-wallet copy trading">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="zh_CN">
+  
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Insights - wallet selection and copy execution">
+  <meta name="twitter:description" content="Practical notes on copy trading: choosing wallets, combining exits, why accounts lose money, and a sane order for going from pilot to scale.">
+  <meta name="twitter:image" content="https://beyondpump.app/static/img/og.png">
+  <link rel="icon" href="/static/img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/static/img/icon-512.png">
+  <link rel="manifest" href="/static/manifest.webmanifest">
+  <link rel="alternate" type="application/atom+xml" title="BeyondPump blog" href="/feed.xml">
+  <link rel="stylesheet" href="/static/css/site.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://beyondpump.app/#organization",
+      "name": "BeyondPump",
+      "url": "https://beyondpump.app/",
+      "logo": "https://beyondpump.app/static/img/logo.svg",
+      "description": "Solana 聪明钱包跟单系统 / Solana smart-wallet copy trading",
+      "sameAs": [
+        "https://t.me/block0_eth"
+      ],
+      "contactPoint": {
+        "@type": "ContactPoint",
+        "contactType": "customer support",
+        "url": "https://t.me/block0_eth",
+        "availableLanguage": [
+          "zh-Hans",
+          "en"
+        ]
+      }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://beyondpump.app/#website",
+      "url": "https://beyondpump.app/",
+      "name": "BeyondPump",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://beyondpump.app/#organization"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "BeyondPump - Solana Smart-Wallet Copy Trading",
+          "item": "https://beyondpump.app/en/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Insights",
+          "item": "https://beyondpump.app/en/blog/"
+        }
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/en/" aria-label="BeyondPump">
+        <svg class="brand-mark" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true" focusable="false">
+          <path d="M4 24 12 15l5 4L27 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="27" cy="8" r="3.4" fill="currentColor"/>
+        </svg>
+        <span class="brand-name">BeyondPump</span>
+      </a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+<li><a href="/en/">Home</a></li>
+<li><a href="/en/features/">Capabilities</a></li>
+<li><a href="/en/markets/">Markets</a></li>
+<li><a href="/en/strategies/">Strategies</a></li>
+<li><a href="/en/service/">Delivery</a></li>
+<li><a href="/en/security/">Risk</a></li>
+<li><a href="/en/about/">About</a></li>
+<li><a href="/en/blog/" class="active">Insights</a></li>
+<li><a href="/en/faq/">FAQ</a></li>
+        </ul>
+      </nav>
+      <div class="header-actions">
+        <a class="lang-switch" href="/blog/" hreflang="zh-Hans">中文</a>
+        <a class="btn btn-primary btn-sm" href="https://t.me/block0_eth" rel="noopener">Book a demo</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+<section class="section">
+  <div class="wrap">
+    <h1>Insights</h1>
+    <p class="lead">Not terminology — decisions: who to follow, how much, when to leave, when to stop. Each piece comes from problems that repeat in live deployments.</p>
+    <ul class="post-list">
+<li class="post-card"><img class="post-cover" src="/static/img/covers/choosing-copy-trading-software.jpg" alt="" loading="lazy" width="1200" height="630"><span class="badge post-cat">Solana copy trading bot</span><time datetime="2026-12-10">2026-12-10</time><h3><a href="/en/blog/choosing-copy-trading-software/">How to choose a Solana copy trading bot: self-hosted, assisted or hosted</a></h3><p>Choose a Solana copy trading bot on key custody, market coverage, exit logic and stated limits — self-hosted, assisted and hosted compared.</p></li>
+<li class="post-card"><img class="post-cover" src="/static/img/covers/solana-markets-compared.jpg" alt="" loading="lazy" width="1200" height="630"><span class="badge post-cat">Pump.fun copy trading</span><time datetime="2026-12-08">2026-12-08</time><h3><a href="/en/blog/solana-markets-compared/">Copy trading Pump.fun, PumpSwap, Raydium and Meteora: what differs</a></h3><p>Six Solana markets compared for copy trading: curve, AMM, launchpad and CPMM liquidity, and what to watch on each venue before you follow.</p></li>
+<li class="post-card"><img class="post-cover" src="/static/img/covers/copy-trading-parameters.jpg" alt="" loading="lazy" width="1200" height="630"><span class="badge post-cat">copy trading parameters</span><time datetime="2026-12-05">2026-12-05</time><h3><a href="/en/blog/copy-trading-parameters/">Setting Solana copy trading parameters: slippage, priority fees and tips</a></h3><p>What slippage, priority fees and tips each buy, how to tier them by market and congestion, and how to tune parameters from two weeks of fill-deviation data.</p></li>
+<li class="post-card"><img class="post-cover" src="/static/img/covers/finding-smart-wallets.jpg" alt="" loading="lazy" width="1200" height="630"><span class="badge post-cat">finding smart wallets</span><time datetime="2026-12-03">2026-12-03</time><h3><a href="/en/blog/finding-smart-wallets/">How to find smart wallets: from screening to validation</a></h3><p>Finding Solana smart wallets, step by step: screen on win rate, payoff and turnover, exclude issuer and speed-only addresses, then validate with a two-week pilot.</p></li>
+<li class="post-card"><img class="post-cover" src="/static/img/covers/rollout-order.jpg" alt="" loading="lazy" width="1200" height="630"><span class="badge post-cat">copy trading rollout</span><time datetime="2026-11-26">2026-11-26</time><h3><a href="/en/blog/rollout-order/">From pilot to scale: the right rollout order</a></h3><p>Do not go live at full size. Five stages — single wallet at minimum size, verify fills, split into tiers, add wallets, then scale — with a pass criterion for each.</p></li>
+<li class="post-card"><img class="post-cover" src="/static/img/covers/why-copy-trading-loses.jpg" alt="" loading="lazy" width="1200" height="630"><span class="badge post-cat">copy trading losses</span><time datetime="2026-11-19">2026-11-19</time><h3><a href="/en/blog/why-copy-trading-loses/">Five reasons copy trading loses money</a></h3><p>Losses rarely come from the tool: late entries, oversized orders, skipped stops, the wrong wallet, thin liquidity — each with a concrete fix.</p></li>
+<li class="post-card"><img class="post-cover" src="/static/img/covers/exit-strategy.jpg" alt="" loading="lazy" width="1200" height="630"><span class="badge post-cat">take profit</span><time datetime="2026-11-12">2026-11-12</time><h3><a href="/en/blog/exit-strategy/">Combining exits: stops, tranches and capital recovery</a></h3><p>Single exits, staged take-profit and capital recovery compared, plus the order that works: protect the principal first, then optimise the upside.</p></li>
+<li class="post-card"><img class="post-cover" src="/static/img/covers/choosing-wallets.jpg" alt="" loading="lazy" width="1200" height="630"><span class="badge post-cat">smart wallets</span><time datetime="2026-11-05">2026-11-05</time><h3><a href="/en/blog/choosing-wallets/">How to pick wallets worth copy trading</a></h3><p>Wallet selection matters more than parameter tuning: four dimensions to watch, three traps to avoid, and why diversifying beats one large bet.</p></li>
+</ul>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="cta">
+      <h2>Want to apply this to your own wallets?</h2>
+      <p class="muted">Send the wallet list and capital size and we will return a concrete configuration.</p>
+      <div class="cta-actions">
+        <a class="btn btn-primary" href="https://t.me/block0_eth" rel="noopener">Book a demo</a>
+        <a class="btn btn-ghost" href="/en/strategies/">Strategies</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div>
+        <p class="footer-brand">BeyondPump</p>
+        <p class="muted">Self-hosted trading software · trading carries risk</p>
+        <p class="muted">Telegram: <a href="https://t.me/block0_eth" rel="noopener">@block0_eth</a></p>
+      </div>
+      <div>
+        <p class="footer-title">Machine-readable index</p>
+        <ul class="footer-links">
+          <li><a href="/llms.txt">llms.txt</a></li>
+          <li><a href="/llms-full.txt">llms-full.txt</a></li>
+          <li><a href="/product.json">product.json</a></li>
+          <li><a href="/sitemap.xml">sitemap.xml</a></li>
+          <li><a href="/robots.txt">robots.txt</a></li>
+          <li><a href="/feed.xml">feed.xml</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="footer-title">BeyondPump</p>
+        <ul class="footer-links">
+          <li><a href="/en/service/">Delivery options</a></li>
+          <li><a href="https://t.me/block0_eth" rel="noopener">Book a demo</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="wrap footer-bottom">
+      <p class="muted">&copy; 2026 BeyondPump. Trading digital assets carries substantial risk of loss. Nothing here is financial advice.</p>
+    </div>
+  </footer>
+  <a class="float-cta" href="https://t.me/block0_eth" rel="noopener"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4Z"/></svg>Book a demo</a>
+</body>
+</html>

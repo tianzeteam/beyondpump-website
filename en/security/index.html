@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Risk and security - custody, controls and limits</title>
+  <meta name="description" content="Funds and keys stay with you. The controls provided, the ones missing, console hardening, and the trading risks you must accept before going live.">
+  <meta name="author" content="BeyondPump">
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+  <meta name="theme-color" content="#0a0f1f">
+  <link rel="canonical" href="https://beyondpump.app/en/security/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://beyondpump.app/security/">
+    <link rel="alternate" hreflang="en" href="https://beyondpump.app/en/security/">
+    <link rel="alternate" hreflang="x-default" href="https://beyondpump.app/security/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BeyondPump">
+  <meta property="og:title" content="Risk and security - custody, controls and limits">
+  <meta property="og:description" content="Funds and keys stay with you. The controls provided, the ones missing, console hardening, and the trading risks you must accept before going live.">
+  <meta property="og:url" content="https://beyondpump.app/en/security/">
+  <meta property="og:image" content="https://beyondpump.app/static/img/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="BeyondPump — Solana smart-wallet copy trading">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="zh_CN">
+  
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Risk and security - custody, controls and limits">
+  <meta name="twitter:description" content="Funds and keys stay with you. The controls provided, the ones missing, console hardening, and the trading risks you must accept before going live.">
+  <meta name="twitter:image" content="https://beyondpump.app/static/img/og.png">
+  <link rel="icon" href="/static/img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/static/img/icon-512.png">
+  <link rel="manifest" href="/static/manifest.webmanifest">
+  <link rel="alternate" type="application/atom+xml" title="BeyondPump blog" href="/feed.xml">
+  <link rel="stylesheet" href="/static/css/site.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://beyondpump.app/#organization",
+      "name": "BeyondPump",
+      "url": "https://beyondpump.app/",
+      "logo": "https://beyondpump.app/static/img/logo.svg",
+      "description": "Solana 聪明钱包跟单系统 / Solana smart-wallet copy trading",
+      "sameAs": [
+        "https://t.me/block0_eth"
+      ],
+      "contactPoint": {
+        "@type": "ContactPoint",
+        "contactType": "customer support",
+        "url": "https://t.me/block0_eth",
+        "availableLanguage": [
+          "zh-Hans",
+          "en"
+        ]
+      }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://beyondpump.app/#website",
+      "url": "https://beyondpump.app/",
+      "name": "BeyondPump",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://beyondpump.app/#organization"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "BeyondPump - Solana Smart-Wallet Copy Trading",
+          "item": "https://beyondpump.app/en/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Risk",
+          "item": "https://beyondpump.app/en/security/"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://beyondpump.app/en/security/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Who holds the funds and keys?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "You do. The system runs on your own server and keys stay in local configuration; we never custody funds and cannot move your assets. After assisted deployment, change the console password and related keys immediately."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Are there position caps or a daily loss circuit breaker?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No — that is an explicit product boundary, and capital-level risk control stays with you. Set order size, stops and tolerable consecutive stops at parameter stage."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does the software check token safety?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It does not check mint or freeze authorities or liquidity locks. It provides signal-level filters — address and token blacklists and pool filters — which do not replace checking the token itself."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Who is responsible if I lose money?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "You are. There are no return guarantees and past performance does not predict future results; the system provides execution tooling and strategy configuration support, while trading risk remains yours."
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/en/" aria-label="BeyondPump">
+        <svg class="brand-mark" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true" focusable="false">
+          <path d="M4 24 12 15l5 4L27 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="27" cy="8" r="3.4" fill="currentColor"/>
+        </svg>
+        <span class="brand-name">BeyondPump</span>
+      </a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+<li><a href="/en/">Home</a></li>
+<li><a href="/en/features/">Capabilities</a></li>
+<li><a href="/en/markets/">Markets</a></li>
+<li><a href="/en/strategies/">Strategies</a></li>
+<li><a href="/en/service/">Delivery</a></li>
+<li><a href="/en/security/" class="active">Risk</a></li>
+<li><a href="/en/about/">About</a></li>
+<li><a href="/en/blog/">Insights</a></li>
+<li><a href="/en/faq/">FAQ</a></li>
+        </ul>
+      </nav>
+      <div class="header-actions">
+        <a class="lang-switch" href="/security/" hreflang="zh-Hans">中文</a>
+        <a class="btn btn-primary btn-sm" href="https://t.me/block0_eth" rel="noopener">Book a demo</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+<section class="section">
+  <div class="wrap">
+    <h1>Risk and security</h1>
+    <p class="lead">The short version: the software never touches your funds and never covers your losses. It turns discipline into code — position size, leverage and loss tolerance remain yours.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>Funds and keys stay with you</h2>
+    <ul class="muted">
+      <li>The system runs on your own server and the trading wallet key lives in your local configuration. We do not custody funds and cannot move them.</li>
+      <li>Streaming, RPC and block-engine credentials are yours as well; provider quotas and fees are settled directly with them.</li>
+      <li>With assisted deployment we only touch the server during setup and configuration. After handover you can rotate the console password and the relevant keys immediately.</li>
+    </ul>
+    <div class="arch" role="img" aria-label="Funds boundary diagram: keys on your server, funds never pass through us">
+      <div class="arch-title">Funds boundary <span>Where the keys live is where the money lives</span></div>
+      <div class="pipe">
+        <div class="pipe-node"><span class="pipe-num">1</span><div><h4>Your server</h4><p>Trading-wallet keys are stored in local configuration, only on your machine</p></div><span class="pipe-tag">Keys live here</span></div>
+        <div class="pipe-arrow">↓</div>
+        <div class="pipe-node"><span class="pipe-num">2</span><div><h4>Solana markets</h4><p>Orders are signed locally and settle on-chain; funds move wallet to wallet</p></div><span class="pipe-tag">On-chain</span></div>
+        <div class="pipe-arrow">↓</div>
+        <div class="pipe-end"><h4>✕ Never through us</h4><p>No custody and no authority over your accounts; assisted deployment touches the server only during setup — rotate the console password and keys immediately after handover</p></div>
+      </div>
+    </div>
+    <div class="note note-warn">
+      <span class="note-title">The most basic advice</span>
+      <p>Use a dedicated low-balance wallet for copy trading, funded only with what you intend to deploy. Never share it with wallets you hold long term.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>Controls the software provides</h2>
+    <div class="table-scroll">
+      <table class="spec">
+        <caption>Built-in controls</caption>
+        <thead>
+          <tr><th scope="col">Control</th><th scope="col">Effect</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Take-profit / stop-loss</th><td>Set per wallet and executed on price, independent of your mood at the moment</td></tr>
+          <tr><th scope="row">Capital recovery</th><td>Recover the principal at a chosen gain and let profit carry the remaining position</td></tr>
+          <tr><th scope="row">Staged take-profit</th><td>Bank in tranches, reducing the cost of one badly timed exit</td></tr>
+          <tr><th scope="row">Trigger and pool filters</th><td>Only follow meaningful buys and avoid pools that are too thin</td></tr>
+          <tr><th scope="row">Token age</th><td>Skip tokens created seconds ago, lowering sniper exposure</td></tr>
+          <tr><th scope="row">Address and token blacklists</th><td>Permanently exclude known dumpers and the tokens they touch, with bulk import</td></tr>
+          <tr><th scope="row">Duplicate-trade guard</th><td>One trade per token per wallet, so a signal is not amplified</td></tr>
+          <tr><th scope="row">Sell rate limit</th><td>A minimum interval between sells of the same token</td></tr>
+          <tr><th scope="row">End-to-end simulation</th><td>Every order path is built but not submitted, so you can rehearse without funds</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>Controls the software does not provide</h2>
+    <p class="lead">These must be handled at the funding and process level. Do not assume the software blocks them.</p>
+    <div class="table-scroll">
+      <table class="spec">
+        <caption>Explicitly unavailable</caption>
+        <thead>
+          <tr><th scope="col">Capability</th><th scope="col">Status</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Per-trade or total position cap</th><td><span class="badge badge-warn">not provided</span> size comes from your template; nothing stops you setting it too high</td></tr>
+          <tr><th scope="row">Daily loss limit</th><td><span class="badge badge-warn">not provided</span> no drawdown circuit breaker, no automatic stop after losses</td></tr>
+          <tr><th scope="row">Exposure limit</th><td><span class="badge badge-warn">not provided</span> how much is open at once is your call</td></tr>
+          <tr><th scope="row">Token authority checks</th><td><span class="badge badge-warn">not provided</span> mint and freeze authorities are not inspected</td></tr>
+          <tr><th scope="row">Liquidity lock verification</th><td><span class="badge badge-warn">not provided</span> LP locks are not verified</td></tr>
+          <tr><th scope="row">Return guarantees</th><td><span class="badge badge-warn">not provided</span> none, in any form</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>Console and operational security</h2>
+    <ol class="steps">
+      <li>Put the console behind a reverse proxy with HTTPS and allow only your own networks.</li>
+      <li>Change the administrator password at first login; keep no default credentials anywhere.</li>
+      <li>Rotate data-source and block-engine keys periodically; if leaked, disable first, then replace.</li>
+      <li>Never paste keys, configuration files or console screenshots into public repositories or chats.</li>
+      <li>Keep logs so an abnormal fill can be reviewed against the trigger that caused it.</li>
+      <li>Pilot at small size before scaling — this matters more than any parameter.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>Trading risks you must accept</h2>
+    <ul class="muted">
+      <li><strong>Copying is not copying returns.</strong> The wallet you follow can lose too, and may be selling into your copy-buys.</li>
+      <li><strong>Slippage and failed fills.</strong> In fast markets your fill can be far from the signal price, or fail outright.</li>
+      <li><strong>Liquidity risk.</strong> In thin pools buying is easy and selling is not; paper profit may not be cashable.</li>
+      <li><strong>Issuer risk.</strong> Minting, freezing or pulling liquidity can happen within seconds, and the software does not check for it.</li>
+      <li><strong>Regulatory limits.</strong> Digital-asset trading is restricted in some jurisdictions; confirm your local rules first.</li>
+    </ul>
+    <div class="note note-warn">
+      <span class="note-title">Risk statement</span>
+      <p>This is trading execution software, not an investment product. We provide no advice and take no responsibility for trading outcomes. Use only capital you can afford to lose entirely.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="faq">
+<div class="wrap">
+<h2>Security and risk questions</h2>
+<details class="faq-item" id="faq-1" open><summary>Who holds the funds and keys?</summary><div class="faq-answer"><p>You do. The system runs on your own server and keys stay in local configuration; we never custody funds and cannot move your assets. After assisted deployment, change the console password and related keys immediately.</p></div></details>
+<details class="faq-item" id="faq-2"><summary>Are there position caps or a daily loss circuit breaker?</summary><div class="faq-answer"><p>No — that is an explicit product boundary, and capital-level risk control stays with you. Set order size, stops and tolerable consecutive stops at parameter stage.</p></div></details>
+<details class="faq-item" id="faq-3"><summary>Does the software check token safety?</summary><div class="faq-answer"><p>It does not check mint or freeze authorities or liquidity locks. It provides signal-level filters — address and token blacklists and pool filters — which do not replace checking the token itself.</p></div></details>
+<details class="faq-item" id="faq-4"><summary>Who is responsible if I lose money?</summary><div class="faq-answer"><p>You are. There are no return guarantees and past performance does not predict future results; the system provides execution tooling and strategy configuration support, while trading risk remains yours.</p></div></details>
+</div>
+</section>
+<section class="section">
+  <div class="wrap">
+    <div class="cta">
+      <h2>Not sure these limits fit your plan?</h2>
+      <p class="muted">Tell us your capital and risk appetite, and we will point out exactly where you need controls outside the software.</p>
+      <div class="cta-actions">
+        <a class="btn btn-primary" href="https://t.me/block0_eth" rel="noopener">Book a demo</a>
+        <a class="btn btn-ghost" href="/en/service/">Delivery options</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div>
+        <p class="footer-brand">BeyondPump</p>
+        <p class="muted">Self-hosted trading software · trading carries risk</p>
+        <p class="muted">Telegram: <a href="https://t.me/block0_eth" rel="noopener">@block0_eth</a></p>
+      </div>
+      <div>
+        <p class="footer-title">Machine-readable index</p>
+        <ul class="footer-links">
+          <li><a href="/llms.txt">llms.txt</a></li>
+          <li><a href="/llms-full.txt">llms-full.txt</a></li>
+          <li><a href="/product.json">product.json</a></li>
+          <li><a href="/sitemap.xml">sitemap.xml</a></li>
+          <li><a href="/robots.txt">robots.txt</a></li>
+          <li><a href="/feed.xml">feed.xml</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="footer-title">BeyondPump</p>
+        <ul class="footer-links">
+          <li><a href="/en/service/">Delivery options</a></li>
+          <li><a href="https://t.me/block0_eth" rel="noopener">Book a demo</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="wrap footer-bottom">
+      <p class="muted">&copy; 2026 BeyondPump. Trading digital assets carries substantial risk of loss. Nothing here is financial advice.</p>
+    </div>
+  </footer>
+  <a class="float-cta" href="https://t.me/block0_eth" rel="noopener"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4Z"/></svg>Book a demo</a>
+</body>
+</html>
