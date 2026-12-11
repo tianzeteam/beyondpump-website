@@ -10,8 +10,11 @@ python3 build.py     # writes dist/
 python3 check.py     # links, JSON-LD, sitemap, hreflang, machine files
 ```
 
-Deploy by uploading `dist/` to any static host or to a Vercel/Netlify
-project. `dist/` is generated and gitignored; never edit it by hand.
+Production (beyondpump.app) is published to GitHub Pages via
+`deploy-pages.sh`. A mirror is deployed on Vercel (project
+`beyondpump-website`, config in `vercel.json`): the project is connected to
+this repository, so pushes to `main` auto-deploy to production there.
+`dist/` is generated and gitignored; never edit it by hand.
 
 ## Layout
 
