@@ -39,6 +39,16 @@
       <li>实时行情、RPC 与区块引擎的密钥同样由你持有，服务商额度与费用直接结算给你。</li>
       <li>选择代部署时，我们只在部署与配置阶段接触服务器；交付后你可以立即更换后台密码与相关密钥。</li>
     </ul>
+    <div class="arch" role="img" aria-label="资金边界图：私钥在你的服务器上，我们不经手资金">
+      <div class="arch-title">资金边界 <span>钥匙在哪里，钱就在哪里</span></div>
+      <div class="pipe">
+        <div class="pipe-node"><span class="pipe-num">1</span><div><h4>你的服务器</h4><p>交易钱包私钥保存在本地配置，只存在于你的机器上</p></div><span class="pipe-tag">私钥在此</span></div>
+        <div class="pipe-arrow">↓</div>
+        <div class="pipe-node"><span class="pipe-num">2</span><div><h4>Solana 链上市场</h4><p>订单在本地签名后直接上链成交，资金在钱包之间流转</p></div><span class="pipe-tag">链上成交</span></div>
+        <div class="pipe-arrow">↓</div>
+        <div class="pipe-end"><h4>✕ 我们不经手</h4><p>不托管资金、没有权限动用你的账户；代部署只在交付阶段接触服务器，交付后应立即更换后台密码与相关密钥</p></div>
+      </div>
+    </div>
     <div class="note note-warn">
       <span class="note-title">最基本的建议</span>
       <p>用专门的低余额钱包做跟单，只放准备投入的金额；长期持仓的钱包不要和交易钱包共用。</p>

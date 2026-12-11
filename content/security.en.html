@@ -45,6 +45,16 @@
       <li>Streaming, RPC and block-engine credentials are yours as well; provider quotas and fees are settled directly with them.</li>
       <li>With assisted deployment we only touch the server during setup and configuration. After handover you can rotate the console password and the relevant keys immediately.</li>
     </ul>
+    <div class="arch" role="img" aria-label="Funds boundary diagram: keys on your server, funds never pass through us">
+      <div class="arch-title">Funds boundary <span>Where the keys live is where the money lives</span></div>
+      <div class="pipe">
+        <div class="pipe-node"><span class="pipe-num">1</span><div><h4>Your server</h4><p>Trading-wallet keys are stored in local configuration, only on your machine</p></div><span class="pipe-tag">Keys live here</span></div>
+        <div class="pipe-arrow">↓</div>
+        <div class="pipe-node"><span class="pipe-num">2</span><div><h4>Solana markets</h4><p>Orders are signed locally and settle on-chain; funds move wallet to wallet</p></div><span class="pipe-tag">On-chain</span></div>
+        <div class="pipe-arrow">↓</div>
+        <div class="pipe-end"><h4>✕ Never through us</h4><p>No custody and no authority over your accounts; assisted deployment touches the server only during setup — rotate the console password and keys immediately after handover</p></div>
+      </div>
+    </div>
     <div class="note note-warn">
       <span class="note-title">The most basic advice</span>
       <p>Use a dedicated low-balance wallet for copy trading, funded only with what you intend to deploy. Never share it with wallets you hold long term.</p>

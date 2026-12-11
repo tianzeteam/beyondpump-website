@@ -202,10 +202,13 @@ def faq_html(page: Page) -> str:
     out = ['<section class="section" id="faq">', '<div class="wrap">']
     if heading:
         out.append(f"<h2>{esc(heading)}</h2>")
+    if len(faq) > 8:
+        nav = "".join(f'<a class="badge faq-chip" href="#faq-{i + 1}">{esc(item["q"])}</a>' for i, item in enumerate(faq))
+        out.append(f'<p class="faq-nav">{nav}</p>')
     for i, item in enumerate(faq):
         answer = "".join(f"<p>{esc(par)}</p>" for par in item["a"].split("\n") if par.strip())
         open_attr = " open" if i == 0 else ""
-        out.append(f'<details class="faq-item"{open_attr}><summary>{esc(item["q"])}</summary><div class="faq-answer">{answer}</div></details>')
+        out.append(f'<details class="faq-item" id="faq-{i + 1}"{open_attr}><summary>{esc(item["q"])}</summary><div class="faq-answer">{answer}</div></details>')
     out += ["</div>", "</section>"]
     return "\n".join(out)
 
@@ -430,6 +433,9 @@ def render_page(page: Page, pages: dict, template: str) -> str:
         },
     )
     if page.kind == "post":
+        summary_label = "一句话总结" if page.lang == "zh" else "TL;DR"
+        summary = f'<div class="note post-summary"><span class="note-title">{summary_label}</span><p>{esc(page.description)}</p></div>'
+        body = re.sub(r'(<p class="post-meta">.*?</p>)', rf"\1\n{summary}", body, count=1, flags=re.S)
         if page.key in POST_COVERS:
             hero = cover_html(page.key, page.title, "post-hero-cover")
             body = re.sub(r'(<p class="post-meta">.*?</p>)', rf"\1\n{hero}", body, count=1, flags=re.S)
