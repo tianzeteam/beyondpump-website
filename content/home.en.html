@@ -1,7 +1,7 @@
 <!--meta {
   "title": "BeyondPump - Solana Smart-Wallet Copy Trading",
   "description": "BeyondPump follows the Solana wallets you trust and executes automatically: pick wallets, set take-profit and stop-loss, and let the system trade across six markets.",
-  "updated": "2026-12-10",
+  "updated": "2026-12-11",
   "keywords": ["Solana copy trading", "smart wallet copy trading", "copy trading software", "Pump.fun copy trading", "Raydium copy trading"],
   "faq_title": "Frequently asked questions",
   "faq": [
@@ -33,12 +33,24 @@
 } -->
 <section class="hero">
   <div class="wrap">
-    <span class="eyebrow">Solana · Self-hosted · V7.1.1</span>
-    <h1>Follow the smart money. Let execution run itself.</h1>
-    <p class="lead">Pick the addresses you trust, set take-profit and stop-loss per wallet, and let the system follow their on-chain buys and sells — placing and exiting trades by your rules. Funds and keys stay in your hands.</p>
-    <div class="hero-actions">
-      <a class="btn btn-primary" href="https://t.me/block0_eth" rel="noopener">Book a demo</a>
-      <a class="btn btn-ghost" href="/en/service/">Delivery options</a>
+    <div class="hero-grid">
+      <div>
+        <span class="eyebrow">Solana · Self-hosted · V7.1.1</span>
+        <h1>Follow the smart money. Let execution run itself.</h1>
+        <p class="lead">Pick the addresses you trust, set take-profit and stop-loss per wallet, and let the system follow their on-chain buys and sells — placing and exiting trades by your rules. Funds and keys stay in your hands.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="https://t.me/block0_eth" rel="noopener">Book a demo</a>
+          <a class="btn btn-ghost" href="/en/service/">Delivery options</a>
+        </div>
+      </div>
+      <div class="console-mock" aria-hidden="true">
+        <div class="mock-head"><span class="mock-dot dot-r"></span><span class="mock-dot dot-y"></span><span class="mock-dot dot-g"></span><span class="mock-title">BeyondPump console</span><span class="mock-live">Live</span></div>
+        <div class="mock-row"><span>Wallet A · Trend follow</span><span class="mock-tag tag-follow">Following</span></div>
+        <div class="mock-row"><span>Wallet B · Launch scalps</span><span class="mock-tag tag-filter">Filtering</span></div>
+        <div class="mock-row"><span>Wallet C · Low-frequency core</span><span class="mock-tag tag-exit">Staged exits</span></div>
+        <div class="mock-chart"><span style="--h:35%"></span><span style="--h:55%"></span><span style="--h:45%"></span><span style="--h:75%"></span><span style="--h:100%"></span></div>
+        <div class="mock-foot"><span>Signal → Execute → Exit</span><span>Keys stay on your server</span></div>
+      </div>
     </div>
     <div class="grid grid-4">
       <div class="card"><div class="stat">6</div><div class="stat-label">markets you can copy-trade</div></div>
@@ -81,6 +93,10 @@
       <li><strong>Set the rules.</strong> Per group: order size, take-profit, stop-loss, staged exits, and filters (trigger size, pool size, token age, blacklists).</li>
       <li><strong>Let it run.</strong> The system follows the chain, buys on signals, exits on your targets, and shows the results in the console where you tune parameters.</li>
     </ol>
+    <figure class="flow-figure">
+      <img src="/static/img/flow-en.svg" alt="BeyondPump copy trading flow: follow chosen wallets, filter signals, execute by strategy template, hold and exit, follow-sells and review" width="1200" height="300">
+      <figcaption>The full chain from signal to exit (diagram)</figcaption>
+    </figure>
     <div class="note">
       <span class="note-title">One trade per token</span>
       <p>Each token is traded once per triggering wallet, so a single signal cannot be amplified repeatedly — and you can switch that guard off when you need to.</p>

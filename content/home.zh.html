@@ -1,7 +1,7 @@
 <!--meta {
   "title": "BeyondPump — Solana 聪明钱包跟单系统",
   "description": "BeyondPump 帮你在 Solana 上自动跟随指定的聪明钱包：选好钱包、设好止盈止损，买入与卖出自动执行。覆盖六大市场，自托管交付，私钥由你自己掌握。",
-  "updated": "2026-12-10",
+  "updated": "2026-12-11",
   "keywords": ["Solana 跟单", "聪明钱包跟单", "跟单软件", "跟单机器人", "Pump.fun 跟单", "Raydium 跟单", "自动交易"],
   "faq_title": "常见问题",
   "faq": [
@@ -33,12 +33,24 @@
 } -->
 <section class="hero">
   <div class="wrap">
-    <span class="eyebrow">Solana · 自托管 · V7.1.1</span>
-    <h1>跟着聪明钱交易，让执行自动发生</h1>
-    <p class="lead">选定值得跟的地址，设好止盈止损，剩下的交给系统：实时跟踪链上买卖，按你为每个钱包定下的规则自动下单、自动退出。资金和私钥始终在你自己手里。</p>
-    <div class="hero-actions">
-      <a class="btn btn-primary" href="https://t.me/block0_eth" rel="noopener">预约演示</a>
-      <a class="btn btn-ghost" href="/service/">服务与交付</a>
+    <div class="hero-grid">
+      <div>
+        <span class="eyebrow">Solana · 自托管 · V7.1.1</span>
+        <h1>跟着聪明钱交易，让执行自动发生</h1>
+        <p class="lead">选定值得跟的地址，设好止盈止损，剩下的交给系统：实时跟踪链上买卖，按你为每个钱包定下的规则自动下单、自动退出。资金和私钥始终在你自己手里。</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="https://t.me/block0_eth" rel="noopener">预约演示</a>
+          <a class="btn btn-ghost" href="/service/">服务与交付</a>
+        </div>
+      </div>
+      <div class="console-mock" aria-hidden="true">
+        <div class="mock-head"><span class="mock-dot dot-r"></span><span class="mock-dot dot-y"></span><span class="mock-dot dot-g"></span><span class="mock-title">BeyondPump 控制台</span><span class="mock-live">运行中</span></div>
+        <div class="mock-row"><span>钱包 A · 趋势跟随</span><span class="mock-tag tag-follow">跟随中</span></div>
+        <div class="mock-row"><span>钱包 B · 打新高频</span><span class="mock-tag tag-filter">信号过滤</span></div>
+        <div class="mock-row"><span>钱包 C · 低频主仓</span><span class="mock-tag tag-exit">分批退出</span></div>
+        <div class="mock-chart"><span style="--h:35%"></span><span style="--h:55%"></span><span style="--h:45%"></span><span style="--h:75%"></span><span style="--h:100%"></span></div>
+        <div class="mock-foot"><span>信号 → 执行 → 退出</span><span>私钥本地自持</span></div>
+      </div>
     </div>
     <div class="grid grid-4">
       <div class="card"><div class="stat">6</div><div class="stat-label">个可跟单的主流市场</div></div>
@@ -81,6 +93,10 @@
       <li><strong>配置策略。</strong>为每类钱包设定单笔金额、止盈、止损、分批退出方式与过滤条件（触发金额、池子大小、代币上线时长、黑名单）。</li>
       <li><strong>自动执行。</strong>系统持续跟踪链上买卖，出现信号按规则买入，达到止盈、止损或分批条件自动卖出；你在后台看结果、调参数。</li>
     </ol>
+    <figure class="flow-figure">
+      <img src="/static/img/flow-zh.svg" alt="BeyondPump 跟单流程：跟踪指定钱包、过滤信号、按策略模板执行、持仓退出、跟卖与复盘" width="1200" height="300">
+      <figcaption>从信号到退出的完整链路（示意图）</figcaption>
+    </figure>
     <div class="note">
       <span class="note-title">一个代币只跟一次</span>
       <p>同一个代币对同一个触发钱包只交易一次，避免同一个信号被反复放大；需要时可以手动放开。</p>

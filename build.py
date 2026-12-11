@@ -154,6 +154,24 @@ def nav_html(page: Page, pages: dict) -> str:
     return "\n".join(items)
 
 
+POST_COVERS = {
+    "choosing-wallets",
+    "exit-strategy",
+    "why-copy-trading-loses",
+    "rollout-order",
+    "finding-smart-wallets",
+    "copy-trading-parameters",
+    "solana-markets-compared",
+    "choosing-copy-trading-software",
+}
+
+
+def cover_html(key: str, alt: str, css_class: str) -> str:
+    if key not in POST_COVERS:
+        return ""
+    return f'<img class="{css_class}" src="/static/img/covers/{key}.svg" alt="{esc(alt)}" loading="lazy" width="1200" height="630">'
+
+
 def post_list_html(page: Page, pages: dict, limit: int | None = None) -> str:
     posts = sorted(
         (p for (k, l), p in pages.items() if l == page.lang and p.group == "posts"),
@@ -166,10 +184,11 @@ def post_list_html(page: Page, pages: dict, limit: int | None = None) -> str:
     for p in posts:
         rows.append(
             '<li class="post-card">'
-            f'<time datetime="{esc(p.date or TODAY)}">{esc(p.date or TODAY)}</time>'
-            f'<h3><a href="{p.path}">{esc(p.title)}</a></h3>'
-            f"<p>{esc(p.description)}</p>"
-            "</li>"
+            + cover_html(p.key, "", "post-cover")
+            + f'<time datetime="{esc(p.date or TODAY)}">{esc(p.date or TODAY)}</time>'
+            + f'<h3><a href="{p.path}">{esc(p.title)}</a></h3>'
+            + f"<p>{esc(p.description)}</p>"
+            + "</li>"
         )
     return '<ul class="post-list">\n' + "\n".join(rows) + "\n</ul>"
 
@@ -182,9 +201,10 @@ def faq_html(page: Page) -> str:
     out = ['<section class="section" id="faq">', '<div class="wrap">']
     if heading:
         out.append(f"<h2>{esc(heading)}</h2>")
-    for item in faq:
+    for i, item in enumerate(faq):
         answer = "".join(f"<p>{esc(par)}</p>" for par in item["a"].split("\n") if par.strip())
-        out.append(f'<div class="faq-item"><h3>{esc(item["q"])}</h3>{answer}</div>')
+        open_attr = " open" if i == 0 else ""
+        out.append(f'<details class="faq-item"{open_attr}><summary>{esc(item["q"])}</summary><div class="faq-answer">{answer}</div></details>')
     out += ["</div>", "</section>"]
     return "\n".join(out)
 
@@ -362,10 +382,11 @@ def post_footer_html(page: Page, pages: dict) -> str:
     for p in posts:
         out.append(
             '<li class="post-card">'
-            f'<time datetime="{esc(p.date or TODAY)}">{esc(p.date or TODAY)}</time>'
-            f'<h3><a href="{p.path}">{esc(p.title)}</a></h3>'
-            f"<p>{esc(p.description)}</p>"
-            "</li>"
+            + cover_html(p.key, "", "post-cover")
+            + f'<time datetime="{esc(p.date or TODAY)}">{esc(p.date or TODAY)}</time>'
+            + f'<h3><a href="{p.path}">{esc(p.title)}</a></h3>'
+            + f"<p>{esc(p.description)}</p>"
+            + "</li>"
         )
     out += [
         "</ul>",
@@ -407,6 +428,9 @@ def render_page(page: Page, pages: dict, template: str) -> str:
         },
     )
     if page.kind == "post":
+        if page.key in POST_COVERS:
+            hero = cover_html(page.key, page.title, "post-hero-cover")
+            body = re.sub(r'(<p class="post-meta">.*?</p>)', rf"\1\n{hero}", body, count=1, flags=re.S)
         body += "\n" + post_footer_html(page, pages)
     service_path = pages[("service", page.lang)].path
     article_meta = (
@@ -415,6 +439,7 @@ def render_page(page: Page, pages: dict, template: str) -> str:
         if page.kind == "post"
         else ""
     )
+    og_image = f"{BASE}/static/img/covers/{page.key}.svg" if page.kind == "post" and page.key in POST_COVERS else f"{BASE}/static/img/og.png"
     values = {
         "locale": LANGS[page.lang]["locale"],
         "brand": SITE["brand"],
@@ -427,7 +452,7 @@ def render_page(page: Page, pages: dict, template: str) -> str:
         "og_image_alt": esc(f"{SITE['brand']} — {SITE['tagline'][page.lang]}"),
         "og_locale_alt": "en_US" if page.lang == "zh" else "zh_CN",
         "article_meta": article_meta,
-        "og_image": f"{BASE}/static/img/og.png",
+        "og_image": og_image,
         "jsonld": jsonld(page, pages),
         "nav": nav_html(page, pages),
         "body": body,

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" role="img" aria-label="Five stage rollout steps">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0369a1"/><stop offset="1" stop-color="#065f46"/></linearGradient></defs>
+  <rect width="1200" height="630" fill="url(#g)"/>
+  <circle cx="1050" cy="100" r="250" fill="#ffffff" opacity="0.06"/><circle cx="60" cy="600" r="210" fill="#ffffff" opacity="0.05"/>
+  <g fill="#ffffff">
+    <rect x="120" y="470" width="180" height="90" rx="12" opacity="0.45"/>
+    <rect x="330" y="390" width="180" height="170" rx="12" opacity="0.6"/>
+    <rect x="540" y="310" width="180" height="250" rx="12" opacity="0.75"/>
+    <rect x="750" y="230" width="180" height="330" rx="12" opacity="0.9"/>
+    <rect x="960" y="150" width="180" height="410" rx="12" fill="#5eead4"/>
+  </g>
+  <path d="M210 430 L420 350 L630 270 L840 190 L1050 110" fill="none" stroke="#fde68a" stroke-width="9" stroke-linecap="round" stroke-dasharray="2 22"/>
+</svg>
