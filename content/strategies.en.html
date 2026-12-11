@@ -1,7 +1,7 @@
 <!--meta {
   "title": "Copy trading strategy: tiers, exits and sizing",
   "description": "A copy trading strategy that survives live markets: wallet tiers, templates for size and fees, exits with stops, tranches and capital recovery.",
-  "updated": "2026-12-10",
+  "updated": "2026-12-11",
   "keywords": [
     "copy trading strategy",
     "take profit stop loss",
@@ -34,6 +34,16 @@
       <div class="card">
         <h3>Exit layer</h3>
         <p class="muted">Take-profit, stop-loss, tranche levels, capital recovery, delayed exits, profit target and timeout. It answers: when do we leave, and in what rhythm.</p>
+      </div>
+    </div>
+    <div class="arch" role="img" aria-label="Three-layer strategy diagram: wallet layer, template layer, exit layer">
+      <div class="arch-title">Three layers <span>Top decides whom to follow; below decides how and when to exit</span></div>
+      <div class="layers">
+        <div class="layer"><div class="layer-h">Wallet layer<small>Whom to follow</small></div><p>High- or low-frequency · risk tier · follow-sell on/off · which template is bound</p></div>
+        <div class="pipe-arrow">↓</div>
+        <div class="layer"><div class="layer-h">Template layer<small>How to trade</small></div><p>Order size · slippage · priority fee and tip · trigger range · pool filters · token age</p></div>
+        <div class="pipe-arrow">↓</div>
+        <div class="layer"><div class="layer-h">Exit layer<small>When to leave</small></div><p>Take-profit · stop-loss · tranches · capital recovery · delayed sells · profit target and timeout exits</p></div>
       </div>
     </div>
   </div>
@@ -80,6 +90,15 @@
           <tr><th scope="row">Concurrent wallets</th><td>1–3</td><td>3–8</td><td>10+</td></tr>
         </tbody>
       </table>
+    </div>
+    <div class="arch param-chart" role="img" aria-label="Three parameter tiers compared: conservative, balanced, aggressive">
+      <div class="arch-title">Parameter tiers compared <span>Values match the example table above — starting points only</span></div>
+      <div class="param-head"><span></span><span>Conservative</span><span>Balanced</span><span>Aggressive</span></div>
+      <div class="param-row"><span class="param-name">Order size</span><span class="param-cell"><i style="width:15%"></i><b>1%–2%</b></span><span class="param-cell"><i style="width:42%"></i><b>3%–5%</b></span><span class="param-cell hot"><i style="width:92%"></i><b>8%–10%</b></span></div>
+      <div class="param-row"><span class="param-name">Stop-loss</span><span class="param-cell"><i style="width:36%"></i><b>15%–20%</b></span><span class="param-cell"><i style="width:62%"></i><b>25%–35%</b></span><span class="param-cell hot"><i style="width:94%"></i><b>40%–50%</b></span></div>
+      <div class="param-row"><span class="param-name">Take-profit</span><span class="param-cell"><i style="width:28%"></i><b>25%–40%</b></span><span class="param-cell"><i style="width:64%"></i><b>50%–100%</b></span><span class="param-cell hot"><i style="width:100%"></i><b>150%+</b></span></div>
+      <div class="param-row"><span class="param-name">Wallets followed</span><span class="param-cell"><i style="width:20%"></i><b>1–3</b></span><span class="param-cell"><i style="width:56%"></i><b>3–8</b></span><span class="param-cell hot"><i style="width:100%"></i><b>10+</b></span></div>
+      <div class="param-row"><span class="param-name">Capital recovery</span><span class="param-cell"><i style="width:30%"></i><b>+30% gain</b></span><span class="param-cell"><i style="width:50%"></i><b>+50% gain</b></span><span class="param-cell hot"><i style="width:100%"></i><b>+100% gain</b></span></div>
     </div>
   </div>
 </section>

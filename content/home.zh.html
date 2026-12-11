@@ -38,19 +38,20 @@
         <span class="eyebrow">Solana · 自托管 · V7.1.1</span>
         <h1>跟着聪明钱交易，让执行自动发生</h1>
         <p class="lead">选定值得跟的地址，设好止盈止损，剩下的交给系统：实时跟踪链上买卖，按你为每个钱包定下的规则自动下单、自动退出。资金和私钥始终在你自己手里。</p>
+        <ul class="hero-points">
+          <li>实时发现聪明钱包的买卖信号，不用盯盘</li>
+          <li>止盈止损与分批规则预先设定，触发自动执行</li>
+          <li>六个市场跟买跟卖，同一后台统一管理</li>
+          <li>私钥留在你的服务器上，资金完全自持</li>
+        </ul>
         <div class="hero-actions">
           <a class="btn btn-primary" href="https://t.me/block0_eth" rel="noopener">预约演示</a>
           <a class="btn btn-ghost" href="/service/">服务与交付</a>
         </div>
       </div>
-      <div class="console-mock" aria-hidden="true">
-        <div class="mock-head"><span class="mock-dot dot-r"></span><span class="mock-dot dot-y"></span><span class="mock-dot dot-g"></span><span class="mock-title">BeyondPump 控制台</span><span class="mock-live">运行中</span></div>
-        <div class="mock-row"><span>钱包 A · 趋势跟随</span><span class="mock-tag tag-follow">跟随中</span></div>
-        <div class="mock-row"><span>钱包 B · 打新高频</span><span class="mock-tag tag-filter">信号过滤</span></div>
-        <div class="mock-row"><span>钱包 C · 低频主仓</span><span class="mock-tag tag-exit">分批退出</span></div>
-        <div class="mock-chart"><span style="--h:35%"></span><span style="--h:55%"></span><span style="--h:45%"></span><span style="--h:75%"></span><span style="--h:100%"></span></div>
-        <div class="mock-foot"><span>信号 → 执行 → 退出</span><span>私钥本地自持</span></div>
-      </div>
+      <figure class="hero-visual">
+        <img src="/static/img/hero-main.jpg" alt="聪明钱包信号汇入执行核心的示意图" width="1254" height="1254" fetchpriority="high">
+      </figure>
     </div>
     <div class="grid grid-4">
       <div class="card"><div class="stat">6</div><div class="stat-label">个可跟单的主流市场</div></div>
@@ -81,6 +82,28 @@
         <h3>多钱包难管</h3>
         <p class="muted">高频钱包和低频钱包需要完全不同的参数，混在一套设置里，结果往往两边都不理想。</p>
       </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>手动跟单 vs 自动跟单</h2>
+    <p class="lead">差别不在「跟谁」，在执行的每一步。下面按真实发生的环节逐项对比。</p>
+    <div class="table-scroll">
+      <table class="spec">
+        <caption>逐项对比</caption>
+        <thead>
+          <tr><th scope="col">环节</th><th scope="col">手动跟单</th><th scope="col">BeyondPump</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">发现信号</th><td>人工盯盘，行情一热就容易错过</td><td>系统订阅实时交易流，信号出现即识别</td></tr>
+          <tr><th scope="row">下单执行</th><td>打开钱包、输金额、确认滑点，价格往往已变</td><td>按模板自动提交，多引擎并行，先确认者成交</td></tr>
+          <tr><th scope="row">止盈止损</th><td>临场判断，该走时常因犹豫走形</td><td>条件预先设定，达到即自动卖出</td></tr>
+          <tr><th scope="row">多钱包管理</th><td>多套参数混用，不同风格互相干扰</td><td>每钱包独立设置、独立模板</td></tr>
+          <tr><th scope="row">资金与私钥</th><td>在你手里</td><td>在你手里——自托管部署，不托管资金</td></tr>
+        </tbody>
+      </table>
     </div>
   </div>
 </section>
@@ -225,6 +248,30 @@
 </section>
 
 {{faq}}
+
+<section class="section">
+  <div class="wrap">
+    <h2>先学会找钱包，再谈跟单</h2>
+    <p class="lead">跟得对不对，一半在选钱包。我们的交易洞察里有完整的筛选与验证方法：</p>
+    <div class="grid grid-3">
+      <div class="card">
+        <h3>四类数据初筛</h3>
+        <p class="muted">胜率、盈亏比、持仓时长与换手集中度，先缩小候选范围。</p>
+        <p><a href="/blog/finding-smart-wallets/">寻找聪明钱包的完整路径 →</a></p>
+      </div>
+      <div class="card">
+        <h3>排除假聪明钱</h3>
+        <p class="muted">项目方关联地址与纯速度型地址，先排除再验证。</p>
+        <p><a href="/blog/choosing-wallets/">如何挑选值得跟的钱包 →</a></p>
+      </div>
+      <div class="card">
+        <h3>小额试跑验证</h3>
+        <p class="muted">用最小仓位跑一到两周，记录成交偏差，达标再放大。</p>
+        <p><a href="/blog/rollout-order/">从试跑到放大的正确顺序 →</a></p>
+      </div>
+    </div>
+  </div>
+</section>
 
 <section class="section">
   <div class="wrap">

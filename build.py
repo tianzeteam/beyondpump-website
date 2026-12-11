@@ -169,7 +169,7 @@ POST_COVERS = {
 def cover_html(key: str, alt: str, css_class: str) -> str:
     if key not in POST_COVERS:
         return ""
-    return f'<img class="{css_class}" src="/static/img/covers/{key}.svg" alt="{esc(alt)}" loading="lazy" width="1200" height="630">'
+    return f'<img class="{css_class}" src="/static/img/covers/{key}.jpg" alt="{esc(alt)}" loading="lazy" width="1200" height="630">'
 
 
 def post_list_html(page: Page, pages: dict, limit: int | None = None) -> str:
@@ -185,6 +185,7 @@ def post_list_html(page: Page, pages: dict, limit: int | None = None) -> str:
         rows.append(
             '<li class="post-card">'
             + cover_html(p.key, "", "post-cover")
+            + (f'<span class="badge post-cat">{esc(p.meta["keywords"][0])}</span>' if p.meta.get("keywords") else "")
             + f'<time datetime="{esc(p.date or TODAY)}">{esc(p.date or TODAY)}</time>'
             + f'<h3><a href="{p.path}">{esc(p.title)}</a></h3>'
             + f"<p>{esc(p.description)}</p>"
@@ -383,6 +384,7 @@ def post_footer_html(page: Page, pages: dict) -> str:
         out.append(
             '<li class="post-card">'
             + cover_html(p.key, "", "post-cover")
+            + (f'<span class="badge post-cat">{esc(p.meta["keywords"][0])}</span>' if p.meta.get("keywords") else "")
             + f'<time datetime="{esc(p.date or TODAY)}">{esc(p.date or TODAY)}</time>'
             + f'<h3><a href="{p.path}">{esc(p.title)}</a></h3>'
             + f"<p>{esc(p.description)}</p>"
@@ -439,7 +441,7 @@ def render_page(page: Page, pages: dict, template: str) -> str:
         if page.kind == "post"
         else ""
     )
-    og_image = f"{BASE}/static/img/covers/{page.key}.svg" if page.kind == "post" and page.key in POST_COVERS else f"{BASE}/static/img/og.png"
+    og_image = f"{BASE}/static/img/covers/{page.key}.jpg" if page.kind == "post" and page.key in POST_COVERS else f"{BASE}/static/img/og.png"
     values = {
         "locale": LANGS[page.lang]["locale"],
         "brand": SITE["brand"],

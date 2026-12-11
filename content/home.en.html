@@ -38,19 +38,20 @@
         <span class="eyebrow">Solana · Self-hosted · V7.1.1</span>
         <h1>Follow the smart money. Let execution run itself.</h1>
         <p class="lead">Pick the addresses you trust, set take-profit and stop-loss per wallet, and let the system follow their on-chain buys and sells — placing and exiting trades by your rules. Funds and keys stay in your hands.</p>
+        <ul class="hero-points">
+          <li>Real-time signals from smart wallets — no screen-staring</li>
+          <li>Take-profit, stop-loss and tranches set in advance, executed automatically</li>
+          <li>Copy-buys and copy-sells across six markets, one console</li>
+          <li>Keys stay on your server; funds remain self-custodied</li>
+        </ul>
         <div class="hero-actions">
           <a class="btn btn-primary" href="https://t.me/block0_eth" rel="noopener">Book a demo</a>
           <a class="btn btn-ghost" href="/en/service/">Delivery options</a>
         </div>
       </div>
-      <div class="console-mock" aria-hidden="true">
-        <div class="mock-head"><span class="mock-dot dot-r"></span><span class="mock-dot dot-y"></span><span class="mock-dot dot-g"></span><span class="mock-title">BeyondPump console</span><span class="mock-live">Live</span></div>
-        <div class="mock-row"><span>Wallet A · Trend follow</span><span class="mock-tag tag-follow">Following</span></div>
-        <div class="mock-row"><span>Wallet B · Launch scalps</span><span class="mock-tag tag-filter">Filtering</span></div>
-        <div class="mock-row"><span>Wallet C · Low-frequency core</span><span class="mock-tag tag-exit">Staged exits</span></div>
-        <div class="mock-chart"><span style="--h:35%"></span><span style="--h:55%"></span><span style="--h:45%"></span><span style="--h:75%"></span><span style="--h:100%"></span></div>
-        <div class="mock-foot"><span>Signal → Execute → Exit</span><span>Keys stay on your server</span></div>
-      </div>
+      <figure class="hero-visual">
+        <img src="/static/img/hero-main.jpg" alt="Smart wallet signals flowing into an execution core, illustration" width="1254" height="1254" fetchpriority="high">
+      </figure>
     </div>
     <div class="grid grid-4">
       <div class="card"><div class="stat">6</div><div class="stat-label">markets you can copy-trade</div></div>
@@ -81,6 +82,28 @@
         <h3>Many wallets, one messy setup</h3>
         <p class="muted">High-frequency and low-frequency wallets need completely different parameters. Shared settings serve neither.</p>
       </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>Manual copy trading vs automated</h2>
+    <p class="lead">The difference is not whom you follow — it is every step of execution. Compared stage by stage:</p>
+    <div class="table-scroll">
+      <table class="spec">
+        <caption>Side by side</caption>
+        <thead>
+          <tr><th scope="col">Stage</th><th scope="col">Manual copy trading</th><th scope="col">BeyondPump</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Spotting signals</th><td>Watching screens by hand; hot markets slip past</td><td>Subscribes to the live trade stream; signals identified as they land</td></tr>
+          <tr><th scope="row">Placing orders</th><td>Open wallet, type size, confirm slippage — price has moved</td><td>Template-based auto-submission, parallel engines, first confirmation fills</td></tr>
+          <tr><th scope="row">Take-profit / stop-loss</th><td>Decided in the moment, often distorted by hesitation</td><td>Conditions preset; exits fire automatically at trigger</td></tr>
+          <tr><th scope="row">Many wallets</th><td>One blended parameter set; styles interfere</td><td>Independent settings and templates per wallet</td></tr>
+          <tr><th scope="row">Funds and keys</th><td>In your hands</td><td>In your hands — self-hosted, never custodied</td></tr>
+        </tbody>
+      </table>
     </div>
   </div>
 </section>
@@ -225,6 +248,30 @@
 </section>
 
 {{faq}}
+
+<section class="section">
+  <div class="wrap">
+    <h2>Learn to find wallets first</h2>
+    <p class="lead">Half of copy trading is wallet selection. Our insights cover the full screening and validation method:</p>
+    <div class="grid grid-3">
+      <div class="card">
+        <h3>Screen on four data points</h3>
+        <p class="muted">Win rate, payoff ratio, holding period and turnover narrow the candidate list.</p>
+        <p><a href="/en/blog/finding-smart-wallets/">The full path to finding smart wallets →</a></p>
+      </div>
+      <div class="card">
+        <h3>Exclude fake smart money</h3>
+        <p class="muted">Issuer-related and pure-speed addresses get excluded before validation.</p>
+        <p><a href="/en/blog/choosing-wallets/">How to pick wallets worth following →</a></p>
+      </div>
+      <div class="card">
+        <h3>Validate at minimum size</h3>
+        <p class="muted">One to two weeks of minimum-size fills, deviation logged, then scale.</p>
+        <p><a href="/en/blog/rollout-order/">The right rollout order →</a></p>
+      </div>
+    </div>
+  </div>
+</section>
 
 <section class="section">
   <div class="wrap">

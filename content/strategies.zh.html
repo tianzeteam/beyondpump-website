@@ -1,7 +1,7 @@
 <!--meta {
   "title": "跟单策略：钱包分层、止盈止损与分批退出",
   "description": "怎样设置一套可执行的跟单策略：钱包分高频与低频、策略模板控制仓位与费用、止盈止损与本金抽回控制退出，并给出保守、均衡、激进三档示例参数。",
-  "updated": "2026-12-10",
+  "updated": "2026-12-11",
   "keywords": ["跟单策略", "止盈止损设置", "分批止盈", "本金抽回", "仓位管理", "高频钱包", "低频钱包"],
   "nav_label": "跟单策略"
 } -->
@@ -27,6 +27,16 @@
       <div class="card">
         <h3>退出级</h3>
         <p class="muted">止盈、止损、分批档位、本金抽回、延迟卖出、盈利目标与超时退出。决定「什么时候、以什么节奏离场」。</p>
+      </div>
+    </div>
+    <div class="arch" role="img" aria-label="三层策略结构图：钱包级、模板级、退出级逐层生效">
+      <div class="arch-title">三层结构 <span>上层决定跟谁，下层决定怎么跟、何时退</span></div>
+      <div class="layers">
+        <div class="layer"><div class="layer-h">钱包级<small>决定跟谁</small></div><p>高频还是低频 · 风险等级 · 是否跟卖 · 绑定哪套模板</p></div>
+        <div class="pipe-arrow">↓</div>
+        <div class="layer"><div class="layer-h">模板级<small>决定出手</small></div><p>单笔金额 · 滑点 · 优先费与小费 · 触发金额区间 · 池子大小 · 代币上线时长</p></div>
+        <div class="pipe-arrow">↓</div>
+        <div class="layer"><div class="layer-h">退出级<small>决定离场</small></div><p>止盈 · 止损 · 分批档位 · 本金抽回 · 延迟卖出 · 盈利目标与超时退出</p></div>
       </div>
     </div>
   </div>
@@ -73,6 +83,15 @@
           <tr><th scope="row">同时跟单钱包数</th><td>1–3 个</td><td>3–8 个</td><td>10 个以上</td></tr>
         </tbody>
       </table>
+    </div>
+    <div class="arch param-chart" role="img" aria-label="三档参数条形对比：保守、均衡、激进">
+      <div class="arch-title">三档参数对比 <span>数值与上方示例表一致，仅为起点</span></div>
+      <div class="param-head"><span></span><span>保守</span><span>均衡</span><span>激进</span></div>
+      <div class="param-row"><span class="param-name">单笔金额</span><span class="param-cell"><i style="width:15%"></i><b>1%–2%</b></span><span class="param-cell"><i style="width:42%"></i><b>3%–5%</b></span><span class="param-cell hot"><i style="width:92%"></i><b>8%–10%</b></span></div>
+      <div class="param-row"><span class="param-name">止损</span><span class="param-cell"><i style="width:36%"></i><b>15%–20%</b></span><span class="param-cell"><i style="width:62%"></i><b>25%–35%</b></span><span class="param-cell hot"><i style="width:94%"></i><b>40%–50%</b></span></div>
+      <div class="param-row"><span class="param-name">止盈目标</span><span class="param-cell"><i style="width:28%"></i><b>25%–40%</b></span><span class="param-cell"><i style="width:64%"></i><b>50%–100%</b></span><span class="param-cell hot"><i style="width:100%"></i><b>150%+</b></span></div>
+      <div class="param-row"><span class="param-name">同时跟单钱包</span><span class="param-cell"><i style="width:20%"></i><b>1–3 个</b></span><span class="param-cell"><i style="width:56%"></i><b>3–8 个</b></span><span class="param-cell hot"><i style="width:100%"></i><b>10 个+</b></span></div>
+      <div class="param-row"><span class="param-name">本金抽回点</span><span class="param-cell"><i style="width:30%"></i><b>涨幅 30%</b></span><span class="param-cell"><i style="width:50%"></i><b>涨幅 50%</b></span><span class="param-cell hot"><i style="width:100%"></i><b>涨幅 100%</b></span></div>
     </div>
   </div>
 </section>

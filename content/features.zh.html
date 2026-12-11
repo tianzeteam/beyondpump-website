@@ -19,8 +19,8 @@
       "a": "有全链路模拟模式：所有下单路径只构造、不提交，用来验证流程。正式上线仍建议先小额实盘，验证成交、滑点与退出逻辑——模拟不能替代实盘验证。"
     },
     {
-      "q": "防重复和黑名单有什么用？",
-      "a": "同一代币对同一触发钱包默认只交易一次，防止重复追单，需要时可手动放开。地址与代币黑名单支持批量导入，在下单前过滤掉你不跟的信号。"
+      "q": "同一代币会被重复跟单吗？",
+      "a": "不会默认重复：同一代币对同一触发钱包只交易一次，防止一个信号被反复放大，需要时可手动放开。"
     }
   ]
 } -->
@@ -63,6 +63,20 @@
         <p class="muted">买入成功后立即进入退出监控：止盈、止损、分批与本金抽回按你的设置执行。</p>
       </div>
     </div>
+    <div class="arch" role="img" aria-label="执行链路信息架构图：从订阅交易流到成交后接管持仓共五个步骤">
+      <div class="arch-title">执行链路 <span>从链上信号到持仓接管，每一步自动完成</span></div>
+      <div class="pipe">
+        <div class="pipe-node"><span class="pipe-num">1</span><div><h4>订阅实时交易流</h4><p>持续监听 Solana 链上买卖事件，不需要盯盘</p></div><span class="pipe-tag">输入</span></div>
+        <div class="pipe-arrow">↓</div>
+        <div class="pipe-node"><span class="pipe-num">2</span><div><h4>识别目标钱包信号</h4><p>匹配监控中的地址，解析市场、代币、方向与金额</p></div></div>
+        <div class="pipe-arrow">↓</div>
+        <div class="pipe-node"><span class="pipe-num">3</span><div><h4>绑定策略模板</h4><p>按该钱包的风格套用金额、滑点、优先费、小费与过滤条件</p></div><span class="pipe-tag">模板级</span></div>
+        <div class="pipe-arrow">↓</div>
+        <div class="pipe-node"><span class="pipe-num">4</span><div><h4>多引擎并行提交</h4><p>同一订单同时发往多家区块引擎，先确认者成交</p></div><span class="pipe-tag">执行</span></div>
+        <div class="pipe-arrow">↓</div>
+        <div class="pipe-node"><span class="pipe-num">5</span><div><h4>成交后接管持仓</h4><p>进入止盈、止损、分批与本金抽回监控</p></div><span class="pipe-tag">退出级</span></div>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -85,6 +99,25 @@
           <tr><th scope="row">防重复交易</th><td>同一代币对同一触发钱包只交易一次，避免一个信号被反复放大</td></tr>
         </tbody>
       </table>
+    </div>
+    <div class="arch" role="img" aria-label="下单前过滤管线：五个过滤条件全部通过才下单">
+      <div class="arch-title">过滤管线 <span>五个条件全部通过，才会下单</span></div>
+      <div class="pipe">
+        <div class="pipe-node"><span class="pipe-num">1</span><div><h4>触发金额区间</h4><p>只跟达到一定规模的买入，过滤试仓与噪音单</p></div></div>
+        <div class="pipe-arrow">↓</div>
+        <div class="pipe-node"><span class="pipe-num">2</span><div><h4>池子大小区间</h4><p>避开流动性过薄或已经过热的池子</p></div></div>
+        <div class="pipe-arrow">↓</div>
+        <div class="pipe-node"><span class="pipe-num">3</span><div><h4>代币上线时长</h4><p>跳过刚创建几秒的极早期代币，或反向排除过旧标的</p></div></div>
+        <div class="pipe-arrow">↓</div>
+        <div class="pipe-node"><span class="pipe-num">4</span><div><h4>地址与代币黑名单</h4><p>已知砸盘地址、貔貅项目方永不跟单，支持批量导入</p></div></div>
+        <div class="pipe-arrow">↓</div>
+        <div class="pipe-node"><span class="pipe-num">5</span><div><h4>防重复交易</h4><p>同一代币对同一触发钱包只交易一次</p></div></div>
+        <div class="pipe-arrow">↓</div>
+      </div>
+      <div class="pipe-branch">
+        <div class="pipe-end pass"><h4>全部通过 → 下单执行</h4><p>按绑定模板的金额、滑点与费用提交订单</p></div>
+        <div class="pipe-end"><h4>任一不通过 → 放弃信号</h4><p>不下单、不追涨，该信号直接跳过</p></div>
+      </div>
     </div>
   </div>
 </section>
@@ -123,6 +156,23 @@
       <span class="note-title">退出检查依赖价格事件</span>
       <p>止盈、止损与本金抽回在有新的价格更新时判定。冷门标的可能长时间没有成交，退出条件也就不会被触发——这是所有跟单系统共同的现实约束。</p>
     </div>
+    <div class="arch" role="img" aria-label="退出决策图：止损、分批、本金抽回与跟卖四种触发条件">
+      <div class="arch-title">退出决策 <span>四种触发条件，分别处理</span></div>
+      <div class="pipe">
+        <div class="pipe-node"><span class="pipe-num">●</span><div><h4>持仓中</h4><p>随价格更新持续判定下列退出条件</p></div><span class="pipe-tag">监控中</span></div>
+        <div class="pipe-arrow">↓</div>
+      </div>
+      <div class="arch-grid2">
+        <div class="pipe-end"><h4>止损触发</h4><p>全部卖出，单笔风险在入场时即封顶</p></div>
+        <div class="pipe-end"><h4>止盈档位到达</h4><p>卖出一档，剩余仓位继续持有</p></div>
+        <div class="pipe-end"><h4>本金抽回点到达</h4><p>卖出回收本金的比例，剩余仓位用利润持有</p></div>
+        <div class="pipe-end"><h4>跟卖信号</h4><p>被跟钱包卖出时按比例跟随卖出</p></div>
+      </div>
+      <div class="pipe-arrow">↓</div>
+      <div class="pipe-branch" style="grid-template-columns:1fr;max-width:880px">
+        <div class="pipe-end loop"><h4>剩余仓位继续监控</h4><p>未触发退出条件的部分一直循环判定，直到止盈、止损或跟卖触发</p></div>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -160,10 +210,9 @@
           <tr><th scope="col">模块</th><th scope="col">你能做什么</th></tr>
         </thead>
         <tbody>
-          <tr><th scope="row">钱包</th><td>添加、停用、编辑监控钱包，查看分类与风险标签</td></tr>
-          <tr><th scope="row">策略模板</th><td>新建与复用模板，指定默认模板，按钱包绑定</td></tr>
-          <tr><th scope="row">黑名单</th><td>管理地址与代币黑名单，支持批量导入</td></tr>
-          <tr><th scope="row">运行控制</th><td>查看运行状态，调整卖出模式与分批档位，必要时重启进程</td></tr>
+          <tr><th scope="row">聪明钱包</th><td>添加、停用、编辑监控钱包，查看分类与风险标签</td></tr>
+          <tr><th scope="row">每钱包设置</th><td>每个钱包独立设置止盈、止损与是否跟卖</td></tr>
+          <tr><th scope="row">运行状态</th><td>查看监控与运行状态，必要时重启进程</td></tr>
           <tr><th scope="row">访问安全</th><td>账号密码登录，登录状态有时效；建议部署在反向代理后并限制来源</td></tr>
         </tbody>
       </table>
@@ -174,49 +223,31 @@
 <section class="section">
   <div class="wrap">
     <h2>后台一览</h2>
-    <p class="lead">上面表格里的模块，在后台里是这样的：左侧是六个管理模块，右侧是正在监控的聪明钱包、当前参数模板与交易市场开关。全部浏览器操作，不需要写代码。</p>
+    <p class="lead">上面表格里的操作，在后台里就是这一个界面：全部聪明钱包集中在一张表里管理，每个钱包独立设置止盈、止损与跟卖。浏览器操作，不需要写代码。</p>
     <div class="dash-mock" aria-label="后台界面示意">
       <div class="dash-bar"><span class="mock-dot dot-r"></span><span class="mock-dot dot-y"></span><span class="mock-dot dot-g"></span><span class="dash-title">BeyondPump 控制台</span><span class="mock-live">运行中</span></div>
-      <div class="dash-body">
-        <div class="dash-side">
-          <span class="active">聪明钱包管理</span><span>交易钱包管理</span><span>参数模板</span><span>交易设置</span><span>卖出全局设置</span><span>黑名单管理</span>
-        </div>
-        <div class="dash-main">
-          <h3>聪明钱包管理</h3>
-          <table class="dash-table">
-            <thead><tr><th>钱包地址</th><th>备注</th><th>风险</th><th>参与</th><th>状态</th></tr></thead>
-            <tbody>
-              <tr><td class="mono">7xKz…9fQp</td><td>趋势主仓</td><td>中</td><td>外盘</td><td><span class="dash-pill pill-on">监控中</span></td></tr>
-              <tr><td class="mono">3mNp…8xRw</td><td>打新高频</td><td>高</td><td>内盘</td><td><span class="dash-pill pill-on">监控中</span></td></tr>
-              <tr><td class="mono">9vAb…2kLm</td><td>低频观察</td><td>低</td><td>外盘</td><td><span class="dash-pill pill-idle">已停用</span></td></tr>
-            </tbody>
-          </table>
-          <h3>参数模板</h3>
-          <div class="dash-cols">
-            <div>
-              <div class="dash-field"><span class="f-name">购买金额</span><span class="dash-slider"><i style="width:45%"></i></span></div>
-              <div class="dash-field"><span class="f-name">买入滑点</span><span class="dash-slider"><i style="width:60%"></i></span></div>
-              <div class="dash-field"><span class="f-name">买入优先费</span><span class="dash-slider"><i style="width:35%"></i></span></div>
-              <div class="dash-field"><span class="f-name">买入小费</span><span class="dash-slider"><i style="width:50%"></i></span></div>
-            </div>
-            <div>
-              <div class="dash-field"><span class="f-name">卖出滑点</span><span class="dash-slider warn"><i style="width:55%"></i></span></div>
-              <div class="dash-field"><span class="f-name">卖出优先费</span><span class="dash-slider warn"><i style="width:30%"></i></span></div>
-              <div class="dash-field"><span class="f-name">卖出小费</span><span class="dash-slider warn"><i style="width:40%"></i></span></div>
-              <div class="dash-field"><span class="f-name">卖出延迟</span><span class="dash-slider warn"><i style="width:25%"></i></span></div>
-            </div>
+      <div class="dash-main">
+        <h3>聪明钱包管理</h3>
+        <table class="dash-table">
+          <thead><tr><th>钱包地址</th><th>备注</th><th>风险</th><th>参与</th><th>状态</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">7xKz…9fQp</td><td>趋势主仓</td><td>中</td><td>外盘</td><td><span class="dash-pill pill-on">监控中</span></td></tr>
+            <tr><td class="mono">3mNp…8xRw</td><td>打新高频</td><td>高</td><td>内盘</td><td><span class="dash-pill pill-on">监控中</span></td></tr>
+            <tr><td class="mono">9vAb…2kLm</td><td>低频观察</td><td>低</td><td>外盘</td><td><span class="dash-pill pill-idle">已停用</span></td></tr>
+          </tbody>
+        </table>
+        <h3>每钱包设置</h3>
+        <div class="dash-cols">
+          <div>
+            <div class="dash-field"><span class="f-name">止盈百分比</span><span class="dash-slider"><i style="width:55%"></i></span></div>
+            <div class="dash-field"><span class="f-name">止损百分比</span><span class="dash-slider warn"><i style="width:40%"></i></span></div>
           </div>
-          <h3>交易设置</h3>
-          <div class="dash-switches">
-            <span class="dash-switch"><span class="toggle"></span>Pump.fun</span>
-            <span class="dash-switch"><span class="toggle"></span>Pump AMM</span>
-            <span class="dash-switch"><span class="toggle"></span>Raydium V4</span>
-            <span class="dash-switch"><span class="toggle"></span>Raydium Launchpad</span>
-            <span class="dash-switch"><span class="toggle"></span>Raydium CPMM</span>
-            <span class="dash-switch"><span class="toggle"></span>Meteora DBC</span>
+          <div>
+            <div class="dash-field"><span class="f-name">启用监控</span><span class="dash-switch"><span class="toggle"></span></span></div>
+            <div class="dash-field"><span class="f-name">启用跟卖</span><span class="dash-switch"><span class="toggle"></span></span></div>
           </div>
-          <p class="dash-note">界面示意：钱包地址已掩码，滑杆位置为示意、不代表默认参数，私钥与资金信息不在此展示。</p>
         </div>
+        <p class="dash-note">界面示意：钱包地址已掩码，滑杆位置为示意、不代表默认参数，私钥与资金信息不在此展示。</p>
       </div>
     </div>
   </div>
