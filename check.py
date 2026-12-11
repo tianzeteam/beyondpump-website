@@ -161,6 +161,8 @@ def check_machine_files(errors: list[str], warnings: list[str]) -> None:
 
     full = (DIST / "llms-full.txt").read_text("utf-8")
     for page in sorted(DIST.rglob("*.html")):
+        if page.name == "404.html":
+            continue
         title = re.search(r"<title>(.*?)</title>", page.read_text("utf-8"), re.S)
         if title and html.unescape(title.group(1)).strip() not in full:
             warnings.append(f"llms-full.txt: no section for {page.relative_to(DIST)}")

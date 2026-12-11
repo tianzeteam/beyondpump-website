@@ -1,5 +1,6 @@
 {
   "url": "https://beyondpump.app",
+  "indexnow_key": "dbd18e16cf2e4fa4279fb852effd4f97",
   "brand": "BeyondPump",
   "tagline": {
     "zh": "Solana 聪明钱包跟单系统",
@@ -21,6 +22,7 @@
       { "key": "strategies", "label": "跟单策略" },
       { "key": "service", "label": "服务与交付" },
       { "key": "security", "label": "安全与风险" },
+      { "key": "about", "label": "关于我们" },
       { "key": "blog", "label": "洞察" },
       { "key": "faq", "label": "FAQ" }
     ],
@@ -31,6 +33,7 @@
       { "key": "strategies", "label": "Strategies" },
       { "key": "service", "label": "Delivery" },
       { "key": "security", "label": "Risk" },
+      { "key": "about", "label": "About" },
       { "key": "blog", "label": "Insights" },
       { "key": "faq", "label": "FAQ" }
     ]
@@ -54,6 +57,7 @@
   "product": {
     "name": "BeyondPump 聪明钱包跟单系统",
     "version": "V7.1.1",
+    "name_en": "BeyondPump Solana Smart-Wallet Copy Trading System",
     "application_category": "FinanceApplication",
     "application_subcategory": "Copy Trading Software",
     "operating_system": "Linux",
@@ -81,6 +85,17 @@
       "地址与代币黑名单，支持批量导入",
       "多家区块引擎并行提交，先确认者成交",
       "浏览器管理后台：钱包、策略、黑名单、运行状态"
+    ],
+    "capabilities_en": [
+      "Per-wallet take-profit, stop-loss and maximum holding settings",
+      "Reusable strategy templates: order size, slippage, priority fee, tip, trigger range and pool filters",
+      "Capital recovery: at the target gain, sell enough to withdraw the principal and hold the remainder",
+      "Staged take-profit in tranches, plus delayed exits",
+      "Follow-sells: mirror a followed wallet's sells proportionally",
+      "Duplicate guard: one trade per token per trigger wallet, manually releasable",
+      "Address and token blacklists with bulk import",
+      "Parallel submission through multiple block engines; the first confirmed fills",
+      "Browser console: wallets, strategies, blacklist and running status"
     ],
     "delivery": [
       { "name": "自行部署", "detail": "提供安装包与部署手册，你在自己的 Linux 服务器上运行，数据与私钥完全自持。" },

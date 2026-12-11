@@ -1,6 +1,7 @@
 <!--meta {
   "title": "Combining exits: stops, tranches and capital recovery",
   "description": "Single exits, staged take-profit and capital recovery compared, plus the order that works: protect the principal first, then optimise the upside.",
+  "updated": "2026-12-11",
   "keywords": [
     "take profit",
     "stop loss",
@@ -33,7 +34,7 @@
   </div>
 
   <h2>The order: protect capital first</h2>
-  <p>The combination that causes the least trouble is stop-loss, then capital recovery, then staged profit:</p>
+  <p>The combination that causes the least trouble is <a href="/en/features/">stop-loss, then capital recovery, then staged profit</a>:</p>
   <ol>
     <li><strong>Stop first.</strong> Define the worst case per trade at a level you can absorb many times in a row.</li>
     <li><strong>Recover the principal.</strong> At a set gain, sell enough that the remainder can swing without touching your capital.</li>
@@ -57,5 +58,14 @@
     <li><strong>Balanced trend:</strong> 30% stop, recover principal at +50%, sell the remainder at 2x and 3x.</li>
     <li><strong>Low-frequency core:</strong> 35% stop, no recovery, three or more tranches, runner exits with the copied wallet.</li>
   </ul>
-  <p>Parameters are only a starting point. What you actually need to watch is the gap between intended and realised exit price, and whether the pool can absorb your size when you leave.</p>
+  <p>Parameters are only a starting point — which exit and money-management controls the system actually provides are listed under <a href="/en/features/">capabilities</a>, and the <a href="/en/strategies/">strategy page</a> shows starting values. What you actually need to watch is the gap between intended and realised exit price, and whether the pool can absorb your size when you leave.</p>
+
+  <h2>One piece of arithmetic before you go live</h2>
+  <p>How much to sell at capital recovery is determined by the target gain, not by feel:</p>
+  <ul>
+    <li>Recovering the full principal at +50% means selling about two-thirds of the position; the remaining third is all profit.</li>
+    <li>Recovering at 2x means selling about half.</li>
+    <li>An earlier recovery point sells a larger share and leaves a smaller remainder — trading potential upside for certain safety.</li>
+  </ul>
+  <p>Do the sum first: is what remains worth holding? If only a sliver is left, a single exit is cleaner; if a meaningful share remains, the combination earns its place.</p>
 </article>

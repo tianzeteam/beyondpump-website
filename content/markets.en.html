@@ -1,6 +1,7 @@
 <!--meta {
   "title": "Markets - Pump.fun, Raydium and Meteora",
   "description": "Six Solana markets covered for copy-buys and copy-sells: Pump.fun, Pump AMM, Raydium V4, Launchpad, CPMM and Meteora DBC. DLMM and Jupiter excluded.",
+  "updated": "2026-12-11",
   "keywords": [
     "Pump.fun copy trading",
     "Raydium copy trading",
@@ -9,7 +10,26 @@
     "launchpad trading",
     "PumpSwap"
   ],
-  "nav_label": "Markets"
+  "nav_label": "Markets",
+  "faq_title": "Market questions",
+  "faq": [
+    {
+      "q": "Which markets are supported?",
+      "a": "Pump.fun (bonding curve), Pump AMM (PumpSwap), Raydium V4, Raydium Launchpad, Raydium CPMM and Meteora DBC — all six support copy-buys and copy-sells."
+    },
+    {
+      "q": "Why are Meteora DLMM and Jupiter routing excluded?",
+      "a": "The current version does not support either venue. If your wallets trade mainly on DLMM or through Jupiter routing, confirm coverage before deciding; we do not promise vague future support."
+    },
+    {
+      "q": "Can all six markets be followed at once?",
+      "a": "Yes — a wallet's signal executes on the market where it traded. Pool depth differs sharply by venue, so order size and slippage should be templated per market and wallet style."
+    },
+    {
+      "q": "What is the source of truth for new markets?",
+      "a": "The markets page and the machine-readable product.json. Until a venue is listed there, do not plan your copy trading around it."
+    }
+  ]
 } -->
 <section class="section">
   <div class="wrap">
@@ -103,6 +123,7 @@
   </div>
 </section>
 
+{{faq}}
 <section class="section">
   <div class="wrap">
     <div class="cta">

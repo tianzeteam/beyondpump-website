@@ -1,6 +1,7 @@
 <!--meta {
   "title": "Risk and security - custody, controls and limits",
   "description": "Funds and keys stay with you. The controls provided, the ones missing, console hardening, and the trading risks you must accept before going live.",
+  "updated": "2026-12-11",
   "keywords": [
     "copy trading risk",
     "self-custody keys",
@@ -8,7 +9,26 @@
     "position limits",
     "self-hosted security"
   ],
-  "nav_label": "Risk"
+  "nav_label": "Risk",
+  "faq_title": "Security and risk questions",
+  "faq": [
+    {
+      "q": "Who holds the funds and keys?",
+      "a": "You do. The system runs on your own server and keys stay in local configuration; we never custody funds and cannot move your assets. After assisted deployment, change the console password and related keys immediately."
+    },
+    {
+      "q": "Are there position caps or a daily loss circuit breaker?",
+      "a": "No — that is an explicit product boundary, and capital-level risk control stays with you. Set order size, stops and tolerable consecutive stops at parameter stage."
+    },
+    {
+      "q": "Does the software check token safety?",
+      "a": "It does not check mint or freeze authorities or liquidity locks. It provides signal-level filters — address and token blacklists and pool filters — which do not replace checking the token itself."
+    },
+    {
+      "q": "Who is responsible if I lose money?",
+      "a": "You are. There are no return guarantees and past performance does not predict future results; the system provides execution tooling and strategy configuration support, while trading risk remains yours."
+    }
+  ]
 } -->
 <section class="section">
   <div class="wrap">
@@ -111,6 +131,7 @@
   </div>
 </section>
 
+{{faq}}
 <section class="section">
   <div class="wrap">
     <div class="cta">

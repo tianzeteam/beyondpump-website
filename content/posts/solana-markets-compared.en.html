@@ -1,0 +1,44 @@
+<!--meta {
+  "title": "Copy trading Pump.fun, PumpSwap, Raydium and Meteora: what differs",
+  "description": "Six Solana markets compared for copy trading: curve, AMM, launchpad and CPMM liquidity, and what to watch on each venue before you follow.",
+  "updated": "2026-12-11",
+  "keywords": ["Pump.fun copy trading", "PumpSwap copy trading", "Raydium copy trading", "Meteora copy trading", "Solana markets compared"],
+  "date": "2026-12-08",
+  "nav_label": "Six markets compared"
+} -->
+<article class="post-body">
+  <h1>Copy trading Pump.fun, PumpSwap, Raydium and Meteora: what differs</h1>
+  <p class="post-meta"><time datetime="2026-12-08">2026-12-08</time> · BeyondPump</p>
+
+  <p>All six are "copy-buy and copy-sell", but the mechanics differ enough that identical settings across venues are a common source of unexplained copy-trading losses. Per market:</p>
+
+  <div class="table-scroll">
+    <table class="spec">
+      <caption>Mechanics and copy trading notes per market</caption>
+      <thead>
+        <tr><th scope="col">Market</th><th scope="col">Mechanic</th><th scope="col">Liquidity shape</th><th scope="col">Copy trading watch-outs</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Pump.fun (bonding curve)</th><td>Bonding curve until the graduation threshold</td><td>Shallow early pools, steep price action</td><td>Exits must be fast; a single take-profit often beats many tranches (see <a href="/en/blog/exit-strategy/">combining exits</a>)</td></tr>
+        <tr><th scope="row">Pump AMM (PumpSwap)</th><td>Post-graduation AMM pool</td><td>Depth grows with market cap</td><td>Standard AMM slippage logic; minimum-pool filter still applies</td></tr>
+        <tr><th scope="row">Raydium V4</th><td>Classic constant-product AMM</td><td>Many deep, established pools</td><td>Suits larger trend follows; deviation usually more contained</td></tr>
+        <tr><th scope="row">Raydium Launchpad</th><td>New-token launch pools</td><td>Heat concentrates instantly, window is seconds</td><td>Session fit and queue position matter more than parameters; accept missing trades</td></tr>
+        <tr><th scope="row">Raydium CPMM</th><td>Concentrated-liquidity pools</td><td>Depth concentrated inside the price range</td><td>Small deviation inside the range; liquidity drops sharply outside it</td></tr>
+        <tr><th scope="row">Meteora DBC</th><td>Dynamic bonding curve</td><td>Depth varies by curve stage</td><td>Set minimum pool size by stage; treat early stages as thin pools</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Why one wallet needs per-market templates</h2>
+  <p>A single wallet may launch-trade on the curve and trend-trade on outer markets. The curve wants fill certainty; outer markets want cost control. One slippage and size setting cannot serve both — tier templates <a href="/en/strategies/">by market type on top of wallet tiers</a>, rather than blending everything into one parameter set.</p>
+
+  <h2>The real difference is the exit</h2>
+  <p>Entries look similar across the six; exits expose the difference immediately. On the curve, one beat of hesitation and the price is gone. On a launchpad, the heat window closing means nobody is left to sell to. Deep pools can be exited patiently in tranches. Write one exit rule per market before you write any entry parameter — it is worth more.</p>
+
+  <div class="note note-warn">
+    <span class="note-title">Two venues explicitly out of scope</span>
+    <p>Meteora DLMM and Jupiter routing are not supported — not "not yet connected". If your wallets trade mainly there, confirm coverage on the <a href="/en/markets/">markets page</a> before planning around it.</p>
+  </div>
+
+  <p>To tier parameters by your wallets' actual distribution, start from the <a href="/en/markets/">market coverage</a> and the <a href="/en/blog/copy-trading-parameters/">parameter guide</a>, then validate deviation at minimum size.</p>
+</article>

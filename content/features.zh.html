@@ -1,8 +1,28 @@
 <!--meta {
   "title": "能力详解 — BeyondPump 聪明钱包跟单系统",
   "description": "BeyondPump 的能力清单：自动跟随与执行、下单前的多重过滤、分批止盈与本金抽回、多钱包分层管理、浏览器后台与全链路模拟模式，帮助你稳定复制交易纪律。",
+  "updated": "2026-12-11",
   "keywords": ["跟单功能", "自动跟单", "止盈止损", "分批止盈", "本金抽回", "跟单风控", "多钱包管理"],
-  "nav_label": "能力"
+  "nav_label": "能力",
+  "faq_title": "能力相关常见问题",
+  "faq": [
+    {
+      "q": "跟卖是怎么工作的？",
+      "a": "被跟钱包卖出时，系统按比例跟随卖出，与你自设的止盈止损独立运行。被跟钱包本身退出很快时，跟卖往往比等自己的目标价更重要。"
+    },
+    {
+      "q": "止盈止损可以按钱包分别设置吗？",
+      "a": "可以。每个钱包有独立的止盈、止损与最长持仓设置；重复使用的单笔金额、滑点、优先费等参数收敛为策略模板，不同风格用不同模板。"
+    },
+    {
+      "q": "有模拟模式吗？上线前怎么验证？",
+      "a": "有全链路模拟模式：所有下单路径只构造、不提交，用来验证流程。正式上线仍建议先小额实盘，验证成交、滑点与退出逻辑——模拟不能替代实盘验证。"
+    },
+    {
+      "q": "防重复和黑名单有什么用？",
+      "a": "同一代币对同一触发钱包默认只交易一次，防止重复追单，需要时可手动放开。地址与代币黑名单支持批量导入，在下单前过滤掉你不跟的信号。"
+    }
+  ]
 } -->
 <section class="section">
   <div class="wrap">
@@ -14,8 +34,13 @@
       <li><span class="badge">多钱包并行</span></li>
       <li><span class="badge">全链路模拟</span></li>
     </ul>
+    <figure class="flow-figure">
+      <img src="/static/img/flow-zh.svg" alt="BeyondPump 跟单流程：跟踪指定钱包、过滤信号、按策略模板执行、持仓退出、跟卖与复盘" width="1200" height="300">
+      <figcaption>从信号到退出的完整链路（示意图）</figcaption>
+    </figure>
   </div>
 </section>
+
 
 <section class="section">
   <div class="wrap">
@@ -163,6 +188,7 @@
   </div>
 </section>
 
+{{faq}}
 <section class="section">
   <div class="wrap">
     <div class="cta">

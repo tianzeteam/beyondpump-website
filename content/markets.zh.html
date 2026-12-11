@@ -1,6 +1,7 @@
 <!--meta {
   "title": "支持市场 — Pump.fun、Raydium、Meteora 跟单",
   "description": "BeyondPump 覆盖 Solana 六个主流市场：Pump.fun 内盘、Pump AMM、Raydium V4、Launchpad、CPMM 与 Meteora DBC，均支持跟买跟卖。",
+  "updated": "2026-12-11",
   "keywords": [
     "Pump.fun 跟单",
     "Raydium 跟单",
@@ -9,7 +10,26 @@
     "打新跟单",
     "PumpSwap"
   ],
-  "nav_label": "支持市场"
+  "nav_label": "支持市场",
+  "faq_title": "市场相关常见问题",
+  "faq": [
+    {
+      "q": "支持哪些市场？",
+      "a": "Pump.fun 内盘、Pump AMM（PumpSwap）、Raydium V4、Raydium Launchpad、Raydium CPMM 与 Meteora DBC，六个市场都支持跟买与跟卖。"
+    },
+    {
+      "q": "为什么 Meteora DLMM 和 Jupiter 不在支持范围？",
+      "a": "当前版本明确不支持这两个场所。如果你的钱包主要在 DLMM 或 Jupiter 路由交易，请先确认覆盖范围再决定；我们不会含糊地承诺即将支持。"
+    },
+    {
+      "q": "六个市场可以同时跟吗？",
+      "a": "可以，同一钱包的信号会按其成交所在的市场执行。注意不同市场的池子深度差异很大，单笔金额与滑点参数应按市场和钱包风格分模板设置。"
+    },
+    {
+      "q": "新增市场以什么为准？",
+      "a": "以本站支持市场页和机器可读的 product.json 更新为准。在正式列入支持范围之前，不要按已支持来规划你的跟单方案。"
+    }
+  ]
 } -->
 <section class="section">
   <div class="wrap">
@@ -103,6 +123,7 @@
   </div>
 </section>
 
+{{faq}}
 <section class="section">
   <div class="wrap">
     <div class="cta">

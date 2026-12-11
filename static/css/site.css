@@ -62,6 +62,8 @@ p { margin: 0 0 1em; }
 a { color: var(--accent); text-underline-offset: .18em; }
 a:hover { color: var(--accent-strong); }
 img, svg { max-width: 100%; }
+.flow-figure { margin: 0; }
+.flow-figure figcaption { color: var(--muted); font-size: .9rem; margin-top: .6rem; text-align: center; }
 ul, ol { margin: 0 0 1em; padding-left: 1.3em; }
 li { margin-bottom: .35em; }
 strong { font-weight: 650; }

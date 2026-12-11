@@ -1,7 +1,7 @@
 {
   "name": "BeyondPump - Solana copy trading bot",
   "short_name": "BeyondPump",
-  "description": "Self-hosted Solana copy trading bot: Yellowstone gRPC, six venues, nine submission channels.",
+  "description": "BeyondPump — Solana 聪明钱包跟单系统：自托管或代部署，覆盖六大 Solana 市场，资金与私钥由你自持。",
   "start_url": "/",
   "scope": "/",
   "display": "browser",

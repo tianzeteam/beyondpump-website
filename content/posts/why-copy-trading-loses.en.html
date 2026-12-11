@@ -1,6 +1,7 @@
 <!--meta {
   "title": "Five reasons copy trading loses money",
   "description": "Losses rarely come from the tool: late entries, oversized orders, skipped stops, the wrong wallet, thin liquidity — each with a concrete fix.",
+  "updated": "2026-12-11",
   "keywords": [
     "copy trading losses",
     "copy trading risk",
@@ -33,17 +34,17 @@
   </ul>
 
   <h2>3. Not honouring the stop</h2>
-  <p>Setting a stop wider than what you would actually execute by hand means having no stop. Curve tokens retrace faster than people react; by the time it is clear, the price has halved.</p>
+  <p>Setting a <a href="/en/blog/exit-strategy/">stop</a> wider than what you would actually execute by hand means having no stop. Curve tokens retrace faster than people react; by the time it is clear, the price has halved.</p>
 
   <h2>4. Following the wrong wallet</h2>
-  <p>Some addresses profit because they know earlier than you, or because they are the issuer. You copy their fills, not their information edge. More subtly, styles drift: trend trading for two weeks, then launches — and every parameter you set stops applying.</p>
+  <p>Some addresses profit because they know earlier than you, or because they are the issuer. You copy their fills, not their information edge. More subtly, styles drift: trend trading for two weeks, then launches — and every parameter you set stops applying. How to screen for this is covered in <a href="/en/blog/choosing-wallets/">how to pick wallets worth copy trading</a>.</p>
   <ul>
     <li>Review the followed wallet's style for stability on a schedule.</li>
     <li>Replace addresses that lag for weeks instead of re-tuning around them.</li>
   </ul>
 
   <h2>5. Ignoring liquidity</h2>
-  <p>Entry slippage and exit slippage are different problems. The thinner the pool, the harder the exit, and the more the paper profit shrinks — or fails to fill at all.</p>
+  <p>Entry slippage and exit slippage are different problems. The thinner the pool, the harder the exit, and the more the paper profit shrinks — or fails to fill at all. Pool depth varies sharply by venue; see <a href="/en/markets/">markets covered</a>.</p>
   <div class="table-scroll">
     <table class="spec">
       <caption>Cause and concrete fix</caption>
@@ -68,4 +69,14 @@
     <li>Is my order size beyond what I can actually tolerate?</li>
   </ol>
   <p>Those three answers usually locate the problem in selection, execution or money management — not in the software.</p>
+
+  <h2>Turn the five causes into five weekly checks</h2>
+  <ul>
+    <li>Late entries: did the average signal-to-fill gap widen this week?</li>
+    <li>Oversizing: is each order still at or under 5% of copy capital?</li>
+    <li>Stops: did every triggered stop execute as configured?</li>
+    <li>Wallet: has the followed address's style changed versus last week?</li>
+    <li>Liquidity: how far apart were this week's exit and entry slippage?</li>
+  </ul>
+  <p>Any item that deteriorates two weeks running gets fixed first — before judging the wallet itself.</p>
 </article>

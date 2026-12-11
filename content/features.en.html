@@ -1,6 +1,7 @@
 <!--meta {
   "title": "Capabilities - BeyondPump Solana Copy Trading",
   "description": "What BeyondPump does: follow and execute automatically, filter signals before buying, exit in stages with capital recovery, manage wallets by tier.",
+  "updated": "2026-12-11",
   "keywords": [
     "copy trading features",
     "automated copy trading",
@@ -9,7 +10,26 @@
     "capital recovery",
     "wallet tiers"
   ],
-  "nav_label": "Capabilities"
+  "nav_label": "Capabilities",
+  "faq_title": "Capability questions",
+  "faq": [
+    {
+      "q": "How do follow-sells work?",
+      "a": "When a followed wallet sells, the system mirrors the sell proportionally, independently of your own take-profit and stop-loss. If the followed wallet exits fast, following its sell matters more than waiting for your target."
+    },
+    {
+      "q": "Can take-profit and stop-loss be set per wallet?",
+      "a": "Yes. Each wallet carries its own take-profit, stop-loss and maximum holding settings; shared values such as order size, slippage and priority fee live in reusable strategy templates, one per style."
+    },
+    {
+      "q": "Is there a simulation mode? How do I validate before going live?",
+      "a": "Yes — a full-path simulation mode builds every order path without submitting it. Before scaling, still run a minimum-size live pilot to verify fills, slippage and exits; simulation does not replace live validation."
+    },
+    {
+      "q": "What are the duplicate guard and blacklists for?",
+      "a": "By default the same token trades only once per trigger wallet, preventing duplicate chasing; it can be released manually. Address and token blacklists support bulk import and filter signals before any order is sent."
+    }
+  ]
 } -->
 <section class="section">
   <div class="wrap">
@@ -21,8 +41,13 @@
       <li><span class="badge">Many wallets in parallel</span></li>
       <li><span class="badge">End-to-end simulation</span></li>
     </ul>
+    <figure class="flow-figure">
+      <img src="/static/img/flow-en.svg" alt="BeyondPump copy trading flow: follow chosen wallets, filter signals, execute by strategy template, hold and exit, follow-sells and review" width="1200" height="300">
+      <figcaption>The full chain from signal to exit (diagram)</figcaption>
+    </figure>
   </div>
 </section>
+
 
 <section class="section">
   <div class="wrap">
@@ -170,6 +195,7 @@
   </div>
 </section>
 
+{{faq}}
 <section class="section">
   <div class="wrap">
     <div class="cta">

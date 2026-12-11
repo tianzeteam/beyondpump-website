@@ -1,6 +1,7 @@
 <!--meta {
   "title": "From pilot to scale: the right rollout order",
   "description": "Do not go live at full size. Five stages — single wallet at minimum size, verify fills, split into tiers, add wallets, then scale — with a pass criterion for each.",
+  "updated": "2026-12-11",
   "keywords": ["copy trading rollout", "pilot trading", "live validation", "scaling position size", "deployment"],
   "date": "2026-11-26",
   "nav_label": "From pilot to scale"
@@ -32,10 +33,10 @@
   <p>The first goal is not profit, it is a working chain: signal detected, order sent, position taken over, exit triggered. Losing a little here is normal — treat it as testing cost.</p>
 
   <h2>Stage two: measure the gap</h2>
-  <p>Record the signal price and the fill price for every trade and average the difference. That number decides how much size you can carry: the wider the gap, the smaller the order or the deeper the pool you should require.</p>
+  <p>Record the signal price and the fill price for every trade and average the difference. That number decides how much size you can carry: the wider the gap, the smaller the order or the deeper the pool — check which markets offer that depth on the <a href="/en/markets/">markets page</a>.</p>
 
   <h2>Stage three: split, do not stack parameters</h2>
-  <p>Many people pour every wallet into one parameter set and then micro-tune it. The correct move is to group first — scalping in one group, trend in another, each with its own template. Only then does tuning mean anything.</p>
+  <p>Many people pour every wallet into one parameter set and then micro-tune it. The correct move is to <a href="/en/strategies/">group into tiers first</a> — scalping in one group, trend in another, each with its own template. Only then does tuning mean anything.</p>
 
   <h2>Stage four: add wallets by exposure, not by count</h2>
   <p>More wallets means more overlapping positions. Before adding one, ask: if all of them buy at once, what is my total exposure and worst-case drawdown?</p>
@@ -54,4 +55,12 @@
     <li>At current size, how much would the worst day cost?</li>
   </ol>
   <p>Answer those clearly and you may add size. If you cannot, hold where you are and keep watching.</p>
+
+  <h2>Keep one checkable record per stage</h2>
+  <ul>
+    <li>A deviation sheet: signal, fill and exit price per trade, averaged weekly.</li>
+    <li>A wallet roster: date added, style group and date removed, so drift is visible at a glance.</li>
+    <li>A total-exposure cap: write one number — the worst case if every wallet buys at once — and add no wallet beyond it.</li>
+  </ul>
+  <p>The bookkeeping can stay simple; what matters is that every step has a number behind it. Scaling without records is just sizing by feel.</p>
 </article>

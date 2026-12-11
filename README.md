@@ -36,6 +36,8 @@ drift from the HTML:
 - `sitemap.xml` — every canonical URL with `xhtml:link` hreflang alternates
 - `robots.txt` — explicit blocks for search and AI crawlers, sitemap reference
 - `llms.txt` / `llms-full.txt` — curated index and full text ([llmstxt.org](https://llmstxt.org/))
+- `llms-full.zh.txt` / `llms-full.en.txt` — per-language full text
+- IndexNow key file at the dist root (key in `site.json`); `deploy-pages.sh` pings all sitemap URLs after publishing
 - `product.json` — machine-readable venues (program IDs), features, risk controls, API routes, known limitations
 - `feed.xml` / `feed.en.xml` — Atom feeds for blog posts
 - per-page JSON-LD: Organization, WebSite, SoftwareApplication,
@@ -71,7 +73,14 @@ The site sells a product, not an implementation. Keep it commercial:
 ## SEO and AI indexing
 
 `build.py` regenerates from one page registry: `sitemap.xml` (with hreflang
-alternates), `robots.txt` (search + AI crawler blocks), `llms.txt`,
-`llms-full.txt`, `product.json` (markets, capabilities, delivery, onboarding,
-boundaries, support), Atom feeds and per-page JSON-LD (Organization, WebSite,
-SoftwareApplication, BreadcrumbList, BlogPosting, FAQPage).
+alternates), `robots.txt` (search + AI crawler blocks), `llms.txt` (product
+facts + English and Chinese page lists), `llms-full.txt` / `llms-full.zh.txt`
+/ `llms-full.en.txt`, `product.json` (markets, capabilities in both languages,
+delivery, onboarding, boundaries, support), Atom feeds, the IndexNow key
+file, and per-page JSON-LD (Organization, WebSite, SoftwareApplication,
+BreadcrumbList, BlogPosting, FAQPage). FAQPage coverage includes home, the
+FAQ page and the features/markets/service/security pages. Blog posts get a
+templated footer (related pages, more posts, CTA) plus in-body contextual
+links. Per-page `updated` dates in front matter drive sitemap `lastmod` —
+no rebuild churn. Search-console submission and off-site distribution
+checklist/drafts: `docs/distribution.md`.

@@ -1,0 +1,53 @@
+<!--meta {
+  "title": "How to find smart wallets: from screening to validation",
+  "description": "Finding Solana smart wallets, step by step: screen on win rate, payoff and turnover, exclude issuer and speed-only addresses, then validate with a two-week pilot.",
+  "updated": "2026-12-11",
+  "keywords": ["finding smart wallets", "smart wallet screening", "on-chain address analysis", "copy trading wallets"],
+  "date": "2026-12-03",
+  "nav_label": "How to find smart wallets"
+} -->
+<article class="post-body">
+  <h1>How to find smart wallets: from screening to validation</h1>
+  <p class="post-meta"><time datetime="2026-12-03">2026-12-03</time> · BeyondPump</p>
+
+  <p><a href="/en/blog/choosing-wallets/">How to pick wallets worth copy trading</a> covers evaluating an address once you have one. This note goes one step earlier: where addresses come from, and how to screen a pile of candidates down to the few worth validating.</p>
+
+  <h2>Decide which type of wallet you need</h2>
+  <p>Do not start with "which wallet made the most money". Start with which logic you intend to follow — the screening criteria differ completely by type, and running all of them on one parameter set means one template managing three different businesses.</p>
+  <div class="table-scroll">
+    <table class="spec">
+      <caption>Three common smart-wallet types</caption>
+      <thead>
+        <tr><th scope="col">Type</th><th scope="col">Typical shape</th><th scope="col">Confirm before following</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">High-frequency launches</th><td>Many trades a day, very short holds, new tokens on curve and launch venues</td><td>Your active hours overlap theirs; your execution speed can keep up</td></tr>
+        <tr><th scope="row">Trend swing</th><td>Holds of hours to days, adds on strength or scales out</td><td>Win rate matches payoff ratio; exits are staged, not dumped</td></tr>
+        <tr><th scope="row">Low-frequency conviction</th><td>Few trades, long gaps, often holds to its own exit</td><td>Enough sample size — not just two or three big wins</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Four screening gates</h2>
+  <ol>
+    <li><strong>Sample size.</strong> At least two to four weeks covering both chop and trend regimes. Thin samples never enter the candidate pool.</li>
+    <li><strong>Win rate with payoff.</strong> Read together, always: high win rate with poor payoff, or low win rate without high payoff, is a structure that bleeds long-term.</li>
+    <li><strong>Holding-period fit.</strong> The wallet's active hours must overlap yours. A wallet you are asleep for is unfollowable however good its curve looks.</li>
+    <li><strong>Turnover and concentration.</strong> A dozens-of-trades-a-day address and a low-frequency wallet need different templates. Group by type before screening further.</li>
+  </ol>
+  <p>These gates narrow the field; they do not crown a winner. Several addresses will pass — the next step is exclusion.</p>
+
+  <h2>Exclude three kinds of fake smart money</h2>
+  <ul>
+    <li><strong>Issuers and related addresses:</strong> always first in, and you are their exit liquidity. They profit from information and ordering, not judgement.</li>
+    <li><strong>Pure speed addresses:</strong> the edge is millisecond execution and priority access. You can copy their fills, not their position in line — deviation eats the profit permanently.</li>
+    <li><strong>Recently drifted addresses:</strong> trend turned into launches, or low frequency into high. Their history is void; re-validate as a new wallet.</li>
+  </ul>
+
+  <h2>Validate with a two-week minimum-size pilot</h2>
+  <p>After screening and exclusion, keep two or three candidates per type and run each at minimum size for one to two weeks, logging signal price versus fill price on every trade. Only addresses whose deviation stays tolerable earn a place in the real portfolio; large deviation or exits that never match get dropped, not parameter-rescued.</p>
+  <p>Keep the order: validate the <a href="/en/blog/rollout-order/">execution chain</a> first, assign per-wallet templates by <a href="/en/strategies/">tier</a>, and only then discuss scaling size.</p>
+
+  <h2>Maintain the candidate pool</h2>
+  <p>A wallet list is not built once. Review weekly on one sheet: win rate and payoff drift, fill deviation widening, style changing. Replace persistent laggards from the candidate pool — maintaining the pool is maintaining your copy trading ceiling.</p>
+</article>

@@ -1,6 +1,7 @@
 <!--meta {
   "title": "How to pick wallets worth copy trading",
   "description": "Wallet selection matters more than parameter tuning: four dimensions to watch, three traps to avoid, and why diversifying beats one large bet.",
+  "updated": "2026-12-11",
   "keywords": [
     "smart wallets",
     "wallet selection",
@@ -41,13 +42,13 @@
   <p>Some addresses always buy the earliest price because they are the issuer or have inside access. Copy them and your fill is permanently worse — and when they exit, you are usually the last buyer.</p>
 
   <h3>3. Ignoring how it sells</h3>
-  <p>Entries decide whether you can make money; exits decide whether you keep it. Note whether the wallet scales out, dumps in one go, or holds for hours — that shapes your own exit parameters and how much slippage you will eat.</p>
+  <p>Entries decide whether you can make money; exits decide whether you keep it. Note whether the wallet scales out, dumps in one go, or holds for hours — that shapes your own <a href="/en/blog/exit-strategy/">exit parameters</a> and how much slippage you will eat.</p>
 
   <h2>Diversifying beats being clever</h2>
   <p>Nobody reliably picks the single winner for long. A more realistic approach is five wallets with different logic, each at modest size, so the outcome is decided by the average rather than broken by one address's mistake.</p>
   <ul>
     <li>Group by style: scalping, trend, launches — never one parameter set for all.</li>
-    <li>Tier by capital: core follows low-frequency, experiments follow high-frequency.</li>
+    <li>Tier by capital: core follows low-frequency, experiments follow high-frequency — see the <a href="/en/strategies/">strategy tiers</a>.</li>
     <li>Retire regularly: replacing an address that lags for weeks works better than re-tuning it.</li>
   </ul>
 
@@ -60,4 +61,14 @@
   </ol>
 
   <p>There is no magic metric for wallet selection — only continuous observation and timely replacement. Do that work properly and parameter tuning starts to matter.</p>
+
+  <h2>After selecting: one sheet to review weekly</h2>
+  <p>Selection is not a one-off. Once candidates are chosen, review them weekly on the same sheet instead of by feel:</p>
+  <ul>
+    <li>Win rate and payoff ratio: two weak weeks in a row — cut size and observe, do not tune first.</li>
+    <li>Fill deviation: a widening gap between signal and your fill means this wallet's speed edge is not reaching you.</li>
+    <li>Style drift: trend turning into launches, or low frequency into high — regroup or drop the address.</li>
+    <li>Worst single loss: an address whose one bad trade erases a week of profit is out, whatever its win rate.</li>
+  </ul>
+  <p>If two of the four deteriorate persistently, replace the wallet. Selection is continuous replacement, not picking right once.</p>
 </article>

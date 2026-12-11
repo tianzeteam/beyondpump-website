@@ -1,0 +1,50 @@
+<!--meta {
+  "title": "Setting Solana copy trading parameters: slippage, priority fees and tips",
+  "description": "What slippage, priority fees and tips each buy, how to tier them by market and congestion, and how to tune parameters from two weeks of fill-deviation data.",
+  "updated": "2026-12-11",
+  "keywords": ["copy trading parameters", "slippage setting", "priority fee", "tip", "Solana trading parameters"],
+  "date": "2026-12-05",
+  "nav_label": "Copy trading parameters"
+} -->
+<article class="post-body">
+  <h1>Setting Solana copy trading parameters: slippage, priority fees and tips</h1>
+  <p class="post-meta"><time datetime="2026-12-05">2026-12-05</time> · BeyondPump</p>
+
+  <p>A strategy template's order size, slippage, priority fee, tip, trigger range and pool filters jointly decide the price you actually get. There is no universally optimal setting for any of them — but every adjustment should be able to say what it buys and what it costs.</p>
+
+  <h2>What each parameter buys</h2>
+  <div class="table-scroll">
+    <table class="spec">
+      <caption>Parameters and their costs</caption>
+      <thead>
+        <tr><th scope="col">Parameter</th><th scope="col">What it buys</th><th scope="col">Cost of too high</th><th scope="col">Cost of too low</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Slippage</th><td>Fill certainty: trade executes while price stays in tolerance</td><td>Directly eats profit, worse the faster the move</td><td>Early curve tokens fail to fill; signals missed</td></tr>
+        <tr><th scope="row">Priority fee</th><td>Processing priority while the chain is congested</td><td>Paying for speed in quiet periods too</td><td>Queuing in congestion; fill drifts from signal</td></tr>
+        <tr><th scope="row">Tip</th><td>Position in the submission queue</td><td>Fixed cost on every trade; heavy on small orders</td><td>Falling behind other copiers of the same signal in hot windows</td></tr>
+        <tr><th scope="row">Trigger range</th><td>Entry only inside a target price band</td><td>Too narrow: signals already gone are skipped — correctly, but often</td><td>Too wide: chasing the end of a move</td></tr>
+        <tr><th scope="row">Minimum pool size</th><td>Only follow tokens with enough liquidity</td><td>Filters out many followable signals</td><td>Thin-pool slippage spirals; exits cannot complete</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Slippage: tier by market, never one value for everything</h2>
+  <p>Early bonding-curve tokens discover price extremely fast — too little slippage tolerance means no fill at all. Deep outer-market pools barely move — too much tolerance is simply donating profit. Use at least two tiers: volatile venues prioritise certainty of execution, stable venues prioritise cost, then tune both against measured deviation.</p>
+
+  <h2>Priority fees and tips: tier by congestion and session</h2>
+  <p>Priority fees and tips buy speed, which only has value when the chain is congested and hot tokens are being raced. Paying top rate through quiet hours is pure waste. Practically: high-frequency launch templates get the higher tier, low-frequency trend templates the lower one, and both follow the <a href="/en/blog/rollout-order/">deviation measured in your pilot</a> — if deviation comes from queuing, buy speed; if it comes from price impact, cut size or demand deeper pools.</p>
+
+  <h2>Tune from two weeks of deviation data</h2>
+  <ol>
+    <li>Run default tiers for one to two weeks; log signal, fill and exit price per trade.</li>
+    <li>Decompose the gap: queue delay, or thin-pool impact? The fixes are opposite.</li>
+    <li>Change one parameter class at a time, re-run a week, compare — never move slippage and size together.</li>
+    <li>Read exits separately: exit slippage above entry slippage points at pool depth or exit method — see <a href="/en/blog/exit-strategy/">combining exits</a>.</li>
+  </ol>
+
+  <div class="note note-warn">
+    <span class="note-title">There is no optimal parameter sheet</span>
+    <p>Any concrete number in any article is a starting point. The <a href="/en/strategies/">three example parameter sets on the strategy page</a> are starting templates too — your wallets, markets and sessions differ, so your final values will differ. Deviation data beats a copied sheet every time.</p>
+  </div>
+</article>

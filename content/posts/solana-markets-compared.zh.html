@@ -1,0 +1,44 @@
+<!--meta {
+  "title": "Pump.fun、PumpSwap、Raydium、Meteora 跟单有什么不同",
+  "description": "六个 Solana 市场的交易机制不同，跟单难度也不同。这篇对比内盘、AMM、Launchpad 与曲线市场的流动性特点，以及各自的跟买跟卖注意事项。",
+  "updated": "2026-12-11",
+  "keywords": ["Pump.fun 跟单", "PumpSwap 跟单", "Raydium 跟单", "Meteora 跟单", "Solana 市场区别"],
+  "date": "2026-12-08",
+  "nav_label": "六个市场跟单区别"
+} -->
+<article class="post-body">
+  <h1>Pump.fun、PumpSwap、Raydium、Meteora 跟单有什么不同</h1>
+  <p class="post-meta"><time datetime="2026-12-08">2026-12-08</time> · BeyondPump</p>
+
+  <p>同样是「跟买跟卖」，六个市场因为机制不同，跟单的难度和参数完全不同。把规则当成一样设，是很多跟单账户莫名亏损的来源。下面按市场说清差别。</p>
+
+  <div class="table-scroll">
+    <table class="spec">
+      <caption>六个市场的机制与跟单要点</caption>
+      <thead>
+        <tr><th scope="col">市场</th><th scope="col">机制</th><th scope="col">流动性特点</th><th scope="col">跟单注意</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Pump.fun 内盘</th><td>Bonding curve，成长到阈值后迁移</td><td>早期池浅、价格陡峭</td><td>退出要快，一次性止盈往往比多档分批更合适（见<a href="/blog/exit-strategy/">退出组合</a>）</td></tr>
+        <tr><th scope="row">Pump AMM（PumpSwap）</th><td>毕业后的 AMM 池</td><td>深度随市值增长</td><td>按普通 AMM 的滑点逻辑设参数，池子下限照常生效</td></tr>
+        <tr><th scope="row">Raydium V4</th><td>经典恒定乘积 AMM</td><td>老牌深池多，适合较大金额</td><td>适合趋势型钱包的大额跟随，偏差通常更可控</td></tr>
+        <tr><th scope="row">Raydium Launchpad</th><td>新币发行池</td><td>热度瞬间集中、窗口极短</td><td>时段与速度的排序比参数更重要，接受跟不进去</td></tr>
+        <tr><th scope="row">Raydium CPMM</th><td>集中流动性池</td><td>深度集中在价格区间内</td><td>区间内成交价偏差小，价格离开区间时流动性骤降</td></tr>
+        <tr><th scope="row">Meteora DBC</th><td>动态曲线</td><td>深度随曲线阶段变化</td><td>看所处曲线阶段设池子下限，早期阶段按薄池处理</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>为什么同一个钱包跨市场要分模板</h2>
+  <p>一个钱包可能同时在内盘打新、在外盘做趋势。内盘要的是成交确定性，外盘要的是成本控制，两套逻辑用同一个滑点和金额必然顾此失彼。正确做法是在<a href="/strategies/">策略模板</a>里按市场类型分档，钱包分层与市场分档叠加，而不是把所有参数混成一套。</p>
+
+  <h2>真正的差别在退出</h2>
+  <p>买入时六个市场看起来差不多，卖出时差别立刻放大：内盘卖出慢一拍价格可能已经塌掉，Launchpad 热度窗口关了池子就没人接，深池市场则可以从容分批。跟单前给每个市场写一句退出规则，比多调任何买入参数都值。</p>
+
+  <div class="note note-warn">
+    <span class="note-title">不在支持范围的两个场所</span>
+    <p>Meteora DLMM 与 Jupiter 聚合路由不在支持范围内，不是「暂时没接上」。如果你的钱包主要在这些场所交易，请先看<a href="/markets/">支持市场页</a>确认覆盖，不要按已支持规划。</p>
+  </div>
+
+  <p>需要按你的钱包分布做参数分档时，可以从本站的<a href="/markets/">市场覆盖</a>与<a href="/blog/copy-trading-parameters/">参数教程</a>开始，再小额试跑验证偏差。</p>
+</article>
