@@ -173,6 +173,57 @@
 
 <section class="section">
   <div class="wrap">
+    <h2>后台一览</h2>
+    <p class="lead">上面表格里的模块，在后台里是这样的：左侧是六个管理模块，右侧是正在监控的聪明钱包、当前参数模板与交易市场开关。全部浏览器操作，不需要写代码。</p>
+    <div class="dash-mock" aria-label="后台界面示意">
+      <div class="dash-bar"><span class="mock-dot dot-r"></span><span class="mock-dot dot-y"></span><span class="mock-dot dot-g"></span><span class="dash-title">BeyondPump 控制台</span><span class="mock-live">运行中</span></div>
+      <div class="dash-body">
+        <div class="dash-side">
+          <span class="active">聪明钱包管理</span><span>交易钱包管理</span><span>参数模板</span><span>交易设置</span><span>卖出全局设置</span><span>黑名单管理</span>
+        </div>
+        <div class="dash-main">
+          <h3>聪明钱包管理</h3>
+          <table class="dash-table">
+            <thead><tr><th>钱包地址</th><th>备注</th><th>风险</th><th>参与</th><th>状态</th></tr></thead>
+            <tbody>
+              <tr><td class="mono">7xKz…9fQp</td><td>趋势主仓</td><td>中</td><td>外盘</td><td><span class="dash-pill pill-on">监控中</span></td></tr>
+              <tr><td class="mono">3mNp…8xRw</td><td>打新高频</td><td>高</td><td>内盘</td><td><span class="dash-pill pill-on">监控中</span></td></tr>
+              <tr><td class="mono">9vAb…2kLm</td><td>低频观察</td><td>低</td><td>外盘</td><td><span class="dash-pill pill-idle">已停用</span></td></tr>
+            </tbody>
+          </table>
+          <h3>参数模板</h3>
+          <div class="dash-cols">
+            <div>
+              <div class="dash-field"><span class="f-name">购买金额</span><span class="dash-slider"><i style="width:45%"></i></span></div>
+              <div class="dash-field"><span class="f-name">买入滑点</span><span class="dash-slider"><i style="width:60%"></i></span></div>
+              <div class="dash-field"><span class="f-name">买入优先费</span><span class="dash-slider"><i style="width:35%"></i></span></div>
+              <div class="dash-field"><span class="f-name">买入小费</span><span class="dash-slider"><i style="width:50%"></i></span></div>
+            </div>
+            <div>
+              <div class="dash-field"><span class="f-name">卖出滑点</span><span class="dash-slider warn"><i style="width:55%"></i></span></div>
+              <div class="dash-field"><span class="f-name">卖出优先费</span><span class="dash-slider warn"><i style="width:30%"></i></span></div>
+              <div class="dash-field"><span class="f-name">卖出小费</span><span class="dash-slider warn"><i style="width:40%"></i></span></div>
+              <div class="dash-field"><span class="f-name">卖出延迟</span><span class="dash-slider warn"><i style="width:25%"></i></span></div>
+            </div>
+          </div>
+          <h3>交易设置</h3>
+          <div class="dash-switches">
+            <span class="dash-switch"><span class="toggle"></span>Pump.fun</span>
+            <span class="dash-switch"><span class="toggle"></span>Pump AMM</span>
+            <span class="dash-switch"><span class="toggle"></span>Raydium V4</span>
+            <span class="dash-switch"><span class="toggle"></span>Raydium Launchpad</span>
+            <span class="dash-switch"><span class="toggle"></span>Raydium CPMM</span>
+            <span class="dash-switch"><span class="toggle"></span>Meteora DBC</span>
+          </div>
+          <p class="dash-note">界面示意：钱包地址已掩码，滑杆位置为示意、不代表默认参数，私钥与资金信息不在此展示。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
     <h2>六、运行保障</h2>
     <ul class="muted">
       <li><strong>全链路模拟模式</strong>：买入、卖出与各市场下单路径都只构造不提交，可以在不动用资金的情况下走完整流程。</li>

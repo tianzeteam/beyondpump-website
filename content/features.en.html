@@ -180,6 +180,57 @@
 
 <section class="section">
   <div class="wrap">
+    <h2>Console preview</h2>
+    <p class="lead">The modules in the table above look like this in the console: six management modules on the left; monitored smart wallets, the active parameter template and market switches on the right. All in the browser, no code required.</p>
+    <div class="dash-mock" aria-label="Console preview illustration">
+      <div class="dash-bar"><span class="mock-dot dot-r"></span><span class="mock-dot dot-y"></span><span class="mock-dot dot-g"></span><span class="dash-title">BeyondPump console</span><span class="mock-live">Live</span></div>
+      <div class="dash-body">
+        <div class="dash-side">
+          <span class="active">Smart wallets</span><span>Trading wallets</span><span>Parameter templates</span><span>Trade settings</span><span>Global sell settings</span><span>Blacklists</span>
+        </div>
+        <div class="dash-main">
+          <h3>Smart wallet management</h3>
+          <table class="dash-table">
+            <thead><tr><th>Wallet</th><th>Remark</th><th>Risk</th><th>Venue</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td class="mono">7xKz…9fQp</td><td>Trend core</td><td>Medium</td><td>Outer</td><td><span class="dash-pill pill-on">Following</span></td></tr>
+              <tr><td class="mono">3mNp…8xRw</td><td>Launch scalps</td><td>High</td><td>Curve</td><td><span class="dash-pill pill-on">Following</span></td></tr>
+              <tr><td class="mono">9vAb…2kLm</td><td>Low-freq watch</td><td>Low</td><td>Outer</td><td><span class="dash-pill pill-idle">Paused</span></td></tr>
+            </tbody>
+          </table>
+          <h3>Parameter template</h3>
+          <div class="dash-cols">
+            <div>
+              <div class="dash-field"><span class="f-name">Buy amount</span><span class="dash-slider"><i style="width:45%"></i></span></div>
+              <div class="dash-field"><span class="f-name">Buy slippage</span><span class="dash-slider"><i style="width:60%"></i></span></div>
+              <div class="dash-field"><span class="f-name">Buy priority fee</span><span class="dash-slider"><i style="width:35%"></i></span></div>
+              <div class="dash-field"><span class="f-name">Buy tip</span><span class="dash-slider"><i style="width:50%"></i></span></div>
+            </div>
+            <div>
+              <div class="dash-field"><span class="f-name">Sell slippage</span><span class="dash-slider warn"><i style="width:55%"></i></span></div>
+              <div class="dash-field"><span class="f-name">Sell priority fee</span><span class="dash-slider warn"><i style="width:30%"></i></span></div>
+              <div class="dash-field"><span class="f-name">Sell tip</span><span class="dash-slider warn"><i style="width:40%"></i></span></div>
+              <div class="dash-field"><span class="f-name">Sell delay</span><span class="dash-slider warn"><i style="width:25%"></i></span></div>
+            </div>
+          </div>
+          <h3>Trade settings</h3>
+          <div class="dash-switches">
+            <span class="dash-switch"><span class="toggle"></span>Pump.fun</span>
+            <span class="dash-switch"><span class="toggle"></span>Pump AMM</span>
+            <span class="dash-switch"><span class="toggle"></span>Raydium V4</span>
+            <span class="dash-switch"><span class="toggle"></span>Raydium Launchpad</span>
+            <span class="dash-switch"><span class="toggle"></span>Raydium CPMM</span>
+            <span class="dash-switch"><span class="toggle"></span>Meteora DBC</span>
+          </div>
+          <p class="dash-note">Illustration: addresses are masked, slider positions are illustrative and not default settings, and no key or fund information is shown.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
     <h2>6. Operational reliability</h2>
     <ul class="muted">
       <li><strong>End-to-end simulation mode</strong> — every buy, sell and market path is built but not submitted, so you can rehearse the full flow without using funds.</li>
